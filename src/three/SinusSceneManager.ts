@@ -13,6 +13,7 @@ import {
   type ModelMode,
   type RiftLineSpec,
 } from '../data/milieus';
+import { toVivid3DHex } from '../utils/pastelColor';
 import {
   clamp01,
   interpolateMilieuFrame,
@@ -204,8 +205,8 @@ export class SinusSceneManager {
     this.callbacks = callbacks;
     this.isSoftwareGl = detectSoftwareGl();
 
-    const width = Math.max(container.clientWidth, 320);
-    const height = Math.max(container.clientHeight, 240);
+    const width = Math.max(container.clientWidth, 280);
+    const height = Math.max(container.clientHeight, 170);
 
     // 1. Pure-black Linear Editorial Scene (#040406) fading smoothly at horizon
     this.scene = new THREE.Scene();
@@ -426,7 +427,7 @@ export class SinusSceneManager {
 
     const xConeRight = new THREE.Mesh(
       new THREE.ConeGeometry(0.13, 0.38, 12),
-      new THREE.MeshStandardMaterial({ color: 0x059669, roughness: 0.35 }),
+      new THREE.MeshStandardMaterial({ color: 0x34d399, roughness: 0.35 }),
     );
     xConeRight.rotation.z = -Math.PI / 2;
     xConeRight.position.set(9.6, 0.035, 7.6);
@@ -445,7 +446,7 @@ export class SinusSceneManager {
 
     const yConeBack = new THREE.Mesh(
       new THREE.ConeGeometry(0.13, 0.38, 12),
-      new THREE.MeshStandardMaterial({ color: 0x059669, roughness: 0.35 }),
+      new THREE.MeshStandardMaterial({ color: 0x34d399, roughness: 0.35 }),
     );
     yConeBack.rotation.x = -Math.PI / 2;
     yConeBack.position.set(-9.8, 0.035, -7.3);
@@ -454,7 +455,7 @@ export class SinusSceneManager {
     // Z-Axis (Vertical Resilience) mast at back-right (scale 0..100 -> 0..7.5 units)
     const zAxisGroup = new THREE.Group();
     const zMat = new THREE.MeshStandardMaterial({
-      color: 0x10b981,
+      color: 0x34d399,
       roughness: 0.32,
       metalness: 0.25,
     });
@@ -519,10 +520,11 @@ export class SinusSceneManager {
     baseDotGeo.rotateX(-Math.PI / 2);
 
     for (const label of axisLabels) {
+      const vividAccent = toVivid3DHex(label.accentColor);
       const { texture, aspect } = createAxisSpriteTexture(
         label.text,
         label.subtext,
-        label.accentColor,
+        vividAccent,
         this.maxAnisotropy,
       );
       const spriteMat = new THREE.SpriteMaterial({
@@ -538,7 +540,7 @@ export class SinusSceneManager {
         this.zAxisGroup.add(sprite);
         this.zTopSprite = sprite;
       } else {
-        const pinColor = new THREE.Color(label.accentColor);
+        const pinColor = new THREE.Color(vividAccent);
         const pinMat = new THREE.MeshBasicMaterial({
           color: pinColor,
           transparent: true,
@@ -607,14 +609,14 @@ export class SinusSceneManager {
       const coreMat = new THREE.MeshBasicMaterial({
         color: 0xe11d48,
         transparent: true,
-        opacity: 0.58,
+        opacity: 0.62,
       });
       this.riftMaterials.push(coreMat);
       this.riftsGroup.add(new THREE.Mesh(coreGeo, coreMat));
 
       const haloGeo = new THREE.TubeGeometry(curve, 20, 0.1, 6, false);
       const haloMat = new THREE.MeshBasicMaterial({
-        color: 0xfda4af,
+        color: 0xf43f5e,
         transparent: true,
         opacity: 0.28,
         depthWrite: false,
@@ -850,7 +852,7 @@ export class SinusSceneManager {
   public handleResize(): void {
     if (this.isDisposed) return;
     const width = Math.max(this.container.clientWidth, 280);
-    const height = Math.max(this.container.clientHeight, 240);
+    const height = Math.max(this.container.clientHeight, 170);
     const metrics = this.getViewportCameraMetrics(width, height);
     this.camera.fov = metrics.fov;
     this.camera.aspect = width / height;
@@ -893,7 +895,7 @@ export class SinusSceneManager {
     }
     const { zoomScale } = this.getViewportCameraMetrics(
       Math.max(this.container.clientWidth, 280),
-      Math.max(this.container.clientHeight, 240),
+      Math.max(this.container.clientHeight, 170),
     );
     if (mode === '2026') {
       _camPosTarget.set(0.0, 19.4 * zoomScale, 19.2 * zoomScale);
@@ -945,10 +947,10 @@ export class SinusSceneManager {
 
     if (selection && tweenCamera) {
       const width = Math.max(this.container.clientWidth, 280);
-      const height = Math.max(this.container.clientHeight, 240);
+      const height = Math.max(this.container.clientHeight, 170);
       const { isMobile } = this.getViewportCameraMetrics(width, height);
       const shiftX = width > 900 ? 2.4 : 0;
-      const shiftYMobile = isMobile ? (this.fullscreenZoom ? -0.45 : 0.05) : 0;
+      const shiftYMobile = isMobile ? -0.15 : 0;
 
       if (selection.kind === '2035') {
         const rig = this.islandRigs.get(selection.id as MilieuId);

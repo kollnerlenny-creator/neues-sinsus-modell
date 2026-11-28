@@ -9,6 +9,7 @@ import {
   type SurveyResponseDoc,
 } from '../services/liveSurvey';
 import { LiveSurveyChart } from './LiveSurveyChart';
+import { PASTEL_MINT } from '../utils/pastelColor';
 
 interface LiveSurveyHostPanelProps {
   session: LiveSurveySession;
@@ -85,7 +86,7 @@ export function LiveSurveyHostPanel({
       {/* Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-5">
         <div>
-          <p className="text-xs font-medium text-emerald-400">
+          <p className="text-sm font-medium" style={{ color: PASTEL_MINT }}>
             Host-Ansicht · Gerätesynchronisation über Cloud Firestore
           </p>
           <h3 className="mt-1 font-display text-xl sm:text-2xl font-semibold text-[#f7f8f8]">
@@ -127,18 +128,18 @@ export function LiveSurveyHostPanel({
         {/* Left: QR Code & Join Code */}
         <div className="lg:col-span-5 flex flex-col justify-between rounded-2xl border border-white/[0.1] bg-[#0a0c10]/90 p-5 sm:p-6">
           <div>
-            <div className="flex items-center gap-2 text-xs font-medium text-[#9ea4b0]">
-              <QrCode className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+            <div className="flex items-center gap-2 text-sm font-medium text-[#9ea4b0]">
+              <QrCode className="h-4 w-4" style={{ color: PASTEL_MINT }} aria-hidden="true" />
               <span>Andere Geräte einladen</span>
             </div>
 
             <div className="mt-4 rounded-2xl border border-white/[0.1] bg-white/[0.03] p-4 text-center">
-              <div className="text-xs font-medium text-[#9ea4b0]">
+              <div className="text-sm font-medium text-[#9ea4b0]">
                 Beitritts-Code eingeben
               </div>
               <div
                 data-testid="host-survey-code"
-                className="mt-1 font-mono-tabular text-3xl sm:text-4xl font-semibold tracking-[0.2em] text-[#f7f8f8]"
+                className="mt-1 tabular-nums text-3xl sm:text-4xl font-semibold tracking-[0.2em] text-[#f7f8f8]"
               >
                 {session.code}
               </div>
@@ -160,7 +161,7 @@ export function LiveSurveyHostPanel({
                   </div>
                 )}
               </div>
-              <p className="mt-3 text-center text-xs leading-relaxed text-[#9ea4b0]">
+              <p className="mt-3 text-center text-sm leading-relaxed text-[#9ea4b0]">
                 Mit Smartphone-Kamera scannen oder auf anderem Gerät unter{' '}
                 <strong className="text-[#e2e8f0]">„Mit Code beitreten“</strong>{' '}
                 eingeben.

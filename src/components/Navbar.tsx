@@ -25,7 +25,7 @@ export function Navbar({ onOpenShare }: NavbarProps) {
         <motion.div
           aria-hidden="true"
           style={{ scaleX: scrollYProgress, transformOrigin: 'left center' }}
-          className="pointer-events-none absolute inset-x-4 bottom-0 h-[1.5px] bg-gradient-to-r from-white/40 via-emerald-400 to-emerald-300 opacity-80"
+          className="pointer-events-none absolute inset-x-4 bottom-0 h-[1.5px] bg-gradient-to-r from-white/40 via-[#7BE0B8] to-[#93C0FC] opacity-85"
         />
 
         {/* Zone 1: Single-line Brand Wordmark */}

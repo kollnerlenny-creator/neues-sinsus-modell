@@ -8,9 +8,10 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
-import type { MilieuId, MilieuSpec } from '../data/milieus';
 import { useSiteContent } from '../context/ContentContext';
+import type { MilieuId, MilieuSpec } from '../data/milieus';
 import { getMilieuIcon } from '../utils/milieuIcons';
+import { hexToRgba, toPastelHex } from '../utils/pastelColor';
 import { EditableNumber, EditableText } from './EditableText';
 
 interface MilieusGridSectionProps {
@@ -74,7 +75,7 @@ export function MilieusGridSection({ onFocusIn3D }: MilieusGridSectionProps) {
           className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between"
         >
           <div className="max-w-3xl">
-            <p className="text-xs sm:text-sm font-medium tracking-wide text-[#9ea4b0]">
+            <p className="text-sm font-medium tracking-wide text-[#9ea4b0]">
               <EditableText
                 value={meta.gridEyebrow}
                 onCommit={(val) =>
@@ -112,7 +113,7 @@ export function MilieusGridSection({ onFocusIn3D }: MilieusGridSectionProps) {
             type="button"
             onClick={toggleAll}
             data-testid="toggle-all-milieus-btn"
-            className="self-start lg:self-auto rounded-full border border-white/[0.12] bg-white/[0.04] px-4 py-2 text-[13px] font-medium text-[#e2e8f0] hover:bg-white/[0.09] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+            className="self-start lg:self-auto rounded-full border border-white/[0.14] bg-white/[0.04] px-4.5 py-2.5 text-sm font-medium text-[#e2e8f0] hover:bg-white/[0.09] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
           >
             {allExpanded ? 'Kompaktansicht' : 'Alle Vertiefungen öffnen'}
           </button>
@@ -133,7 +134,7 @@ export function MilieusGridSection({ onFocusIn3D }: MilieusGridSectionProps) {
               key={tab.id}
               type="button"
               onClick={() => setFilter(tab.id as MilieuFilter)}
-              className={`rounded-full px-3.5 py-1.5 text-xs sm:text-[13px] font-medium transition-colors cursor-pointer ${
+              className={`rounded-full px-4 py-2 text-sm font-medium transition-colors cursor-pointer ${
                 filter === tab.id
                   ? 'bg-[#f7f8f8] text-[#08090a] font-semibold'
                   : 'text-[#9ea4b0] hover:text-white'
@@ -148,6 +149,7 @@ export function MilieusGridSection({ onFocusIn3D }: MilieusGridSectionProps) {
           {visibleMilieus.map((m, idx) => {
             const isExpanded = Boolean(expandedIds[m.id]);
             const Icon = getMilieuIcon(m.id);
+            const pastel = toPastelHex(m.colorHex);
 
             return (
               <motion.article
@@ -161,25 +163,32 @@ export function MilieusGridSection({ onFocusIn3D }: MilieusGridSectionProps) {
                   delay: (idx % 2) * 0.05,
                   ease: [0.16, 1, 0.3, 1],
                 }}
-                className="linear-fade-window linear-surface-interactive flex flex-col justify-between overflow-hidden rounded-3xl p-7 sm:p-8"
+                style={{
+                  borderColor: hexToRgba(pastel, 0.24),
+                  background: `radial-gradient(460px circle at 8% 0%, ${hexToRgba(pastel, 0.09)}, transparent 65%), linear-gradient(180deg, rgba(20, 23, 30, 0.9) 0%, rgba(11, 13, 18, 0.96) 100%)`,
+                }}
+                className="linear-surface-interactive flex flex-col justify-between overflow-hidden rounded-3xl border p-7 sm:p-8"
               >
                 <div>
-                  {/* Linear Header with Signature Icon & Clean Tabular Metrics */}
+                  {/* Clean Header with Pastel Icon Tile & Unboxed Metrics */}
                   <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div className="flex items-start gap-3.5">
+                    <div className="flex items-start gap-3.5 min-w-0">
                       <div
-                        className="linear-icon-box flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
-                        style={{ borderColor: `${m.colorHex}45` }}
+                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border"
+                        style={{
+                          borderColor: hexToRgba(pastel, 0.34),
+                          backgroundColor: hexToRgba(pastel, 0.12),
+                        }}
                       >
                         <Icon
                           className="h-5 w-5"
-                          style={{ color: m.colorHex }}
+                          style={{ color: pastel }}
                           aria-hidden="true"
                         />
                       </div>
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2 text-xs sm:text-[13px] font-medium text-[#9ea4b0]">
-                          <span style={{ color: m.colorHex }}>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-[#9ea4b0]">
+                          <span style={{ color: pastel }}>
                             <EditableText
                               value={m.badge2035}
                               onCommit={(val) =>
@@ -206,10 +215,10 @@ export function MilieusGridSection({ onFocusIn3D }: MilieusGridSectionProps) {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-3 text-sm font-mono-tabular shrink-0">
+                    <div className="flex items-center gap-2.5 text-sm tabular-nums shrink-0">
                       <span className="text-[#9ea4b0]">
                         Z{' '}
-                        <strong className="text-[#f7f8f8]">
+                        <strong className="font-semibold text-[#f7f8f8]">
                           <EditableNumber
                             value={m.resilienceScore}
                             min={0}
@@ -221,12 +230,12 @@ export function MilieusGridSection({ onFocusIn3D }: MilieusGridSectionProps) {
                           />
                         </strong>
                       </span>
-                      <span className="text-white/20" aria-hidden="true">
-                        |
+                      <span className="text-white/25" aria-hidden="true">
+                        ·
                       </span>
                       <span
-                        className="text-base font-semibold"
-                        style={{ color: m.colorHex }}
+                        className="text-lg font-semibold"
+                        style={{ color: pastel }}
                       >
                         <EditableNumber
                           value={m.share2035}
@@ -242,23 +251,17 @@ export function MilieusGridSection({ onFocusIn3D }: MilieusGridSectionProps) {
                     </div>
                   </div>
 
-                  {/* Subtle Linear Resilience Meter */}
-                  <div className="mt-5 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
-                    <motion.div
-                      initial={{ scaleX: 0 }}
-                      whileInView={{ scaleX: 1 }}
-                      viewport={{ once: true, amount: 0.2 }}
-                      transition={{
-                        duration: 0.65,
-                        delay: 0.1 + (idx % 2) * 0.06,
-                        ease: [0.16, 1, 0.3, 1],
-                      }}
+                  {/* Fatter Pastel Resilience Meter */}
+                  <div
+                    className="mt-5 h-3.5 sm:h-4 w-full overflow-hidden rounded-full"
+                    style={{ backgroundColor: hexToRgba(pastel, 0.13) }}
+                  >
+                    <div
                       style={{
                         width: `${m.resilienceScore}%`,
-                        backgroundColor: m.colorHex,
-                        transformOrigin: 'left center',
+                        backgroundColor: pastel,
                       }}
-                      className="h-full rounded-full"
+                      className="h-full rounded-full transition-[width] duration-500 ease-out"
                     />
                   </div>
 
@@ -273,9 +276,10 @@ export function MilieusGridSection({ onFocusIn3D }: MilieusGridSectionProps) {
                   </p>
 
                   {/* Clean Origin Note */}
-                  <div className="mt-4 flex items-start gap-2.5 text-sm leading-relaxed text-[#9ea4b0]">
+                  <div className="mt-4 flex items-start gap-2.5 text-sm sm:text-[15px] leading-relaxed text-[#9ea4b0]">
                     <GitBranch
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[#62666d]"
+                      className="mt-1 h-4 w-4 shrink-0"
+                      style={{ color: hexToRgba(pastel, 0.85) }}
                       aria-hidden="true"
                     />
                     <p>
@@ -303,7 +307,7 @@ export function MilieusGridSection({ onFocusIn3D }: MilieusGridSectionProps) {
                         className="overflow-hidden"
                       >
                         <div className="mt-5 space-y-4 border-t border-white/[0.08] pt-5">
-                          <p className="text-sm sm:text-[15px] leading-relaxed text-[#cbd5e1]">
+                          <p className="text-[15px] leading-relaxed text-[#cbd5e1]">
                             <EditableText
                               value={m.detailedProfile}
                               multiline
@@ -314,10 +318,10 @@ export function MilieusGridSection({ onFocusIn3D }: MilieusGridSectionProps) {
                           </p>
 
                           <div>
-                            <div className="flex items-center gap-2 text-sm font-semibold text-[#f7f8f8]">
+                            <div className="flex items-center gap-2 text-sm sm:text-[15px] font-semibold text-[#f7f8f8]">
                               <ShieldCheck
                                 className="h-4 w-4"
-                                style={{ color: m.colorHex }}
+                                style={{ color: pastel }}
                                 aria-hidden="true"
                               />
                               <span>
@@ -333,7 +337,7 @@ export function MilieusGridSection({ onFocusIn3D }: MilieusGridSectionProps) {
                                 )
                               </span>
                             </div>
-                            <p className="mt-1.5 text-sm sm:text-[15px] leading-relaxed text-[#b4bac4]">
+                            <p className="mt-1.5 text-[15px] leading-relaxed text-[#b4bac4]">
                               <EditableText
                                 value={m.resilienceMechanism}
                                 multiline
@@ -398,7 +402,7 @@ export function MilieusGridSection({ onFocusIn3D }: MilieusGridSectionProps) {
                     onClick={() => toggleCard(m.id)}
                     aria-expanded={isExpanded}
                     data-testid={`expand-card-${m.id}`}
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-[#9ea4b0] hover:text-[#f7f8f8] cursor-pointer transition-colors"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-[#9ea4b0] hover:text-[#f7f8f8] cursor-pointer transition-colors"
                   >
                     <span>
                       {isExpanded
@@ -416,11 +420,16 @@ export function MilieusGridSection({ onFocusIn3D }: MilieusGridSectionProps) {
                   <button
                     type="button"
                     onClick={() => onFocusIn3D(m.id)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.04] px-3.5 py-1.5 text-[13px] font-semibold text-[#f7f8f8] hover:bg-white/[0.1] hover:text-white cursor-pointer transition-colors"
+                    style={{
+                      borderColor: hexToRgba(pastel, 0.34),
+                      backgroundColor: hexToRgba(pastel, 0.1),
+                    }}
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold text-[#f7f8f8] hover:brightness-110 cursor-pointer transition-all"
                   >
                     <span>Im 3D-Modell fokussieren</span>
                     <ArrowUpRight
-                      className="h-4 w-4 text-[#9ea4b0]"
+                      className="h-4 w-4"
+                      style={{ color: pastel }}
                       aria-hidden="true"
                     />
                   </button>

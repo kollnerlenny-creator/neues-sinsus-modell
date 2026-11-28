@@ -1743,7 +1743,7 @@ export function AdminPanelModal({ open, onClose }: AdminPanelModalProps) {
                                         ),
                                       }))
                                     }
-                                    className="inline-flex items-center gap-1 rounded-full border border-white/[0.12] px-2 py-0.5 text-[11px] text-white hover:bg-white/[0.08] cursor-pointer"
+                                    className="inline-flex items-center gap-1 rounded-full border border-white/[0.12] px-2.5 py-0.5 text-xs text-white hover:bg-white/[0.08] cursor-pointer"
                                   >
                                     <Plus className="h-3 w-3" />
                                     <span>Punkt</span>

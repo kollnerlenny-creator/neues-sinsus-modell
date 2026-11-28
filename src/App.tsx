@@ -260,6 +260,28 @@ export default function App() {
 
   const handleStep2035 = useCallback(
     (dir: -1 | 1) => {
+      if (mode === '2026') {
+        const list2026 = content.milieus_2026.classicMilieus;
+        if (list2026.length === 0) return;
+        const idx =
+          selection?.kind === '2026'
+            ? list2026.findIndex((m) => m.id === selection.id)
+            : -1;
+        const nextIdx =
+          idx === -1
+            ? dir === 1
+              ? 0
+              : list2026.length - 1
+            : (idx + dir + list2026.length) % list2026.length;
+        const nextSel: SelectionPayload = {
+          kind: '2026',
+          id: list2026[nextIdx].id,
+        };
+        setSelection(nextSel);
+        sceneRef.current?.applySelection(nextSel, true);
+        return;
+      }
+
       const list = content.milieus_2035.milieus;
       if (list.length === 0) return;
       const idx =
@@ -267,7 +289,11 @@ export default function App() {
           ? list.findIndex((m) => m.id === selection.id)
           : -1;
       const nextIdx =
-        idx === -1 ? 0 : (idx + dir + list.length) % list.length;
+        idx === -1
+          ? dir === 1
+            ? 0
+            : list.length - 1
+          : (idx + dir + list.length) % list.length;
       const nextSel: SelectionPayload = {
         kind: '2035',
         id: list[nextIdx].id,
@@ -275,7 +301,7 @@ export default function App() {
       setSelection(nextSel);
       sceneRef.current?.applySelection(nextSel, true);
     },
-    [selection, content.milieus_2035.milieus],
+    [mode, selection, content.milieus_2035.milieus, content.milieus_2026.classicMilieus],
   );
 
   const handleFocusMilieuFromGrid = useCallback((id: MilieuId) => {
@@ -329,8 +355,8 @@ export default function App() {
           className="pointer-events-none absolute inset-x-0 top-0 h-[960px] z-0"
           style={{
             backgroundImage: [
-              'radial-gradient(900px circle at 50% 0%, rgba(255, 255, 255, 0.075), transparent 64%)',
-              'radial-gradient(640px circle at 50% 62%, rgba(16, 185, 129, 0.025), transparent 72%)',
+              'radial-gradient(900px circle at 50% 0%, rgba(255, 255, 255, 0.065), transparent 64%)',
+              'radial-gradient(640px circle at 50% 62%, rgba(123, 224, 184, 0.035), transparent 72%)',
             ].join(', '),
           }}
         />

@@ -1,6 +1,7 @@
 import { ArrowDown, Compass, Layers, MoveVertical, Users } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useSiteContent } from '../context/ContentContext';
+import { PASTEL_MINT, hexToRgba, toPastelHex } from '../utils/pastelColor';
 import { EditableText } from './EditableText';
 
 const SHIFT_ICONS = [Layers, MoveVertical, Users];
@@ -37,7 +38,7 @@ export function HeroHookSection() {
           transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
           className="mx-auto max-w-4xl text-center"
         >
-          <p className="text-xs sm:text-sm font-medium tracking-wide text-[#9ea4b0]">
+          <p className="text-sm font-medium tracking-wide text-[#9ea4b0]">
             <EditableText
               value={meta.heroEyebrow}
               onCommit={(val) =>
@@ -89,7 +90,11 @@ export function HeroHookSection() {
               data-testid="hook-selftest-btn"
               className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-white/[0.14] bg-white/[0.03] px-7 py-3.5 text-sm sm:text-[15px] font-medium text-[#e2e8f0] hover:border-white/[0.26] hover:bg-white/[0.07] hover:text-white transition-colors"
             >
-              <Compass className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+              <Compass
+                className="h-4.5 w-4.5"
+                style={{ color: PASTEL_MINT }}
+                aria-hidden="true"
+              />
               <EditableText
                 value={meta.heroSelftestBtn}
                 onCommit={(val) =>
@@ -110,8 +115,8 @@ export function HeroHookSection() {
           transition={{ duration: 0.75, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
           className="linear-fade-window mt-12 sm:mt-16 overflow-hidden rounded-3xl"
         >
-          {/* Minimal Linear window top bar */}
-          <div className="flex items-center justify-between border-b border-white/[0.07] px-6 py-3.5 text-xs sm:text-[13px] text-[#8a8f98]">
+          {/* Minimal window top bar */}
+          <div className="flex items-center justify-between border-b border-white/[0.07] px-6 py-4 text-sm text-[#8a8f98]">
             <span className="font-medium text-[#cbd5e1]">
               <EditableText
                 value={meta.heroShiftsBarTitle}
@@ -123,7 +128,7 @@ export function HeroHookSection() {
                 }
               />
             </span>
-            <span className="font-mono-tabular hidden sm:inline">
+            <span className="tabular-nums hidden sm:inline">
               <EditableText
                 value={meta.heroShiftsBarTag}
                 onCommit={(val) =>
@@ -136,9 +141,10 @@ export function HeroHookSection() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 divide-y md:grid-cols-3 md:divide-y-0 md:divide-x divide-white/[0.07] px-2 pt-2 pb-10 sm:pb-14">
+          <div className="grid grid-cols-1 divide-y md:grid-cols-3 md:divide-y-0 md:divide-x divide-white/[0.07] px-2 pt-2 pb-10 sm:pb-12">
             {meta.heroShifts.map((item, idx) => {
               const Icon = SHIFT_ICONS[idx % SHIFT_ICONS.length];
+              const accent = toPastelHex(item.accent);
               return (
                 <motion.div
                   key={`shift-${idx}`}
@@ -153,18 +159,21 @@ export function HeroHookSection() {
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div
-                      className="linear-icon-box flex h-10 w-10 items-center justify-center rounded-xl"
-                      style={{ borderColor: `${item.accent}40` }}
+                      className="flex h-11 w-11 items-center justify-center rounded-2xl border"
+                      style={{
+                        borderColor: hexToRgba(accent, 0.32),
+                        backgroundColor: hexToRgba(accent, 0.1),
+                      }}
                     >
                       <Icon
                         className="h-5 w-5"
-                        style={{ color: item.accent }}
+                        style={{ color: accent }}
                         aria-hidden="true"
                       />
                     </div>
                     <span
-                      className="font-mono-tabular text-sm font-semibold"
-                      style={{ color: item.accent }}
+                      className="tabular-nums text-sm sm:text-[15px] font-semibold"
+                      style={{ color: accent }}
                     >
                       <EditableText
                         value={item.metric}
@@ -228,7 +237,7 @@ export function HeroHookSection() {
         >
           <a
             href="#modell-3d"
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#8a8f98] hover:text-[#f7f8f8] transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[#8a8f98] hover:text-[#f7f8f8] transition-colors"
           >
             <EditableText
               value={meta.heroScrollCue}

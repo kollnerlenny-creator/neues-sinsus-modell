@@ -22,6 +22,7 @@ import {
   type SurveyResponseDoc,
 } from '../services/liveSurvey';
 import { getMilieuIcon } from '../utils/milieuIcons';
+import { PASTEL_MINT, hexToRgba, toPastelHex } from '../utils/pastelColor';
 import { calculateSelfTestResult } from '../utils/selfTest';
 import { EditableText } from './EditableText';
 import { LiveSurveyHostPanel } from './LiveSurveyHostPanel';
@@ -294,7 +295,7 @@ export function SelfTestSection({
           transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
           className="text-center max-w-2xl mx-auto"
         >
-          <p className="text-xs sm:text-sm font-medium tracking-wide text-[#9ea4b0]">
+          <p className="text-sm font-medium tracking-wide text-[#9ea4b0]">
             <EditableText
               value={selfTest.eyebrow}
               onCommit={(val) =>
@@ -337,9 +338,14 @@ export function SelfTestSection({
               onClick={handleStartLiveSurvey}
               disabled={isCreatingSurvey}
               data-testid="start-live-survey-btn"
+              style={
+                surveyMode === 'host'
+                  ? { backgroundColor: PASTEL_MINT, color: '#040406' }
+                  : undefined
+              }
               className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors cursor-pointer shadow-sm ${
                 surveyMode === 'host'
-                  ? 'bg-emerald-400 text-[#040406]'
+                  ? ''
                   : 'bg-[#f7f8f8] text-[#08090a] hover:bg-white'
               } disabled:opacity-60`}
             >
@@ -360,7 +366,11 @@ export function SelfTestSection({
               data-testid="toggle-join-survey-btn"
               className="inline-flex items-center gap-2 rounded-full border border-white/[0.14] bg-white/[0.04] px-5 py-2.5 text-sm font-medium text-[#e2e8f0] hover:border-white/[0.25] hover:bg-white/[0.08] cursor-pointer transition-colors"
             >
-              <KeyRound className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+              <KeyRound
+                className="h-4 w-4"
+                style={{ color: PASTEL_MINT }}
+                aria-hidden="true"
+              />
               <span>Mit Code beitreten</span>
             </button>
           </div>
@@ -381,7 +391,7 @@ export function SelfTestSection({
               >
                 <label
                   htmlFor="live-join-code-input"
-                  className="block text-xs font-medium text-[#9ea4b0]"
+                  className="block text-sm font-medium text-[#9ea4b0]"
                 >
                   6-stelligen Umfrage-Code eingeben
                 </label>
@@ -397,13 +407,14 @@ export function SelfTestSection({
                     maxLength={6}
                     autoComplete="off"
                     data-testid="join-code-input"
-                    className="w-full rounded-xl border border-white/[0.14] bg-[#040406] px-4 py-2.5 font-mono-tabular text-base font-semibold uppercase tracking-[0.2em] text-[#f7f8f8] placeholder:tracking-normal placeholder:font-sans placeholder:font-normal placeholder:text-[#62666d] focus:border-emerald-400 focus:outline-none"
+                    className="w-full rounded-xl border border-white/[0.14] bg-[#040406] px-4 py-2.5 tabular-nums text-base font-semibold uppercase tracking-[0.2em] text-[#f7f8f8] placeholder:tracking-normal placeholder:font-normal placeholder:text-[#62666d] focus:border-[#7BE0B8] focus:outline-none"
                   />
                   <button
                     type="submit"
                     disabled={isJoining || joinCodeInput.length < 6}
                     data-testid="join-survey-btn"
-                    className="shrink-0 rounded-xl bg-emerald-400 px-4 py-2.5 text-sm font-semibold text-[#040406] hover:bg-emerald-300 disabled:opacity-45 cursor-pointer transition-colors"
+                    style={{ backgroundColor: PASTEL_MINT }}
+                    className="shrink-0 rounded-xl px-4 py-2.5 text-sm font-semibold text-[#040406] hover:brightness-105 disabled:opacity-45 cursor-pointer transition-all"
                   >
                     {isJoining ? 'Prüfe…' : 'Beitreten'}
                   </button>
@@ -411,7 +422,7 @@ export function SelfTestSection({
                 {joinError && (
                   <p
                     data-testid="join-error-msg"
-                    className="mt-2 text-xs font-medium text-rose-400"
+                    className="mt-2 text-sm font-medium text-rose-300"
                   >
                     {joinError}
                   </p>
@@ -481,19 +492,25 @@ export function SelfTestSection({
                       ? 'Auswertung abgeschlossen'
                       : `Frage ${step + 1} von ${totalQuestions}`}
                   </span>
-                  <span className="font-mono-tabular font-semibold text-[#f7f8f8]">
+                  <span className="tabular-nums font-semibold text-[#f7f8f8]">
                     {progressPercent} %
                   </span>
                 </div>
-                <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
+                <div className="mt-3 h-3.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
                   <div
-                    className="h-full rounded-full bg-[#f7f8f8] transition-all duration-300"
-                    style={{ width: `${progressPercent}%` }}
+                    className="h-full rounded-full transition-all duration-300"
+                    style={{
+                      width: `${progressPercent}%`,
+                      backgroundColor: PASTEL_MINT,
+                    }}
                   />
                 </div>
                 {canInlineEdit && (
                   <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-white/[0.06] pt-3">
-                    <span className="mr-1 text-[11px] font-medium text-emerald-400">
+                    <span
+                      className="mr-1 text-xs font-medium"
+                      style={{ color: PASTEL_MINT }}
+                    >
                       Direkt zu Frage:
                     </span>
                     {selfTest.questions.map((q, qIdx) => (
@@ -501,9 +518,9 @@ export function SelfTestSection({
                         key={q.id}
                         type="button"
                         onClick={() => setStep(qIdx)}
-                        className={`rounded-full px-2 py-0.5 font-mono-tabular text-[11px] font-semibold transition-colors cursor-pointer ${
+                        className={`rounded-full px-2.5 py-0.5 tabular-nums text-xs font-semibold transition-colors cursor-pointer ${
                           step === qIdx
-                            ? 'bg-emerald-400 text-[#040406]'
+                            ? 'bg-[#7BE0B8] text-[#040406]'
                             : 'border border-white/[0.12] bg-white/[0.03] text-[#cbd5e1] hover:bg-white/[0.09]'
                         }`}
                       >
@@ -513,9 +530,9 @@ export function SelfTestSection({
                     <button
                       type="button"
                       onClick={() => setStep(totalQuestions)}
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+                      className={`rounded-full px-3 py-0.5 text-xs font-semibold transition-colors cursor-pointer ${
                         isResultStep
-                          ? 'bg-emerald-400 text-[#040406]'
+                          ? 'bg-[#7BE0B8] text-[#040406]'
                           : 'border border-white/[0.12] bg-white/[0.03] text-[#cbd5e1] hover:bg-white/[0.09]'
                       }`}
                     >
@@ -535,7 +552,10 @@ export function SelfTestSection({
                     transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
                     className="p-6 sm:p-9"
                   >
-                    <p className="text-sm font-semibold text-emerald-400">
+                    <p
+                      className="text-sm font-semibold"
+                      style={{ color: PASTEL_MINT }}
+                    >
                       <EditableText
                         value={currentQuestion.dimensionLabel}
                         onCommit={(val) =>
@@ -679,54 +699,82 @@ export function SelfTestSection({
                       {/* User 3D coordinates summary */}
                       <div className="grid grid-cols-3 gap-3 rounded-2xl border border-white/[0.09] bg-white/[0.025] p-5 text-center">
                         <div>
-                          <div className="text-xs sm:text-[13px] font-medium text-[#9ea4b0]">
+                          <div className="text-sm font-medium text-[#9ea4b0]">
                             X · Werteorientierung
                           </div>
-                          <div className="mt-1 font-mono-tabular text-xl sm:text-2xl font-semibold text-[#f7f8f8]">
+                          <div className="mt-1 tabular-nums text-xl sm:text-2xl font-semibold text-[#f7f8f8]">
                             {result.uXRounded} / 100
                           </div>
                         </div>
                         <div className="border-x border-white/[0.08]">
-                          <div className="text-xs sm:text-[13px] font-medium text-[#9ea4b0]">
+                          <div className="text-sm font-medium text-[#9ea4b0]">
                             Y · Soziale Lage
                           </div>
-                          <div className="mt-1 font-mono-tabular text-xl sm:text-2xl font-semibold text-[#f7f8f8]">
+                          <div className="mt-1 tabular-nums text-xl sm:text-2xl font-semibold text-[#f7f8f8]">
                             {result.uYRounded} / 100
                           </div>
                         </div>
                         <div>
-                          <div className="text-xs sm:text-[13px] font-medium text-[#9ea4b0]">
+                          <div className="text-sm font-medium text-[#9ea4b0]">
                             Z · Resilienz 2035
                           </div>
-                          <div className="mt-1 font-mono-tabular text-xl sm:text-2xl font-semibold text-emerald-400">
+                          <div
+                            className="mt-1 tabular-nums text-xl sm:text-2xl font-semibold"
+                            style={{ color: PASTEL_MINT }}
+                          >
                             {result.uZRounded} / 100
                           </div>
                         </div>
                       </div>
 
                       {/* Top Match Callout */}
-                      <div className="mt-6 rounded-2xl border border-white/[0.1] bg-white/[0.025] p-6">
+                      <div
+                        className="mt-6 rounded-3xl border p-6"
+                        style={{
+                          borderColor: hexToRgba(
+                            toPastelHex(result.topMatch.milieu.colorHex),
+                            0.28,
+                          ),
+                          background: `radial-gradient(380px circle at 10% 0%, ${hexToRgba(
+                            toPastelHex(result.topMatch.milieu.colorHex),
+                            0.1,
+                          )}, transparent 65%), rgba(255, 255, 255, 0.025)`,
+                        }}
+                      >
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="flex items-center gap-3">
                             <div
-                              className="linear-icon-box flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+                              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border"
                               style={{
-                                borderColor: `${result.topMatch.milieu.colorHex}50`,
+                                borderColor: hexToRgba(
+                                  toPastelHex(result.topMatch.milieu.colorHex),
+                                  0.36,
+                                ),
+                                backgroundColor: hexToRgba(
+                                  toPastelHex(result.topMatch.milieu.colorHex),
+                                  0.14,
+                                ),
                               }}
                             >
                               <TopMatchIcon
                                 className="h-5 w-5"
-                                style={{ color: result.topMatch.milieu.colorHex }}
+                                style={{
+                                  color: toPastelHex(
+                                    result.topMatch.milieu.colorHex,
+                                  ),
+                                }}
                                 aria-hidden="true"
                               />
                             </div>
-                            <span className="text-sm font-medium text-[#9ea4b0]">
+                            <span className="text-sm font-medium text-[#cbd5e1]">
                               Höchste Übereinstimmung im 3D-Raum
                             </span>
                           </div>
                           <span
-                            className="font-mono-tabular text-2xl font-semibold"
-                            style={{ color: result.topMatch.milieu.colorHex }}
+                            className="tabular-nums text-2xl sm:text-[28px] font-semibold"
+                            style={{
+                              color: toPastelHex(result.topMatch.milieu.colorHex),
+                            }}
                           >
                             {result.topMatch.percent} %
                           </span>
@@ -735,12 +783,15 @@ export function SelfTestSection({
                         <h3 className="mt-3 font-display text-2xl font-semibold text-[#f7f8f8]">
                           {result.topMatch.milieu.name}
                         </h3>
-                        <p className="mt-2 text-[15px] sm:text-base leading-relaxed text-[#cbd5e1]">
+                        <p className="mt-2 text-base leading-relaxed text-[#cbd5e1]">
                           {result.explanation}
                         </p>
                         {canInlineEdit && (
-                          <div className="mt-3 rounded-xl border border-emerald-400/30 bg-emerald-400/[0.06] p-3">
-                            <div className="text-[11px] font-semibold text-emerald-300 mb-1">
+                          <div className="mt-3 rounded-xl border border-[#7BE0B8]/35 bg-[#7BE0B8]/[0.07] p-3">
+                            <div
+                              className="text-xs font-semibold mb-1"
+                              style={{ color: PASTEL_MINT }}
+                            >
                               Ergebnis-Zusatzsatz für „{result.topMatch.milieu.name}“ bearbeiten:
                             </div>
                             <p className="text-sm leading-relaxed text-[#f7f8f8]">
@@ -766,30 +817,40 @@ export function SelfTestSection({
                         )}
                       </div>
 
-                      {/* Sorted 6-Milieu Distance Distribution */}
+                      {/* Sorted 6-Milieu Distance Distribution (Fatter Bars) */}
                       <div className="mt-8">
-                        <h4 className="text-sm font-semibold text-[#9ea4b0]">
+                        <h4 className="text-sm sm:text-base font-semibold text-[#cbd5e1]">
                           Prozentuale Nähe zu allen 6 Milieus (Summe: 100 %)
                         </h4>
                         <div className="mt-4 space-y-4">
                           {result.ranked.map((entry, idx) => {
                             const EntryIcon = getMilieuIcon(entry.milieu.id);
+                            const pastel = toPastelHex(entry.milieu.colorHex);
                             return (
                               <div key={entry.milieu.id} className="space-y-2">
-                                <div className="flex items-center justify-between text-sm sm:text-[15px]">
-                                  <span className="flex items-center gap-2 font-medium text-[#e2e8f0]">
+                                <div className="flex items-center justify-between text-[15px]">
+                                  <span className="flex items-center gap-2.5 font-medium text-[#e2e8f0]">
                                     <EntryIcon
-                                      className="h-4 w-4 shrink-0"
-                                      style={{ color: entry.milieu.colorHex }}
+                                      className="h-4.5 w-4.5 shrink-0"
+                                      style={{ color: pastel }}
                                       aria-hidden="true"
                                     />
                                     <span>{entry.milieu.name}</span>
                                   </span>
-                                  <span className="font-mono-tabular font-semibold text-[#f7f8f8]">
+                                  <span
+                                    className="tabular-nums font-semibold"
+                                    style={{ color: pastel }}
+                                  >
                                     {entry.percent} %
                                   </span>
                                 </div>
-                                <div className="h-3.5 w-full overflow-hidden rounded-full border border-white/[0.07] bg-white/[0.06]">
+                                <div
+                                  className="h-5 sm:h-6 w-full overflow-hidden rounded-xl border"
+                                  style={{
+                                    borderColor: hexToRgba(pastel, 0.2),
+                                    backgroundColor: hexToRgba(pastel, 0.1),
+                                  }}
+                                >
                                   <motion.div
                                     initial={{ width: 0 }}
                                     animate={{ width: `${entry.percent}%` }}
@@ -798,9 +859,9 @@ export function SelfTestSection({
                                       delay: idx * 0.05,
                                       ease: [0.16, 1, 0.3, 1],
                                     }}
-                                    className="h-full rounded-full"
+                                    className="h-full rounded-xl"
                                     style={{
-                                      backgroundColor: entry.milieu.colorHex,
+                                      backgroundColor: pastel,
                                     }}
                                   />
                                 </div>

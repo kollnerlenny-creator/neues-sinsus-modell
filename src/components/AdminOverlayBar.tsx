@@ -19,7 +19,7 @@ import { useSiteContent } from '../context/ContentContext';
 import { isAuthorizedAdminEmail } from '../services/siteContent';
 
 const INPUT_CLASS =
-  'w-full rounded-xl border border-white/[0.12] bg-[#06070a] px-3 py-2 text-sm text-[#f7f8f8] placeholder:text-[#62666d] focus:border-emerald-400 focus:outline-none transition-colors';
+  'w-full rounded-xl border border-white/[0.12] bg-[#06070a] px-3 py-2 text-sm text-[#f7f8f8] placeholder:text-[#62666d] focus:border-[#7BE0B8] focus:outline-none transition-colors';
 const LABEL_CLASS = 'block text-xs font-medium text-[#9ea4b0] mb-1';
 
 function mapAuthError(err: unknown): string {
@@ -225,7 +225,7 @@ export function AdminAuthGate({ onExitAdmin }: AdminAuthGateProps) {
       {!authReady || adminCheckLoading ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 p-12 text-center">
           <RefreshCw
-            className="h-6 w-6 animate-spin text-emerald-400"
+            className="h-6 w-6 animate-spin text-[#7BE0B8]"
             aria-hidden="true"
           />
           <p className="text-sm text-[#cbd5e1]">
@@ -238,7 +238,7 @@ export function AdminAuthGate({ onExitAdmin }: AdminAuthGateProps) {
           className="sidebar-scroll flex flex-1 flex-col items-center justify-center overflow-y-auto p-6 sm:p-10 text-center"
         >
           <div className="flex h-13 w-13 items-center justify-center rounded-2xl border border-white/[0.12] bg-white/[0.04]">
-            <Lock className="h-6 w-6 text-emerald-400" aria-hidden="true" />
+            <Lock className="h-6 w-6 text-[#7BE0B8]" aria-hidden="true" />
           </div>
           <h2 className="mt-4 font-display text-2xl font-semibold text-[#f7f8f8]">
             Administrator-Anmeldung erforderlich
@@ -300,7 +300,7 @@ export function AdminAuthGate({ onExitAdmin }: AdminAuthGateProps) {
 
           <div className="my-4 flex w-full max-w-sm items-center gap-3">
             <div className="h-px flex-1 bg-white/[0.1]" />
-            <span className="text-[11px] uppercase tracking-wider text-[#6e7582]">
+            <span className="text-xs uppercase tracking-wider text-[#6e7582]">
               oder
             </span>
             <div className="h-px flex-1 bg-white/[0.1]" />
@@ -313,7 +313,7 @@ export function AdminAuthGate({ onExitAdmin }: AdminAuthGateProps) {
             data-testid="admin-google-login-btn"
             className="inline-flex w-full max-w-sm items-center justify-center gap-2.5 rounded-full border border-white/[0.14] bg-white/[0.04] px-6 py-2.5 text-sm font-medium text-[#f7f8f8] hover:bg-white/[0.09] disabled:opacity-55 cursor-pointer transition-colors"
           >
-            <ShieldCheck className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+            <ShieldCheck className="h-4 w-4 text-[#7BE0B8]" aria-hidden="true" />
             <span>Mit Google anmelden</span>
           </button>
 
@@ -466,21 +466,21 @@ export function AdminOverlayBar({
   return (
     <div
       data-testid="admin-overlay-bar"
-      className="sticky top-0 z-50 border-b border-emerald-400/25 bg-[#090d11]/95 backdrop-blur-md shadow-[0_8px_32px_rgba(0,0,0,0.65)]"
+      className="sticky top-0 z-50 border-b border-[#7BE0B8]/25 bg-[#090d11]/95 backdrop-blur-md shadow-[0_8px_32px_rgba(0,0,0,0.65)]"
     >
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2.5 px-3.5 py-2.5 sm:px-6">
         {/* Left status & guidance */}
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-emerald-400/35 bg-emerald-400/12">
-            <ShieldCheck className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#7BE0B8]/35 bg-[#7BE0B8]/12">
+            <ShieldCheck className="h-4 w-4 text-[#7BE0B8]" aria-hidden="true" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="text-xs sm:text-[13px] font-semibold text-[#f7f8f8] truncate">
+              <span className="text-xs sm:text-sm font-semibold text-[#f7f8f8] truncate">
                 Admin-Modus
               </span>
               {dirtyCount > 0 && (
-                <span className="rounded-full bg-amber-400/20 border border-amber-400/40 px-2 py-0.5 text-[11px] font-semibold text-amber-300">
+                <span className="rounded-full bg-[#F8D07A]/20 border border-[#F8D07A]/40 px-2.5 py-0.5 text-xs font-semibold text-[#F8D07A]">
                   {dirtyCount} ungespeichert
                 </span>
               )}
@@ -489,15 +489,15 @@ export function AdminOverlayBar({
                   data-testid="admin-save-status"
                   className={`hidden md:inline text-xs font-medium ${
                     saveStatus.type === 'success'
-                      ? 'text-emerald-400'
-                      : 'text-rose-400'
+                      ? 'text-[#7BE0B8]'
+                      : 'text-[#F99CA8]'
                   }`}
                 >
                   {saveStatus.text}
                 </span>
               )}
             </div>
-            <p className="text-[11px] text-[#8a8f98] truncate">
+            <p className="text-xs text-[#8a8f98] truncate">
               {adminTestInteraction
                 ? `Test-Modus aktiv (${user?.email ?? 'Admin'}) · Links & Buttons funktionieren normal`
                 : 'Beliebigen Text oder Zahl direkt auf der Website anklicken & bearbeiten'}
@@ -516,9 +516,9 @@ export function AdminOverlayBar({
             <button
               type="button"
               onClick={() => setAdminTestInteraction(false)}
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] sm:text-xs font-medium cursor-pointer transition-colors ${
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors ${
                 !adminTestInteraction
-                  ? 'bg-emerald-400 text-[#040406] font-semibold'
+                  ? 'bg-[#7BE0B8] text-[#040406] font-semibold'
                   : 'text-[#9ea4b0] hover:text-white'
               }`}
             >
@@ -528,7 +528,7 @@ export function AdminOverlayBar({
             <button
               type="button"
               onClick={() => setAdminTestInteraction(true)}
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] sm:text-xs font-medium cursor-pointer transition-colors ${
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors ${
                 adminTestInteraction
                   ? 'bg-[#f7f8f8] text-[#040406] font-semibold'
                   : 'text-[#9ea4b0] hover:text-white'
@@ -545,7 +545,7 @@ export function AdminOverlayBar({
             data-testid="open-admin-data-drawer-btn"
             className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.14] bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#e2e8f0] hover:bg-white/[0.1] cursor-pointer transition-colors"
           >
-            <Sliders className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+            <Sliders className="h-3.5 w-3.5 text-[#7BE0B8]" aria-hidden="true" />
             <span>3D-Daten &amp; Alle Felder</span>
           </button>
 
@@ -566,7 +566,7 @@ export function AdminOverlayBar({
                 onClick={() => void saveAllDirtySections()}
                 disabled={saveBusy}
                 data-testid="admin-bar-save-btn"
-                className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400 px-3.5 py-1.5 text-xs font-semibold text-[#040406] hover:bg-emerald-300 disabled:opacity-55 cursor-pointer transition-colors shadow-sm"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#7BE0B8] px-3.5 py-1.5 text-xs font-semibold text-[#040406] hover:bg-[#95e8c7] disabled:opacity-55 cursor-pointer transition-colors shadow-sm"
               >
                 <Save className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>

@@ -129,8 +129,8 @@ export function IntroTimelineSplash({ onComplete }: IntroTimelineSplashProps) {
             className="absolute inset-0"
             style={{
               backgroundImage: [
-                'radial-gradient(760px circle at 50% 44%, rgba(255, 255, 255, 0.09), transparent 68%)',
-                'radial-gradient(540px circle at 50% 52%, rgba(16, 185, 129, 0.14), transparent 72%)',
+                'radial-gradient(760px circle at 50% 44%, rgba(255, 255, 255, 0.08), transparent 68%)',
+                'radial-gradient(540px circle at 50% 52%, rgba(123, 224, 184, 0.14), transparent 72%)',
               ].join(', '),
             }}
           />
@@ -156,7 +156,7 @@ export function IntroTimelineSplash({ onComplete }: IntroTimelineSplashProps) {
               opacity: isFocused2035 ? 0.75 : 0.3,
             }}
             transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute left-1/2 top-[48%] h-[1px] w-[min(92vw,1080px)] -translate-x-1/2 bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent"
+            className="absolute left-1/2 top-[48%] h-[1px] w-[min(92vw,1080px)] -translate-x-1/2 bg-gradient-to-r from-transparent via-[#7BE0B8]/55 to-transparent"
           />
         </motion.div>
 
@@ -201,7 +201,7 @@ export function IntroTimelineSplash({ onComplete }: IntroTimelineSplashProps) {
               transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
               style={
                 isFocused2035
-                  ? { textShadow: '0 0 36px rgba(16,185,129,0.35)' }
+                  ? { textShadow: '0 0 36px rgba(123,224,184,0.35)' }
                   : undefined
               }
               className={`font-display text-7xl sm:text-[116px] lg:text-[136px] font-semibold tracking-tight leading-none font-mono-tabular transition-colors duration-300 ${
@@ -219,7 +219,7 @@ export function IntroTimelineSplash({ onComplete }: IntroTimelineSplashProps) {
                 opacity: isFocused2035 ? 1 : 0.25,
               }}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-4 h-[2px] w-44 sm:w-64 rounded-full bg-gradient-to-r from-transparent via-emerald-400 to-transparent"
+              className="mt-4 h-[2px] w-44 sm:w-64 rounded-full bg-gradient-to-r from-transparent via-[#7BE0B8] to-transparent"
             />
           </div>
 
@@ -231,7 +231,7 @@ export function IntroTimelineSplash({ onComplete }: IntroTimelineSplashProps) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
               className={`text-base sm:text-xl font-semibold ${
-                isFocused2035 ? 'text-emerald-400' : 'text-[#e2e8f0]'
+                isFocused2035 ? 'text-[#7BE0B8]' : 'text-[#e2e8f0]'
               }`}
             >
               {activeStop.label}
@@ -278,7 +278,7 @@ export function IntroTimelineSplash({ onComplete }: IntroTimelineSplashProps) {
                 animate={{ scaleX: 1 }}
                 transition={{ duration: 1.95, ease: [0.22, 1, 0.36, 1] }}
                 style={{ transformOrigin: 'left center' }}
-                className="absolute left-0 right-0 h-[3px] rounded-full bg-gradient-to-r from-white/50 via-emerald-400 to-emerald-300 shadow-[0_0_16px_rgba(16,185,129,0.7)]"
+                className="absolute left-0 right-0 h-[3px] rounded-full bg-gradient-to-r from-white/50 via-[#7BE0B8] to-[#93C0FC] shadow-[0_0_16px_rgba(123,224,184,0.55)]"
               />
 
               {/* Milestone Nodes */}
@@ -295,7 +295,7 @@ export function IntroTimelineSplash({ onComplete }: IntroTimelineSplashProps) {
                       <div
                         className={`h-4 w-4 rounded-full border transition-all duration-300 ${
                           current && isTarget2035
-                            ? 'scale-125 border-emerald-200 bg-emerald-400 shadow-[0_0_28px_rgba(16,185,129,0.95)]'
+                            ? 'scale-125 border-[#b9f3dc] bg-[#7BE0B8] shadow-[0_0_28px_rgba(123,224,184,0.85)]'
                             : passed
                               ? 'border-white bg-white shadow-[0_0_12px_rgba(255,255,255,0.45)]'
                               : 'border-white/25 bg-[#030305]'
@@ -304,7 +304,7 @@ export function IntroTimelineSplash({ onComplete }: IntroTimelineSplashProps) {
                       <span
                         className={`absolute top-7 font-mono-tabular text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors duration-300 ${
                           current && isTarget2035
-                            ? 'text-emerald-400'
+                            ? 'text-[#7BE0B8]'
                             : passed
                               ? 'text-[#f7f8f8]'
                               : 'text-[#62666d]'

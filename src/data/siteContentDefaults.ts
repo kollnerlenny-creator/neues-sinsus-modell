@@ -229,14 +229,14 @@ const DEFAULT_META: SiteMetaSection = {
       title: 'Neue Höhe: Krisenresilienz',
       detail:
         'Bildung, Eigentum und KI-Kompetenz bestimmen, welches Milieu 2035 schwebt oder absinkt.',
-      accent: '#34d399',
+      accent: '#7BE0B8',
     },
     {
       metric: '24 % Senioren',
       title: 'Demografischer Kipp-Punkt',
       detail:
         'Mit den Babyboomern wird die traditionelle Senioren-Mehrheit zur größten Gruppe im Land.',
-      accent: '#a78bfa',
+      accent: '#C4B0FC',
     },
   ],
   stageEyebrow: '01 · Interaktives Raummodell · 2026 vs. 2035',
@@ -315,7 +315,7 @@ const DEFAULT_TRANSFORMATION: TransformationSectionData = {
   calcSteps: [
     {
       number: '01',
-      color: '#8b5cf6',
+      color: '#C4B0FC',
       title: 'Demografischer Faktor',
       delta: '16 % → 24 %',
       summary:
@@ -323,7 +323,7 @@ const DEFAULT_TRANSFORMATION: TransformationSectionData = {
     },
     {
       number: '02',
-      color: '#f59e0b',
+      color: '#F8D07A',
       title: 'KI-Polarisierung',
       delta: '20 % → 15 %',
       summary:
@@ -331,7 +331,7 @@ const DEFAULT_TRANSFORMATION: TransformationSectionData = {
     },
     {
       number: '03',
-      color: '#ef4444',
+      color: '#F99CA8',
       title: 'Transformationskosten',
       delta: '13 % → 16 %',
       summary:
@@ -339,7 +339,7 @@ const DEFAULT_TRANSFORMATION: TransformationSectionData = {
     },
     {
       number: '04',
-      color: '#10b981',
+      color: '#7BE0B8',
       title: 'Bündelung der Eliten & Aufsteiger',
       delta: '16 % · 15 % · 14 %',
       summary:
@@ -367,7 +367,7 @@ const DEFAULT_DISTRIBUTION: DistributionSectionData = {
       transition: '16 % → 24 %',
       delta: '+8 %',
       trend: 'up',
-      accentColor: '#8b5cf6',
+      accentColor: '#C4B0FC',
       baseline2026:
         'Traditionelles Milieu (9 %) + ältere Teile der Nostalgisch-Bürgerlichen (ca. 7 %) = 16 %.',
       developmentLabel: 'Entwicklung bis 2035 (+8 %)',
@@ -381,7 +381,7 @@ const DEFAULT_DISTRIBUTION: DistributionSectionData = {
       transition: '20 % → 15 %',
       delta: '−5 %',
       trend: 'down',
-      accentColor: '#f59e0b',
+      accentColor: '#F8D07A',
       baseline2026:
         'Adaptiv-Pragmatische Mitte (12 %) + jüngere Nostalgisch-Bürgerliche (4 %) + Teile der Konsum-Hedonisten (4 %) = 20 %.',
       developmentLabel: 'Entwicklung bis 2035 (−5 %)',
@@ -395,7 +395,7 @@ const DEFAULT_DISTRIBUTION: DistributionSectionData = {
       transition: '13 % → 16 %',
       delta: '+3 %',
       trend: 'up',
-      accentColor: '#ef4444',
+      accentColor: '#F99CA8',
       baseline2026:
         'Prekäres Milieu (9 %) + untere Teile der Konsum-Hedonisten (4 %) = 13 %.',
       developmentLabel: 'Entwicklung bis 2035 (+3 %)',
@@ -410,27 +410,27 @@ const DEFAULT_DISTRIBUTION: DistributionSectionData = {
       transition: '16 % + 15 % + 14 %',
       delta: '45 % gesamt',
       trend: 'merge',
-      accentColor: '#10b981',
+      accentColor: '#7BE0B8',
       subGroups: [
         {
           milieuId: 'avantgarde',
           name: 'Tech-Ökologische Avantgarde',
           share: '16 %',
-          color: '#10b981',
+          color: '#7BE0B8',
           text: 'Entsteht aus der Verschmelzung des Postmateriellen (12 %), Neo-Ökologischen (8 %) und Teilen des Expeditiven Milieus (10 %). Da ein Teil dieser Gruppen durch hohe Lebenshaltungskosten oder traditionellere Orientierung im Alter in andere Segmente wandert, bündelt sich die hochgebildete, klimaresiliente Elite bei 16 %.',
         },
         {
           milieuId: 'digital_adaptiv',
           name: 'Digital-Adaptives Leistungs-Milieu',
           share: '15 %',
-          color: '#06b6d4',
+          color: '#7CE2F2',
           text: 'Setzt sich aus dem Milieu der Performer (10 %) und rund 5 % digitalen Aufsteigern aus der ehemaligen Mitte zusammen.',
         },
         {
           milieuId: 'konservativ',
           name: 'Konservativ-Etablierte Besitzstandswahrer',
           share: '14 %',
-          color: '#3b82f6',
+          color: '#93C0FC',
           text: 'Bildet sich aus dem Konservativ-Gehobenen Milieu (11 %) sowie wohlhabenden, aber veränderungsskeptischen Teilen der Performer (3 %).',
         },
       ],

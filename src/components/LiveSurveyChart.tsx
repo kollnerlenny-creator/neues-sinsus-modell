@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import type { MilieuId } from '../data/milieus';
 import type { LiveSurveyAggregation } from '../services/liveSurvey';
 import { getMilieuIcon } from '../utils/milieuIcons';
+import { PASTEL_MINT, hexToRgba, toPastelHex } from '../utils/pastelColor';
 
 interface LiveSurveyChartProps {
   aggregation: LiveSurveyAggregation;
@@ -27,14 +28,17 @@ export function LiveSurveyChart({
   return (
     <div
       data-testid="live-survey-chart"
-      className="flex h-full flex-col justify-between rounded-2xl border border-white/[0.1] bg-[#0a0c10]/90 p-5 sm:p-6"
+      className="flex h-full flex-col justify-between rounded-3xl border border-white/[0.1] bg-[#0b0d13]/95 p-5 sm:p-6"
     >
       <div>
         {/* Header Summary */}
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/[0.08] pb-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-medium text-emerald-400">
-              <Radio className="h-3.5 w-3.5" aria-hidden="true" />
+            <div
+              className="flex items-center gap-2 text-sm font-medium"
+              style={{ color: PASTEL_MINT }}
+            >
+              <Radio className="h-4 w-4" aria-hidden="true" />
               <span>Echtzeit-Auswertung · Raum {surveyCode}</span>
             </div>
             <h4 className="mt-1 font-display text-xl font-semibold text-[#f7f8f8]">
@@ -42,16 +46,16 @@ export function LiveSurveyChart({
             </h4>
           </div>
 
-          <div className="flex items-center gap-3 rounded-xl border border-white/[0.1] bg-white/[0.03] px-3.5 py-2">
-            <Users className="h-4 w-4 text-[#9ea4b0]" aria-hidden="true" />
+          <div className="flex items-center gap-3 rounded-2xl border border-white/[0.1] bg-white/[0.03] px-4 py-2.5">
+            <Users className="h-4.5 w-4.5 text-[#9ea4b0]" aria-hidden="true" />
             <div className="text-right">
               <div
                 data-testid="live-response-count"
-                className="font-mono-tabular text-xl font-semibold leading-none text-[#f7f8f8]"
+                className="tabular-nums text-xl font-semibold leading-none text-[#f7f8f8]"
               >
                 {totalResponses}
               </div>
-              <div className="mt-0.5 text-[11px] text-[#8a8f98]">
+              <div className="mt-1 text-xs text-[#9ea4b0]">
                 {totalResponses === 1 ? 'Teilnahme' : 'Teilnahmen'}
               </div>
             </div>
@@ -77,13 +81,14 @@ export function LiveSurveyChart({
           </div>
         ) : (
           <div className="mt-5 space-y-4">
-            <div className="flex items-center justify-between text-xs text-[#8a8f98]">
+            <div className="flex items-center justify-between text-xs sm:text-sm text-[#9ea4b0]">
               <span>Gruppe (farbig) vs. Deutschland 2035 (Markierung)</span>
-              <span className="font-mono-tabular">Anteil / Stimmen</span>
+              <span className="tabular-nums">Anteil / Stimmen</span>
             </div>
 
             {buckets.map((bucket) => {
               const Icon = getMilieuIcon(bucket.milieu.id);
+              const pastel = toPastelHex(bucket.milieu.colorHex);
               const barWidth = Math.round((bucket.percent / maxBarScale) * 100);
               const benchmarkLeft = Math.round(
                 (bucket.milieu.share2035 / maxBarScale) * 100,
@@ -95,41 +100,47 @@ export function LiveSurveyChart({
                   data-testid={`live-bar-${bucket.milieu.id}`}
                   className="space-y-1.5"
                 >
-                  <div className="flex items-center justify-between gap-2 text-sm">
+                  <div className="flex items-center justify-between gap-2 text-[15px]">
                     <span className="flex items-center gap-2 min-w-0 font-medium text-[#e2e8f0]">
                       <Icon
-                        className="h-4 w-4 shrink-0"
-                        style={{ color: bucket.milieu.colorHex }}
+                        className="h-4.5 w-4.5 shrink-0"
+                        style={{ color: pastel }}
                         aria-hidden="true"
                       />
                       <span className="truncate">{bucket.milieu.shortName}</span>
                     </span>
-                    <div className="flex items-center gap-2.5 shrink-0 font-mono-tabular">
-                      <span className="text-xs text-[#8a8f98]">
+                    <div className="flex items-center gap-2.5 shrink-0 tabular-nums">
+                      <span className="text-sm text-[#9ea4b0]">
                         {bucket.count}×
                       </span>
                       <span
-                        className="w-11 text-right font-semibold"
-                        style={{ color: bucket.milieu.colorHex }}
+                        className="w-12 text-right font-semibold"
+                        style={{ color: pastel }}
                       >
                         {bucket.percent} %
                       </span>
                     </div>
                   </div>
 
-                  <div className="relative h-4 w-full overflow-hidden rounded-full border border-white/[0.08] bg-white/[0.04]">
+                  <div
+                    className="relative h-6 sm:h-7 w-full overflow-hidden rounded-xl border"
+                    style={{
+                      borderColor: hexToRgba(pastel, 0.2),
+                      backgroundColor: hexToRgba(pastel, 0.1),
+                    }}
+                  >
                     <motion.div
                       initial={false}
                       animate={{ width: `${barWidth}%` }}
                       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                      className="h-full rounded-full"
-                      style={{ backgroundColor: bucket.milieu.colorHex }}
+                      className="h-full rounded-xl"
+                      style={{ backgroundColor: pastel }}
                     />
                     {/* Germany 2035 reference tick */}
                     <div
                       title={`Prognose Deutschland 2035: ${bucket.milieu.share2035} %`}
                       style={{ left: `${Math.min(98, benchmarkLeft)}%` }}
-                      className="pointer-events-none absolute inset-y-0 w-[2px] bg-white/65"
+                      className="pointer-events-none absolute inset-y-0 w-[2px] bg-white/75"
                     />
                   </div>
                 </div>
@@ -142,22 +153,25 @@ export function LiveSurveyChart({
       {/* Group Average Footer */}
       {totalResponses > 0 && leadingMilieu && (
         <div className="mt-6 border-t border-white/[0.08] pt-4 space-y-3">
-          <div className="grid grid-cols-3 gap-2 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3 text-center">
+          <div className="grid grid-cols-3 gap-2 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-3.5 text-center">
             <div>
-              <div className="text-[11px] text-[#8a8f98]">Ø Werte (X)</div>
-              <div className="font-mono-tabular text-base font-semibold text-[#f7f8f8]">
+              <div className="text-xs sm:text-sm text-[#9ea4b0]">Ø Werte (X)</div>
+              <div className="tabular-nums text-lg font-semibold text-[#f7f8f8]">
                 {avgX}
               </div>
             </div>
             <div className="border-x border-white/[0.07]">
-              <div className="text-[11px] text-[#8a8f98]">Ø Lage (Y)</div>
-              <div className="font-mono-tabular text-base font-semibold text-[#f7f8f8]">
+              <div className="text-xs sm:text-sm text-[#9ea4b0]">Ø Lage (Y)</div>
+              <div className="tabular-nums text-lg font-semibold text-[#f7f8f8]">
                 {avgY}
               </div>
             </div>
             <div>
-              <div className="text-[11px] text-[#8a8f98]">Ø Resilienz (Z)</div>
-              <div className="font-mono-tabular text-base font-semibold text-emerald-400">
+              <div className="text-xs sm:text-sm text-[#9ea4b0]">Ø Resilienz (Z)</div>
+              <div
+                className="tabular-nums text-lg font-semibold"
+                style={{ color: PASTEL_MINT }}
+              >
                 {avgZ}
               </div>
             </div>
@@ -173,7 +187,7 @@ export function LiveSurveyChart({
                   uZ: avgZ,
                 })
               }
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#f7f8f8] px-4 py-2.5 text-sm font-semibold text-[#08090a] hover:bg-white cursor-pointer transition-colors"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#f7f8f8] px-4 py-3 text-sm font-semibold text-[#08090a] hover:bg-white cursor-pointer transition-colors"
             >
               <Compass className="h-4 w-4" aria-hidden="true" />
               <span>Gruppen-Durchschnitt im 3D-Modell zeigen</span>

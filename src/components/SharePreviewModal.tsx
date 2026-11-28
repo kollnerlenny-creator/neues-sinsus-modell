@@ -137,7 +137,7 @@ export function SharePreviewModal({
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[11px] font-medium text-[#8a8f98]">
+                <p className="text-xs font-medium text-[#8a8f98]">
                   Vorschau-Link &amp; OpenGraph-Karte
                 </p>
                 <h2
@@ -173,7 +173,7 @@ export function SharePreviewModal({
                 />
               </div>
               <div className="p-3.5 sm:p-4">
-                <div className="text-[11px] font-mono-tabular text-[#8a8f98] truncate">
+                <div className="text-xs font-mono-tabular text-[#8a8f98] truncate">
                   {hostLabel}
                 </div>
                 <div className="mt-1 text-sm font-semibold text-[#f7f8f8] leading-snug">
@@ -223,7 +223,7 @@ export function SharePreviewModal({
                 >
                   {copied ? (
                     <>
-                      <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                      <Check className="h-3.5 w-3.5 text-[#238a63]" aria-hidden="true" />
                       <span>Kopiert</span>
                     </>
                   ) : (

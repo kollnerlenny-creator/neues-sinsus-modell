@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { ClassicMilieu2026Spec, MilieuSpec, ShapeVariant } from '../data/milieus';
+import { toVivid3DEmissiveHex, toVivid3DHex } from '../utils/pastelColor';
 
 export interface FloatingIslandRig {
   spec: MilieuSpec;
@@ -183,7 +184,7 @@ function createIslandBadgeTexture(
 
     if (subtitle) {
       ctx.fillStyle = accentHex;
-      ctx.font = '600 23px "JetBrains Mono", "Plus Jakarta Sans", monospace';
+      ctx.font = '600 24px "Plus Jakarta Sans", system-ui, sans-serif';
       ctx.fillText(subtitle, logicalWidth / 2, 83);
     }
   }
@@ -217,8 +218,9 @@ export function buildFloatingIslandRig(
   rootGroup.add(floorAnchorGroup);
 
   const shapes = getShapesForVariant(spec.shapeVariant, spec.footprintRadius);
-  const baseColor = new THREE.Color(spec.colorHex);
-  const brightEdgeColor = baseColor.clone().lerp(new THREE.Color('#ffffff'), 0.42);
+  const vividHex = toVivid3DHex(spec.colorHex);
+  const baseColor = new THREE.Color(vividHex);
+  const brightEdgeColor = baseColor.clone().lerp(new THREE.Color('#ffffff'), 0.45);
 
   const slabMaterials: THREE.MeshStandardMaterial[] = [];
   const edgeMaterials: THREE.LineBasicMaterial[] = [];
@@ -310,13 +312,13 @@ export function buildFloatingIslandRig(
 
     const slabMat = new THREE.MeshStandardMaterial({
       color: baseColor,
-      emissive: new THREE.Color(spec.emissiveHex),
-      emissiveIntensity: 0.2,
-      roughness: 0.18,
-      metalness: 0.12,
+      emissive: new THREE.Color(toVivid3DEmissiveHex(spec.emissiveHex || spec.colorHex)),
+      emissiveIntensity: 0.24,
+      roughness: 0.28,
+      metalness: 0.14,
       transparent: true,
-      opacity: 0.8,
-      envMapIntensity: 1.35,
+      opacity: 0.9,
+      envMapIntensity: 1.05,
     });
     slabMaterials.push(slabMat);
 
@@ -341,7 +343,7 @@ export function buildFloatingIslandRig(
   const { texture: badgeTex, aspect: badgeAspect } = createIslandBadgeTexture(
     spec.shortName,
     `${spec.share2035} % · Resilienz ${spec.resilienceScore}`,
-    spec.colorHex,
+    vividHex,
     maxAnisotropy,
   );
   const labelMat = new THREE.SpriteMaterial({
@@ -419,8 +421,9 @@ export function buildClassic2026Rig(
   });
   discGeo.rotateX(-Math.PI / 2);
 
-  const color = new THREE.Color(spec.colorHex);
-  const brightEdge = color.clone().lerp(new THREE.Color('#ffffff'), 0.28);
+  const vividClassicHex = toVivid3DHex(spec.colorHex);
+  const color = new THREE.Color(vividClassicHex);
+  const brightEdge = color.clone().lerp(new THREE.Color('#ffffff'), 0.35);
   const fillMat = new THREE.MeshLambertMaterial({
     color,
     emissive: color,
@@ -452,7 +455,7 @@ export function buildClassic2026Rig(
   const { texture: cBadgeTex, aspect: cBadgeAspect } = createIslandBadgeTexture(
     spec.shortName,
     undefined,
-    spec.colorHex,
+    vividClassicHex,
     maxAnisotropy,
   );
   const labelMat = new THREE.SpriteMaterial({
@@ -526,8 +529,8 @@ export function buildUserMarkerRig(): UserMarkerRig {
     color: 0x34d399,
     emissive: 0x10b981,
     emissiveIntensity: 0.55,
-    roughness: 0.22,
-    metalness: 0.45,
+    roughness: 0.24,
+    metalness: 0.35,
   });
   const ring = new THREE.Mesh(ringGeo, ringMat);
   beaconGroup.add(ring);
