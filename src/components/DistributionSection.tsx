@@ -15,7 +15,6 @@ import { useSiteContent } from '../context/ContentContext';
 import { getMilieuIcon } from '../utils/milieuIcons';
 import { PASTEL_AMBER, PASTEL_MINT, hexToRgba, toPastelHex } from '../utils/pastelColor';
 import { EditableNumber, EditableText } from './EditableText';
-import { MilieuFlowDiagram } from './MilieuFlowDiagram';
 
 const SHIFT_ICONS = [Users, Cpu, Flame, Layers];
 
@@ -323,8 +322,6 @@ export function DistributionSection() {
             })}
           </div>
         </motion.div>
-
-        <MilieuFlowDiagram />
 
         {/* Clean Architectural Causal Ledger */}
         <motion.div

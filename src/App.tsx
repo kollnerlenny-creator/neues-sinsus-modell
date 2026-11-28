@@ -7,6 +7,7 @@ import { EditableText } from './components/EditableText';
 import { Hero3DStage } from './components/Hero3DStage';
 import { HeroHookSection } from './components/HeroHookSection';
 import { IntroTimelineSplash } from './components/IntroTimelineSplash';
+import { MilieuFlowDiagram } from './components/MilieuFlowDiagram';
 import { MilieusGridSection } from './components/MilieusGridSection';
 import { Navbar } from './components/Navbar';
 import { SelfTestSection } from './components/SelfTestSection';
@@ -366,6 +367,8 @@ export default function App() {
 
           <main>
             <HeroHookSection />
+
+            <MilieuFlowDiagram />
 
             <Hero3DStage
               mode={mode}

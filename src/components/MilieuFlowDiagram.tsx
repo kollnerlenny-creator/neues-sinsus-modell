@@ -1,4 +1,10 @@
-import { ArrowLeftRight, GitBranch, GitMerge, RotateCcw } from 'lucide-react';
+import {
+  ArrowLeftRight,
+  ArrowUpDown,
+  GitBranch,
+  GitMerge,
+  RotateCcw,
+} from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useSiteContent } from '../context/ContentContext';
 import type { MilieuId } from '../data/milieus';
@@ -15,43 +21,90 @@ type SelectedNode =
   | null;
 
 type FilterMode = 'all' | 'splits' | 'merges';
+type DiagramOrientation = 'vertical' | 'horizontal';
 
-const SVG_WIDTH = 1160;
-const SVG_HEIGHT = 650;
-const LEFT_BAR_X = 258;
-const BAR_WIDTH = 14;
-const RIGHT_BAR_X = 870;
-const RIBBON_X0 = LEFT_BAR_X + BAR_WIDTH;
-const RIBBON_X1 = RIGHT_BAR_X;
+// Horizontal viewBox constants
+const H_WIDTH = 1160;
+const H_HEIGHT = 650;
+const H_LEFT_BAR_X = 258;
+const H_BAR_WIDTH = 14;
+const H_RIGHT_BAR_X = 870;
+const H_RIBBON_X0 = H_LEFT_BAR_X + H_BAR_WIDTH;
+const H_RIBBON_X1 = H_RIGHT_BAR_X;
 
-function buildRibbonPath(link: ComputedFlowLink): string {
-  const dx = RIBBON_X1 - RIBBON_X0;
-  const c1x = RIBBON_X0 + dx * 0.46;
-  const c2x = RIBBON_X1 - dx * 0.46;
+// Vertical viewBox constants
+const V_WIDTH = 1160;
+const V_HEIGHT = 610;
+const V_STACK_LEFT = 28;
+const V_STACK_RIGHT = 1132;
+const V_TOP_BAR_Y = 146;
+const V_BAR_THICKNESS = 14;
+const V_BOT_BAR_Y = 462;
+const V_RIBBON_Y0 = V_TOP_BAR_Y + V_BAR_THICKNESS;
+const V_RIBBON_Y1 = V_BOT_BAR_Y;
+
+function buildHorizontalRibbonPath(link: ComputedFlowLink): string {
+  const dx = H_RIBBON_X1 - H_RIBBON_X0;
+  const c1x = H_RIBBON_X0 + dx * 0.46;
+  const c2x = H_RIBBON_X1 - dx * 0.46;
   return [
-    `M ${RIBBON_X0} ${link.sourceY0.toFixed(2)}`,
-    `C ${c1x.toFixed(2)} ${link.sourceY0.toFixed(2)}, ${c2x.toFixed(2)} ${link.targetY0.toFixed(2)}, ${RIBBON_X1} ${link.targetY0.toFixed(2)}`,
-    `L ${RIBBON_X1} ${link.targetY1.toFixed(2)}`,
-    `C ${c2x.toFixed(2)} ${link.targetY1.toFixed(2)}, ${c1x.toFixed(2)} ${link.sourceY1.toFixed(2)}, ${RIBBON_X0} ${link.sourceY1.toFixed(2)}`,
+    `M ${H_RIBBON_X0} ${link.sourceY0.toFixed(2)}`,
+    `C ${c1x.toFixed(2)} ${link.sourceY0.toFixed(2)}, ${c2x.toFixed(2)} ${link.targetY0.toFixed(2)}, ${H_RIBBON_X1} ${link.targetY0.toFixed(2)}`,
+    `L ${H_RIBBON_X1} ${link.targetY1.toFixed(2)}`,
+    `C ${c2x.toFixed(2)} ${link.targetY1.toFixed(2)}, ${c1x.toFixed(2)} ${link.sourceY1.toFixed(2)}, ${H_RIBBON_X0} ${link.sourceY1.toFixed(2)}`,
     'Z',
   ].join(' ');
 }
 
-function buildCenterStrokePath(link: ComputedFlowLink): string {
+function buildHorizontalCenterPath(link: ComputedFlowLink): string {
   const sy = (link.sourceY0 + link.sourceY1) / 2;
   const ty = (link.targetY0 + link.targetY1) / 2;
-  const dx = RIBBON_X1 - RIBBON_X0;
-  const c1x = RIBBON_X0 + dx * 0.46;
-  const c2x = RIBBON_X1 - dx * 0.46;
-  return `M ${RIBBON_X0} ${sy.toFixed(2)} C ${c1x.toFixed(2)} ${sy.toFixed(2)}, ${c2x.toFixed(2)} ${ty.toFixed(2)}, ${RIBBON_X1} ${ty.toFixed(2)}`;
+  const dx = H_RIBBON_X1 - H_RIBBON_X0;
+  const c1x = H_RIBBON_X0 + dx * 0.46;
+  const c2x = H_RIBBON_X1 - dx * 0.46;
+  return `M ${H_RIBBON_X0} ${sy.toFixed(2)} C ${c1x.toFixed(2)} ${sy.toFixed(2)}, ${c2x.toFixed(2)} ${ty.toFixed(2)}, ${H_RIBBON_X1} ${ty.toFixed(2)}`;
 }
 
-/** Ensures callout tags along active ribbons never overlap vertically */
-function deOverlapPositions(
+function buildVerticalRibbonPath(link: ComputedFlowLink): string {
+  const dy = V_RIBBON_Y1 - V_RIBBON_Y0;
+  const c1y = V_RIBBON_Y0 + dy * 0.46;
+  const c2y = V_RIBBON_Y1 - dy * 0.46;
+  return [
+    `M ${link.sourceY0.toFixed(2)} ${V_RIBBON_Y0}`,
+    `C ${link.sourceY0.toFixed(2)} ${c1y.toFixed(2)}, ${link.targetY0.toFixed(2)} ${c2y.toFixed(2)}, ${link.targetY0.toFixed(2)} ${V_RIBBON_Y1}`,
+    `L ${link.targetY1.toFixed(2)} ${V_RIBBON_Y1}`,
+    `C ${link.targetY1.toFixed(2)} ${c2y.toFixed(2)}, ${link.sourceY1.toFixed(2)} ${c1y.toFixed(2)}, ${link.sourceY1.toFixed(2)} ${V_RIBBON_Y0}`,
+    'Z',
+  ].join(' ');
+}
+
+function buildVerticalCenterPath(link: ComputedFlowLink): string {
+  const sx = (link.sourceY0 + link.sourceY1) / 2;
+  const tx = (link.targetY0 + link.targetY1) / 2;
+  const dy = V_RIBBON_Y1 - V_RIBBON_Y0;
+  const c1y = V_RIBBON_Y0 + dy * 0.46;
+  const c2y = V_RIBBON_Y1 - dy * 0.46;
+  return `M ${sx.toFixed(2)} ${V_RIBBON_Y0} C ${sx.toFixed(2)} ${c1y.toFixed(2)}, ${tx.toFixed(2)} ${c2y.toFixed(2)}, ${tx.toFixed(2)} ${V_RIBBON_Y1}`;
+}
+
+function splitTwoLines(label: string): [string, string] | [string] {
+  if (label.length <= 15) return [label];
+  const spaceIdx = label.indexOf(' ');
+  if (spaceIdx > 0 && spaceIdx < label.length - 2) {
+    return [label.slice(0, spaceIdx), label.slice(spaceIdx + 1)];
+  }
+  const dashIdx = label.indexOf('-');
+  if (dashIdx > 0 && dashIdx < label.length - 2) {
+    return [label.slice(0, dashIdx + 1), label.slice(dashIdx + 1)];
+  }
+  return [label];
+}
+
+function deOverlapY(
   items: Array<{ id: string; desiredY: number }>,
   minGap = 28,
   minY = 48,
-  maxY = SVG_HEIGHT - 36,
+  maxY = H_HEIGHT - 36,
 ): Map<string, number> {
   const sorted = [...items].sort((a, b) => a.desiredY - b.desiredY);
   const placed: Array<{ id: string; y: number }> = [];
@@ -64,7 +117,6 @@ function deOverlapPositions(
     placed.push({ id: sorted[i].id, y });
   }
 
-  // Push upward gently if last item exceeded maxY
   for (let i = placed.length - 1; i >= 0; i--) {
     if (i === placed.length - 1 && placed[i].y > maxY) {
       placed[i].y = maxY;
@@ -76,17 +128,46 @@ function deOverlapPositions(
   return new Map(placed.map((p) => [p.id, p.y]));
 }
 
-export function MilieuFlowDiagram() {
+/** Places vertical-mode callout chips across staggered Y lanes when their X positions sit close */
+function staggerVerticalCallouts(
+  items: Array<{ id: string; desiredX: number; width: number }>,
+  lanesY: number[],
+): Map<string, { x: number; y: number }> {
+  const sorted = [...items].sort((a, b) => a.desiredX - b.desiredX);
+  const laneLastRight = lanesY.map(() => -999);
+  const result = new Map<string, { x: number; y: number }>();
+
+  for (const item of sorted) {
+    const x = Math.max(item.width / 2 + 12, Math.min(V_WIDTH - item.width / 2 - 12, item.desiredX));
+    const leftEdge = x - item.width / 2;
+    let chosenLane = 0;
+    for (let li = 0; li < lanesY.length; li++) {
+      if (leftEdge > laneLastRight[li] + 10) {
+        chosenLane = li;
+        break;
+      }
+      if (laneLastRight[li] < laneLastRight[chosenLane]) {
+        chosenLane = li;
+      }
+    }
+    laneLastRight[chosenLane] = x + item.width / 2;
+    result.set(item.id, { x, y: lanesY[chosenLane] });
+  }
+  return result;
+}
+
+export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSection?: boolean }) {
   const { content } = useSiteContent();
   const classicMilieus = content.milieus_2026.classicMilieus;
   const milieus2035 = content.milieus_2035.milieus;
 
+  const [orientation, setOrientation] = useState<DiagramOrientation>('vertical');
   const [pinnedNode, setPinnedNode] = useState<SelectedNode>(null);
   const [hoveredNode, setHoveredNode] = useState<SelectedNode>(null);
   const [hoveredLinkId, setHoveredLinkId] = useState<string | null>(null);
   const [filterMode, setFilterMode] = useState<FilterMode>('all');
 
-  // Mobile explorer state (default to Adaptiv-Pragmatische Mitte to showcase the 4-way split right away)
+  // Mobile explorer state
   const [mobileDirection, setMobileDirection] = useState<'2026_to_2035' | '2035_from_2026'>(
     '2026_to_2035',
   );
@@ -95,7 +176,7 @@ export function MilieuFlowDiagram() {
   );
   const [mobile2035Id, setMobile2035Id] = useState<MilieuId>('avantgarde');
 
-  const layout = useMemo(
+  const layoutH = useMemo(
     () =>
       computeSankeyLayout(classicMilieus, milieus2035, {
         topY: 44,
@@ -105,6 +186,19 @@ export function MilieuFlowDiagram() {
       }),
     [classicMilieus, milieus2035],
   );
+
+  const layoutV = useMemo(
+    () =>
+      computeSankeyLayout(classicMilieus, milieus2035, {
+        topY: V_STACK_LEFT,
+        bottomY: V_STACK_RIGHT,
+        leftGap: 10,
+        rightGap: 16,
+      }),
+    [classicMilieus, milieus2035],
+  );
+
+  const layout = orientation === 'vertical' ? layoutV : layoutH;
 
   const node2026Map = useMemo(
     () => new Map(layout.nodes2026.map((n) => [n.id, n])),
@@ -116,11 +210,10 @@ export function MilieuFlowDiagram() {
   );
 
   const activeNode: SelectedNode = hoveredNode ?? pinnedNode;
+  const hasSpecificHighlight = Boolean(hoveredLinkId || activeNode);
 
   const isLinkActive = (link: ComputedFlowLink): boolean => {
-    if (hoveredLinkId) {
-      return link.id === hoveredLinkId;
-    }
+    if (hoveredLinkId) return link.id === hoveredLinkId;
     if (activeNode) {
       return activeNode.side === '2026'
         ? link.sourceId === activeNode.id
@@ -135,12 +228,11 @@ export function MilieuFlowDiagram() {
     return true;
   };
 
-  const hasSpecificHighlight = Boolean(hoveredLinkId || activeNode);
-
-  // Links to annotate cleanly on desktop SVG when a node or link is highlighted
-  const activeCalloutData = useMemo(() => {
+  // Horizontal SVG callouts
+  const horizontalCallouts = useMemo(() => {
+    if (orientation !== 'horizontal') return [];
     if (hoveredLinkId) {
-      const link = layout.links.find((l) => l.id === hoveredLinkId);
+      const link = layoutH.links.find((l) => l.id === hoveredLinkId);
       if (!link) return [];
       const src = node2026Map.get(link.sourceId);
       const tgt = node2035Map.get(link.targetId);
@@ -148,29 +240,24 @@ export function MilieuFlowDiagram() {
       return [
         {
           link,
-          x: (RIBBON_X0 + RIBBON_X1) / 2,
-          y: Math.max(48, Math.min(SVG_HEIGHT - 36, midY)),
+          x: (H_RIBBON_X0 + H_RIBBON_X1) / 2,
+          y: Math.max(48, Math.min(H_HEIGHT - 36, midY)),
           label: `${src?.shortName ?? ''} → ${tgt?.shortName ?? ''}: ${link.points} %`,
           accent: toPastelHex(link.targetColorHex),
         },
       ];
     }
-
     if (!activeNode) return [];
 
-    const matching = layout.links.filter((l) =>
+    const matching = layoutH.links.filter((l) =>
       activeNode.side === '2026'
         ? l.sourceId === activeNode.id
         : l.targetId === activeNode.id,
     );
 
     if (activeNode.side === '2026') {
-      // Spread callouts vertically near the target column (x = 710) where targets have ample spacing
-      const yMap = deOverlapPositions(
-        matching.map((l) => ({
-          id: l.id,
-          desiredY: (l.targetY0 + l.targetY1) / 2,
-        })),
+      const yMap = deOverlapY(
+        matching.map((l) => ({ id: l.id, desiredY: (l.targetY0 + l.targetY1) / 2 })),
       );
       return matching.map((link) => {
         const tgt = node2035Map.get(link.targetId);
@@ -182,28 +269,93 @@ export function MilieuFlowDiagram() {
           accent: toPastelHex(link.targetColorHex),
         };
       });
-    } else {
-      // Spread callouts vertically near the source column (x = 434)
-      const yMap = deOverlapPositions(
-        matching.map((l) => ({
-          id: l.id,
-          desiredY: (l.sourceY0 + linkAnchorY(l)) / 2,
-        })),
-      );
-      return matching.map((link) => {
-        const src = node2026Map.get(link.sourceId);
+    }
+
+    const yMap = deOverlapY(
+      matching.map((l) => ({ id: l.id, desiredY: (l.sourceY0 + l.sourceY1) / 2 })),
+    );
+    return matching.map((link) => {
+      const src = node2026Map.get(link.sourceId);
+      return {
+        link,
+        x: 438,
+        y: yMap.get(link.id) ?? (link.sourceY0 + link.sourceY1) / 2,
+        label: `${src?.shortName ?? ''}: ${link.points} %`,
+        accent: toPastelHex(link.sourceColorHex),
+      };
+    });
+  }, [orientation, hoveredLinkId, activeNode, layoutH.links, node2026Map, node2035Map]);
+
+  // Vertical SVG callouts
+  const verticalCallouts = useMemo(() => {
+    if (orientation !== 'vertical') return [];
+    if (hoveredLinkId) {
+      const link = layoutV.links.find((l) => l.id === hoveredLinkId);
+      if (!link) return [];
+      const src = node2026Map.get(link.sourceId);
+      const tgt = node2035Map.get(link.targetId);
+      const label = `${src?.shortName ?? ''} → ${tgt?.shortName ?? ''}: ${link.points} %`;
+      const width = Math.max(160, label.length * 7.6 + 22);
+      const midX = ((link.sourceY0 + link.sourceY1) / 2 + (link.targetY0 + link.targetY1) / 2) / 2;
+      return [
+        {
+          link,
+          x: Math.max(width / 2 + 12, Math.min(V_WIDTH - width / 2 - 12, midX)),
+          y: (V_RIBBON_Y0 + V_RIBBON_Y1) / 2,
+          width,
+          label,
+          accent: toPastelHex(link.targetColorHex),
+        },
+      ];
+    }
+    if (!activeNode) return [];
+
+    const matching = layoutV.links.filter((l) =>
+      activeNode.side === '2026'
+        ? l.sourceId === activeNode.id
+        : l.targetId === activeNode.id,
+    );
+
+    const prepared = matching.map((link) => {
+      if (activeNode.side === '2026') {
+        const tgt = node2035Map.get(link.targetId);
+        const label = `${link.points} % → ${tgt?.shortName ?? ''}`;
         return {
           link,
-          x: 438,
-          y: yMap.get(link.id) ?? (link.sourceY0 + link.sourceY1) / 2,
-          label: `${src?.shortName ?? ''}: ${link.points} %`,
-          accent: toPastelHex(link.sourceColorHex),
+          label,
+          width: Math.max(145, label.length * 7.6 + 22),
+          desiredX: (link.targetY0 + link.targetY1) / 2,
+          accent: toPastelHex(link.targetColorHex),
         };
-      });
-    }
-  }, [hoveredLinkId, activeNode, layout.links, node2026Map, node2035Map]);
+      }
+      const src = node2026Map.get(link.sourceId);
+      const label = `${src?.shortName ?? ''}: ${link.points} %`;
+      return {
+        link,
+        label,
+        width: Math.max(145, label.length * 7.6 + 22),
+        desiredX: (link.sourceY0 + link.sourceY1) / 2,
+        accent: toPastelHex(link.sourceColorHex),
+      };
+    });
 
-  // Detail inspector node (pinned or hovered, fallback to Adaptiv-Pragmatische Mitte if none)
+    const lanes =
+      activeNode.side === '2026' ? [386, 422, 350] : [206, 242, 278];
+    const posMap = staggerVerticalCallouts(
+      prepared.map((p) => ({ id: p.link.id, desiredX: p.desiredX, width: p.width })),
+      lanes,
+    );
+
+    return prepared.map((p) => {
+      const pos = posMap.get(p.link.id) ?? { x: p.desiredX, y: lanes[0] };
+      return {
+        ...p,
+        x: pos.x,
+        y: pos.y,
+      };
+    });
+  }, [orientation, hoveredLinkId, activeNode, layoutV.links, node2026Map, node2035Map]);
+
   const inspectedDesktopNode: Exclude<SelectedNode, null> =
     activeNode ?? { side: '2026', id: 'c2026_adaptiv_pragmatisch' };
 
@@ -231,24 +383,56 @@ export function MilieuFlowDiagram() {
     );
   };
 
-  return (
+  const cardContent = (
     <div
-      id="aufspaltung"
-      className="linear-fade-window scroll-mt-24 mt-8 overflow-hidden rounded-3xl p-5 sm:p-8 lg:p-9"
+      className="linear-fade-window overflow-hidden rounded-3xl p-5 sm:p-8 lg:p-9"
       data-testid="milieu-flow-diagram"
     >
       {/* Header & Filter Bar */}
-      <div className="flex flex-col gap-4 border-b border-white/[0.08] pb-5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-4 border-b border-white/[0.08] pb-5 xl:flex-row xl:items-center xl:justify-between">
         <div>
           <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#f7f8f8]">
-            Aufspaltung & Verschmelzung: Welches Milieu wird zu welchem?
+            Aufspaltung & Verschmelzung: Wie aus 10 Milieus (2026) 6 Blöcke (2035) werden
           </h3>
           <p className="mt-1 text-sm sm:text-[15px] text-[#9ea4b0]">
-            Fahre über ein Milieu oder klicke es an, um die genauen Prozentströme von 2026 (10 Milieus) nach 2035 (6 Blöcke) zu verfolgen.
+            Fahre über ein Milieu oder klicke es an, um zu verfolgen, wohin sich Lebenswelten aufspalten und woraus die sechs Zukunftsblöcke entstehen.
           </p>
         </div>
 
         <div className="hidden md:flex flex-wrap items-center gap-2 shrink-0">
+          {/* Orientation Switcher */}
+          <div
+            role="group"
+            aria-label="Diagramm-Ausrichtung"
+            className="inline-flex items-center rounded-2xl border border-white/[0.09] bg-white/[0.03] p-1"
+          >
+            <button
+              type="button"
+              onClick={() => setOrientation('vertical')}
+              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                orientation === 'vertical'
+                  ? 'bg-white/[0.12] text-[#f7f8f8]'
+                  : 'text-[#9ea4b0] hover:text-[#f7f8f8]'
+              }`}
+            >
+              <ArrowUpDown className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Oben → Unten</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setOrientation('horizontal')}
+              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                orientation === 'horizontal'
+                  ? 'bg-white/[0.12] text-[#f7f8f8]'
+                  : 'text-[#9ea4b0] hover:text-[#f7f8f8]'
+              }`}
+            >
+              <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Links → Rechts</span>
+            </button>
+          </div>
+
+          {/* Stream Filter */}
           <div className="inline-flex items-center rounded-2xl border border-white/[0.09] bg-white/[0.03] p-1">
             <button
               type="button"
@@ -256,7 +440,7 @@ export function MilieuFlowDiagram() {
                 setFilterMode('all');
                 setPinnedNode(null);
               }}
-              className={`min-h-[38px] rounded-xl px-3.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
+              className={`min-h-[38px] rounded-xl px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
                 filterMode === 'all' && !pinnedNode
                   ? 'bg-white/[0.12] text-[#f7f8f8]'
                   : 'text-[#9ea4b0] hover:text-[#f7f8f8]'
@@ -270,7 +454,7 @@ export function MilieuFlowDiagram() {
                 setFilterMode('splits');
                 setPinnedNode(null);
               }}
-              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
+              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
                 filterMode === 'splits' && !pinnedNode
                   ? 'bg-white/[0.12] text-[#f7f8f8]'
                   : 'text-[#9ea4b0] hover:text-[#f7f8f8]'
@@ -285,7 +469,7 @@ export function MilieuFlowDiagram() {
                 setFilterMode('merges');
                 setPinnedNode(null);
               }}
-              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
+              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
                 filterMode === 'merges' && !pinnedNode
                   ? 'bg-white/[0.12] text-[#f7f8f8]'
                   : 'text-[#9ea4b0] hover:text-[#f7f8f8]'
@@ -300,10 +484,10 @@ export function MilieuFlowDiagram() {
             <button
               type="button"
               onClick={() => setPinnedNode(null)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl border border-white/[0.12] bg-white/[0.04] px-3.5 py-1.5 text-sm font-medium text-[#e2e8f0] hover:bg-white/[0.09] whitespace-nowrap cursor-pointer transition-colors"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl border border-white/[0.12] bg-white/[0.04] px-3 py-1.5 text-sm font-medium text-[#e2e8f0] hover:bg-white/[0.09] whitespace-nowrap cursor-pointer transition-colors"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Auswahl lösen</span>
+              <span>Lösen</span>
             </button>
           )}
         </div>
@@ -311,322 +495,352 @@ export function MilieuFlowDiagram() {
 
       {/* Desktop Interactive SVG Sankey */}
       <div className="hidden md:block pt-5">
-        <svg
-          viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
-          className="h-auto w-full select-none overflow-visible"
-          role="img"
-          aria-label="Aufspaltungs- und Verschmelzungsdiagramm der SINUS-Milieus von 2026 nach 2035"
-        >
-          <defs>
-            {layout.links.map((link) => {
-              const gradId = `grad-${link.sourceId}-${link.targetId}`;
+        {orientation === 'vertical' ? (
+          <svg
+            viewBox={`0 0 ${V_WIDTH} ${V_HEIGHT}`}
+            className="h-auto w-full select-none overflow-visible"
+            role="img"
+            aria-label="Vertikales Aufspaltungs- und Verschmelzungsdiagramm: oben 10 klassische Milieus 2026, unten 6 Strukturblöcke 2035"
+          >
+            <defs>
+              {layoutV.links.map((link) => {
+                const gradId = `vgrad-${link.sourceId}-${link.targetId}`;
+                return (
+                  <linearGradient
+                    key={gradId}
+                    id={gradId}
+                    x1="0"
+                    y1={V_RIBBON_Y0}
+                    x2="0"
+                    y2={V_RIBBON_Y1}
+                    gradientUnits="userSpaceOnUse"
+                  >
+                    <stop offset="0%" stopColor={toPastelHex(link.sourceColorHex)} />
+                    <stop offset="100%" stopColor={toPastelHex(link.targetColorHex)} />
+                  </linearGradient>
+                );
+              })}
+            </defs>
+
+            {/* Top Header Row */}
+            <text
+              x={V_WIDTH / 2}
+              y={16}
+              textAnchor="middle"
+              fill="#cbd5e1"
+              fontSize="13.5"
+              fontWeight="600"
+              fontFamily="var(--font-sans)"
+            >
+              2026 · 10 klassische Milieus (100 %)
+            </text>
+
+            {/* Inactive Ribbons First */}
+            {layoutV.links.map((link) => {
+              const active = isLinkActive(link);
+              if (active && (hasSpecificHighlight || filterMode !== 'all')) return null;
+              const gradId = `vgrad-${link.sourceId}-${link.targetId}`;
+              const opacity = hasSpecificHighlight || filterMode !== 'all' ? 0.055 : 0.34;
               return (
-                <linearGradient
-                  key={gradId}
-                  id={gradId}
-                  x1={RIBBON_X0}
-                  y1="0"
-                  x2={RIBBON_X1}
-                  y2="0"
-                  gradientUnits="userSpaceOnUse"
-                >
-                  <stop offset="0%" stopColor={toPastelHex(link.sourceColorHex)} />
-                  <stop offset="100%" stopColor={toPastelHex(link.targetColorHex)} />
-                </linearGradient>
+                <path
+                  key={link.id}
+                  d={buildVerticalRibbonPath(link)}
+                  fill={`url(#${gradId})`}
+                  fillOpacity={opacity}
+                  onMouseEnter={() => setHoveredLinkId(link.id)}
+                  onMouseLeave={() => setHoveredLinkId(null)}
+                  onClick={() => handleTogglePin({ side: '2026', id: link.sourceId })}
+                  className="cursor-pointer transition-opacity duration-200"
+                />
               );
             })}
-          </defs>
 
-          {/* Column headers */}
-          <text
-            x={LEFT_BAR_X + BAR_WIDTH}
-            y={20}
-            textAnchor="end"
-            fill="#cbd5e1"
-            fontSize="13.5"
-            fontWeight="600"
-            fontFamily="var(--font-sans)"
-          >
-            2026 · 10 klassische Milieus (100 %)
-          </text>
-          <text
-            x={RIGHT_BAR_X}
-            y={20}
-            textAnchor="start"
-            fill="#cbd5e1"
-            fontSize="13.5"
-            fontWeight="600"
-            fontFamily="var(--font-sans)"
-          >
-            2035 · 6 Strukturblöcke (100 %)
-          </text>
-
-          {/* Flow Ribbons (inactive pass first, active ribbons on top so highlights sit crisply above dimmed bands) */}
-          {layout.links.map((link) => {
-            const active = isLinkActive(link);
-            if (active && (hasSpecificHighlight || filterMode !== 'all')) return null;
-            const pathD = buildRibbonPath(link);
-            const gradId = `grad-${link.sourceId}-${link.targetId}`;
-            const opacity = hasSpecificHighlight || filterMode !== 'all' ? 0.055 : 0.34;
-            return (
-              <path
-                key={link.id}
-                d={pathD}
-                fill={`url(#${gradId})`}
-                fillOpacity={opacity}
-                onMouseEnter={() => setHoveredLinkId(link.id)}
-                onMouseLeave={() => setHoveredLinkId(null)}
-                onClick={() => handleTogglePin({ side: '2026', id: link.sourceId })}
-                className="cursor-pointer transition-opacity duration-200"
-              />
-            );
-          })}
-
-          {(hasSpecificHighlight || filterMode !== 'all') &&
-            layout.links.map((link) => {
-              const active = isLinkActive(link);
-              if (!active) return null;
-              const pathD = buildRibbonPath(link);
-              const gradId = `grad-${link.sourceId}-${link.targetId}`;
-              return (
-                <g key={`active-${link.id}`}>
-                  <path
-                    d={pathD}
-                    fill={`url(#${gradId})`}
-                    fillOpacity={hasSpecificHighlight ? 0.78 : 0.56}
-                    onMouseEnter={() => setHoveredLinkId(link.id)}
-                    onMouseLeave={() => setHoveredLinkId(null)}
-                    onClick={() => handleTogglePin({ side: '2026', id: link.sourceId })}
-                    className="cursor-pointer transition-opacity duration-200"
-                  />
-                  {hasSpecificHighlight && (
+            {/* Active Ribbons on Top */}
+            {(hasSpecificHighlight || filterMode !== 'all') &&
+              layoutV.links.map((link) => {
+                const active = isLinkActive(link);
+                if (!active) return null;
+                const gradId = `vgrad-${link.sourceId}-${link.targetId}`;
+                return (
+                  <g key={`vact-${link.id}`}>
                     <path
-                      d={buildCenterStrokePath(link)}
+                      d={buildVerticalRibbonPath(link)}
+                      fill={`url(#${gradId})`}
+                      fillOpacity={hasSpecificHighlight ? 0.8 : 0.56}
+                      onMouseEnter={() => setHoveredLinkId(link.id)}
+                      onMouseLeave={() => setHoveredLinkId(null)}
+                      onClick={() => handleTogglePin({ side: '2026', id: link.sourceId })}
+                      className="cursor-pointer transition-opacity duration-200"
+                    />
+                    {hasSpecificHighlight && (
+                      <path
+                        d={buildVerticalCenterPath(link)}
+                        fill="none"
+                        stroke="#ffffff"
+                        strokeOpacity={0.28}
+                        strokeWidth={1.25}
+                        pointerEvents="none"
+                      />
+                    )}
+                  </g>
+                );
+              })}
+
+            {/* Top Nodes (10 classic 2026 milieus with clean 2-tier staggered labels above) */}
+            {layoutV.nodes2026.map((node, idx) => {
+              const pastel = toPastelHex(node.colorHex);
+              const barCenterX = (node.y0 + node.y1) / 2;
+              // Stagger odd/even labels on two well-spaced horizontal rows
+              const isUpperRow = idx % 2 === 0;
+              const labelY = isUpperRow ? 46 : 94;
+              const labelX = Math.max(88, Math.min(V_WIDTH - 68, barCenterX));
+
+              const isSelfSelected =
+                activeNode?.side === '2026' && activeNode.id === node.id;
+              const isConnectedToBottom =
+                activeNode?.side === '2035' &&
+                layoutV.links.some(
+                  (l) => l.targetId === activeNode.id && l.sourceId === node.id,
+                );
+              const isLinkConnected =
+                hoveredLinkId !== null && hoveredLinkId.startsWith(`${node.id}->`);
+
+              const highlighted =
+                isSelfSelected ||
+                isConnectedToBottom ||
+                isLinkConnected ||
+                (!hasSpecificHighlight &&
+                  (filterMode === 'all' ||
+                    (filterMode === 'splits' && node.isSplit) ||
+                    filterMode === 'merges'));
+
+              const opacity = highlighted ? 1 : 0.3;
+
+              return (
+                <g
+                  key={`v26-${node.id}`}
+                  style={{ opacity }}
+                  className="cursor-pointer transition-opacity duration-200"
+                  onMouseEnter={() => setHoveredNode({ side: '2026', id: node.id })}
+                  onMouseLeave={() => setHoveredNode(null)}
+                  onClick={() => handleTogglePin({ side: '2026', id: node.id })}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`2026: ${node.name} (${node.share2026} Prozent)`}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleTogglePin({ side: '2026', id: node.id });
+                    }
+                  }}
+                >
+                  {/* Generous invisible hit zone around label + leader + segment */}
+                  <rect
+                    x={node.y0 - 4}
+                    y={labelY - 16}
+                    width={node.height + 8}
+                    height={V_TOP_BAR_Y + V_BAR_THICKNESS - labelY + 20}
+                    fill="transparent"
+                  />
+                  {/* Connector stem from staggered label down to bar */}
+                  <line
+                    x1={barCenterX}
+                    y1={labelY + 20}
+                    x2={barCenterX}
+                    y2={V_TOP_BAR_Y - 3}
+                    stroke={pastel}
+                    strokeOpacity={isSelfSelected ? 0.85 : 0.42}
+                    strokeWidth={isSelfSelected ? 1.6 : 1.1}
+                  />
+                  <circle
+                    cx={barCenterX}
+                    cy={V_TOP_BAR_Y - 3}
+                    r={2.2}
+                    fill={pastel}
+                    fillOpacity={0.85}
+                  />
+
+                  {isSelfSelected && (
+                    <rect
+                      x={node.y0 - 2}
+                      y={V_TOP_BAR_Y - 3}
+                      width={node.height + 4}
+                      height={V_BAR_THICKNESS + 6}
+                      rx={6}
                       fill="none"
                       stroke="#ffffff"
-                      strokeOpacity={0.28}
-                      strokeWidth={1.25}
-                      pointerEvents="none"
+                      strokeOpacity={0.8}
+                      strokeWidth={1.5}
                     />
                   )}
-                </g>
-              );
-            })}
-
-          {/* Left Nodes (2026) */}
-          {layout.nodes2026.map((node) => {
-            const pastel = toPastelHex(node.colorHex);
-            const midY = (node.y0 + node.y1) / 2;
-            const isSelfSelected =
-              activeNode?.side === '2026' && activeNode.id === node.id;
-            const isConnectedToRight =
-              activeNode?.side === '2035' &&
-              layout.links.some(
-                (l) => l.targetId === activeNode.id && l.sourceId === node.id,
-              );
-            const isLinkConnected =
-              hoveredLinkId !== null && hoveredLinkId.startsWith(`${node.id}->`);
-
-            const highlighted =
-              isSelfSelected ||
-              isConnectedToRight ||
-              isLinkConnected ||
-              (!hasSpecificHighlight &&
-                (filterMode === 'all' ||
-                  (filterMode === 'splits' && node.isSplit) ||
-                  filterMode === 'merges'));
-
-            const opacity = highlighted ? 1 : 0.3;
-
-            return (
-              <g
-                key={node.id}
-                style={{ opacity }}
-                className="cursor-pointer transition-opacity duration-200"
-                onMouseEnter={() => setHoveredNode({ side: '2026', id: node.id })}
-                onMouseLeave={() => setHoveredNode(null)}
-                onClick={() => handleTogglePin({ side: '2026', id: node.id })}
-                role="button"
-                tabIndex={0}
-                aria-label={`2026: ${node.name} (${node.share2026} Prozent)`}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    handleTogglePin({ side: '2026', id: node.id });
-                  }
-                }}
-              >
-                {/* Generous invisible hit area for effortless clicking */}
-                <rect
-                  x={0}
-                  y={node.y0 - 4}
-                  width={LEFT_BAR_X + BAR_WIDTH + 10}
-                  height={node.height + 8}
-                  fill="transparent"
-                />
-                {isSelfSelected && (
                   <rect
-                    x={LEFT_BAR_X - 3}
-                    y={node.y0 - 2}
-                    width={BAR_WIDTH + 6}
-                    height={node.height + 4}
-                    rx={6}
-                    fill="none"
-                    stroke="#ffffff"
-                    strokeOpacity={0.75}
-                    strokeWidth={1.5}
+                    x={node.y0}
+                    y={V_TOP_BAR_Y}
+                    width={node.height}
+                    height={V_BAR_THICKNESS}
+                    rx={4}
+                    fill={pastel}
                   />
-                )}
-                <rect
-                  x={LEFT_BAR_X}
-                  y={node.y0}
-                  width={BAR_WIDTH}
-                  height={node.height}
-                  rx={4}
-                  fill={pastel}
-                />
-                {/* Label + Share to the left */}
-                <text
-                  x={LEFT_BAR_X - 12}
-                  y={midY - (node.isSplit ? 2 : -4)}
-                  textAnchor="end"
-                  fill={isSelfSelected ? '#ffffff' : '#e2e8f0'}
-                  fontSize="13.5"
-                  fontWeight={isSelfSelected ? '700' : '600'}
-                  fontFamily="var(--font-sans)"
-                >
-                  {node.shortName}{' '}
-                  <tspan fill={pastel} fontWeight="700">
-                    {node.share2026} %
-                  </tspan>
-                </text>
-                {node.isSplit && (
+
                   <text
-                    x={LEFT_BAR_X - 12}
-                    y={midY + 13}
-                    textAnchor="end"
+                    x={labelX}
+                    y={labelY}
+                    textAnchor="middle"
+                    fill={isSelfSelected ? '#ffffff' : '#e2e8f0'}
+                    fontSize="12.5"
+                    fontWeight={isSelfSelected ? '700' : '600'}
+                    fontFamily="var(--font-sans)"
+                  >
+                    {node.shortName}
+                  </text>
+                  <text
+                    x={labelX}
+                    y={labelY + 16}
+                    textAnchor="middle"
                     fill="#9ea4b0"
                     fontSize="12"
                     fontFamily="var(--font-sans)"
                   >
-                    spaltet sich in {node.outgoingCount} Ströme
+                    <tspan fill={pastel} fontWeight="700">
+                      {node.share2026} %
+                    </tspan>
+                    {node.isSplit ? ` · ${node.outgoingCount} Ziele` : ' · stabil'}
                   </text>
-                )}
-              </g>
-            );
-          })}
-
-          {/* Right Nodes (2035) */}
-          {layout.nodes2035.map((node) => {
-            const pastel = toPastelHex(node.colorHex);
-            const midY = (node.y0 + node.y1) / 2;
-            const isSelfSelected =
-              activeNode?.side === '2035' && activeNode.id === node.id;
-            const isConnectedToLeft =
-              activeNode?.side === '2026' &&
-              layout.links.some(
-                (l) => l.sourceId === activeNode.id && l.targetId === node.id,
+                </g>
               );
-            const isLinkConnected =
-              hoveredLinkId !== null && hoveredLinkId.endsWith(`->${node.id}`);
+            })}
 
-            const highlighted =
-              isSelfSelected ||
-              isConnectedToLeft ||
-              isLinkConnected ||
-              (!hasSpecificHighlight &&
-                (filterMode === 'all' ||
-                  filterMode === 'splits' ||
-                  (filterMode === 'merges' && node.incomingCount > 1)));
+            {/* Bottom Nodes (6 condensed 2035 blocks with horizontal labels directly beneath) */}
+            {layoutV.nodes2035.map((node) => {
+              const pastel = toPastelHex(node.colorHex);
+              const barCenterX = (node.y0 + node.y1) / 2;
+              const nameLines = splitTwoLines(node.shortName);
+              const isSelfSelected =
+                activeNode?.side === '2035' && activeNode.id === node.id;
+              const isConnectedToTop =
+                activeNode?.side === '2026' &&
+                layoutV.links.some(
+                  (l) => l.sourceId === activeNode.id && l.targetId === node.id,
+                );
+              const isLinkConnected =
+                hoveredLinkId !== null && hoveredLinkId.endsWith(`->${node.id}`);
 
-            const opacity = highlighted ? 1 : 0.3;
+              const highlighted =
+                isSelfSelected ||
+                isConnectedToTop ||
+                isLinkConnected ||
+                (!hasSpecificHighlight &&
+                  (filterMode === 'all' ||
+                    filterMode === 'splits' ||
+                    (filterMode === 'merges' && node.incomingCount > 1)));
 
-            return (
-              <g
-                key={node.id}
-                style={{ opacity }}
-                className="cursor-pointer transition-opacity duration-200"
-                onMouseEnter={() => setHoveredNode({ side: '2035', id: node.id })}
-                onMouseLeave={() => setHoveredNode(null)}
-                onClick={() => handleTogglePin({ side: '2035', id: node.id })}
-                role="button"
-                tabIndex={0}
-                aria-label={`2035: ${node.name} (${node.share2035} Prozent)`}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    handleTogglePin({ side: '2035', id: node.id });
-                  }
-                }}
-              >
-                <rect
-                  x={RIGHT_BAR_X - 10}
-                  y={node.y0 - 4}
-                  width={SVG_WIDTH - RIGHT_BAR_X + 10}
-                  height={node.height + 8}
-                  fill="transparent"
-                />
-                {isSelfSelected && (
+              const opacity = highlighted ? 1 : 0.3;
+
+              return (
+                <g
+                  key={`v35-${node.id}`}
+                  style={{ opacity }}
+                  className="cursor-pointer transition-opacity duration-200"
+                  onMouseEnter={() => setHoveredNode({ side: '2035', id: node.id })}
+                  onMouseLeave={() => setHoveredNode(null)}
+                  onClick={() => handleTogglePin({ side: '2035', id: node.id })}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`2035: ${node.name} (${node.share2035} Prozent)`}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleTogglePin({ side: '2035', id: node.id });
+                    }
+                  }}
+                >
                   <rect
-                    x={RIGHT_BAR_X - 3}
-                    y={node.y0 - 2}
-                    width={BAR_WIDTH + 6}
-                    height={node.height + 4}
-                    rx={6}
-                    fill="none"
-                    stroke="#ffffff"
-                    strokeOpacity={0.75}
-                    strokeWidth={1.5}
+                    x={node.y0 - 4}
+                    y={V_BOT_BAR_Y - 6}
+                    width={node.height + 8}
+                    height={92}
+                    fill="transparent"
                   />
-                )}
-                <rect
-                  x={RIGHT_BAR_X}
-                  y={node.y0}
-                  width={BAR_WIDTH}
-                  height={node.height}
-                  rx={4}
-                  fill={pastel}
-                />
-                {/* Label + Share to the right */}
-                <text
-                  x={RIGHT_BAR_X + BAR_WIDTH + 14}
-                  y={midY - 3}
-                  textAnchor="start"
-                  fill={isSelfSelected ? '#ffffff' : '#f7f8f8'}
-                  fontSize="14.5"
-                  fontWeight="600"
-                  fontFamily="var(--font-sans)"
-                >
-                  {node.shortName}{' '}
-                  <tspan fill={pastel} fontWeight="700">
-                    {node.share2035} %
-                  </tspan>
-                </text>
-                <text
-                  x={RIGHT_BAR_X + BAR_WIDTH + 14}
-                  y={midY + 15}
-                  textAnchor="start"
-                  fill="#9ea4b0"
-                  fontSize="12.5"
-                  fontFamily="var(--font-sans)"
-                >
-                  {node.incomingCount > 1
-                    ? `entsteht aus ${node.incomingCount} Milieus`
-                    : 'direkte Fortführung'}
-                </text>
-              </g>
-            );
-          })}
+                  {isSelfSelected && (
+                    <rect
+                      x={node.y0 - 2}
+                      y={V_BOT_BAR_Y - 3}
+                      width={node.height + 4}
+                      height={V_BAR_THICKNESS + 6}
+                      rx={6}
+                      fill="none"
+                      stroke="#ffffff"
+                      strokeOpacity={0.8}
+                      strokeWidth={1.5}
+                    />
+                  )}
+                  <rect
+                    x={node.y0}
+                    y={V_BOT_BAR_Y}
+                    width={node.height}
+                    height={V_BAR_THICKNESS}
+                    rx={4}
+                    fill={pastel}
+                  />
 
-          {/* Crisp Non-Overlapping Percentage Callouts on Active Ribbons */}
-          {activeCalloutData.map(({ link, x, y, label, accent }) => {
-            const boxWidth = Math.max(138, label.length * 7.6 + 22);
-            return (
-              <g key={`callout-${link.id}`} pointerEvents="none">
+                  {nameLines.map((line, lineIdx) => (
+                    <text
+                      key={line}
+                      x={barCenterX}
+                      y={V_BOT_BAR_Y + V_BAR_THICKNESS + 24 + lineIdx * 16}
+                      textAnchor="middle"
+                      fill={isSelfSelected ? '#ffffff' : '#f7f8f8'}
+                      fontSize="13.5"
+                      fontWeight="600"
+                      fontFamily="var(--font-sans)"
+                    >
+                      {line}
+                    </text>
+                  ))}
+
+                  <text
+                    x={barCenterX}
+                    y={
+                      V_BOT_BAR_Y +
+                      V_BAR_THICKNESS +
+                      24 +
+                      nameLines.length * 16 +
+                      4
+                    }
+                    textAnchor="middle"
+                    fill="#9ea4b0"
+                    fontSize="12.5"
+                    fontFamily="var(--font-sans)"
+                  >
+                    <tspan fill={pastel} fontWeight="700">
+                      {node.share2035} %
+                    </tspan>
+                    {` · aus ${node.incomingCount} Milieus`}
+                  </text>
+                </g>
+              );
+            })}
+
+            {/* Bottom Summary Caption */}
+            <text
+              x={V_WIDTH / 2}
+              y={592}
+              textAnchor="middle"
+              fill="#cbd5e1"
+              fontSize="13.5"
+              fontWeight="600"
+              fontFamily="var(--font-sans)"
+            >
+              2035 · 6 verdichtete Strukturblöcke (100 %)
+            </text>
+
+            {/* Vertical Callout Pills on Active Ribbons */}
+            {verticalCallouts.map(({ link, x, y, width, label, accent }) => (
+              <g key={`vcall-${link.id}`} pointerEvents="none">
                 <rect
-                  x={x - boxWidth / 2}
+                  x={x - width / 2}
                   y={y - 12}
-                  width={boxWidth}
+                  width={width}
                   height={24}
                   rx={7}
                   fill="#0b0e14"
@@ -646,9 +860,334 @@ export function MilieuFlowDiagram() {
                   {label}
                 </text>
               </g>
-            );
-          })}
-        </svg>
+            ))}
+          </svg>
+        ) : (
+          <svg
+            viewBox={`0 0 ${H_WIDTH} ${H_HEIGHT}`}
+            className="h-auto w-full select-none overflow-visible"
+            role="img"
+            aria-label="Horizontales Aufspaltungs- und Verschmelzungsdiagramm der SINUS-Milieus von 2026 nach 2035"
+          >
+            <defs>
+              {layoutH.links.map((link) => {
+                const gradId = `hgrad-${link.sourceId}-${link.targetId}`;
+                return (
+                  <linearGradient
+                    key={gradId}
+                    id={gradId}
+                    x1={H_RIBBON_X0}
+                    y1="0"
+                    x2={H_RIBBON_X1}
+                    y2="0"
+                    gradientUnits="userSpaceOnUse"
+                  >
+                    <stop offset="0%" stopColor={toPastelHex(link.sourceColorHex)} />
+                    <stop offset="100%" stopColor={toPastelHex(link.targetColorHex)} />
+                  </linearGradient>
+                );
+              })}
+            </defs>
+
+            <text
+              x={H_LEFT_BAR_X + H_BAR_WIDTH}
+              y={20}
+              textAnchor="end"
+              fill="#cbd5e1"
+              fontSize="13.5"
+              fontWeight="600"
+              fontFamily="var(--font-sans)"
+            >
+              2026 · 10 klassische Milieus (100 %)
+            </text>
+            <text
+              x={H_RIGHT_BAR_X}
+              y={20}
+              textAnchor="start"
+              fill="#cbd5e1"
+              fontSize="13.5"
+              fontWeight="600"
+              fontFamily="var(--font-sans)"
+            >
+              2035 · 6 Strukturblöcke (100 %)
+            </text>
+
+            {layoutH.links.map((link) => {
+              const active = isLinkActive(link);
+              if (active && (hasSpecificHighlight || filterMode !== 'all')) return null;
+              const gradId = `hgrad-${link.sourceId}-${link.targetId}`;
+              const opacity = hasSpecificHighlight || filterMode !== 'all' ? 0.055 : 0.34;
+              return (
+                <path
+                  key={link.id}
+                  d={buildHorizontalRibbonPath(link)}
+                  fill={`url(#${gradId})`}
+                  fillOpacity={opacity}
+                  onMouseEnter={() => setHoveredLinkId(link.id)}
+                  onMouseLeave={() => setHoveredLinkId(null)}
+                  onClick={() => handleTogglePin({ side: '2026', id: link.sourceId })}
+                  className="cursor-pointer transition-opacity duration-200"
+                />
+              );
+            })}
+
+            {(hasSpecificHighlight || filterMode !== 'all') &&
+              layoutH.links.map((link) => {
+                const active = isLinkActive(link);
+                if (!active) return null;
+                const gradId = `hgrad-${link.sourceId}-${link.targetId}`;
+                return (
+                  <g key={`hact-${link.id}`}>
+                    <path
+                      d={buildHorizontalRibbonPath(link)}
+                      fill={`url(#${gradId})`}
+                      fillOpacity={hasSpecificHighlight ? 0.78 : 0.56}
+                      onMouseEnter={() => setHoveredLinkId(link.id)}
+                      onMouseLeave={() => setHoveredLinkId(null)}
+                      onClick={() => handleTogglePin({ side: '2026', id: link.sourceId })}
+                      className="cursor-pointer transition-opacity duration-200"
+                    />
+                    {hasSpecificHighlight && (
+                      <path
+                        d={buildHorizontalCenterPath(link)}
+                        fill="none"
+                        stroke="#ffffff"
+                        strokeOpacity={0.28}
+                        strokeWidth={1.25}
+                        pointerEvents="none"
+                      />
+                    )}
+                  </g>
+                );
+              })}
+
+            {layoutH.nodes2026.map((node) => {
+              const pastel = toPastelHex(node.colorHex);
+              const midY = (node.y0 + node.y1) / 2;
+              const isSelfSelected =
+                activeNode?.side === '2026' && activeNode.id === node.id;
+              const isConnectedToRight =
+                activeNode?.side === '2035' &&
+                layoutH.links.some(
+                  (l) => l.targetId === activeNode.id && l.sourceId === node.id,
+                );
+              const isLinkConnected =
+                hoveredLinkId !== null && hoveredLinkId.startsWith(`${node.id}->`);
+
+              const highlighted =
+                isSelfSelected ||
+                isConnectedToRight ||
+                isLinkConnected ||
+                (!hasSpecificHighlight &&
+                  (filterMode === 'all' ||
+                    (filterMode === 'splits' && node.isSplit) ||
+                    filterMode === 'merges'));
+
+              return (
+                <g
+                  key={`h26-${node.id}`}
+                  style={{ opacity: highlighted ? 1 : 0.3 }}
+                  className="cursor-pointer transition-opacity duration-200"
+                  onMouseEnter={() => setHoveredNode({ side: '2026', id: node.id })}
+                  onMouseLeave={() => setHoveredNode(null)}
+                  onClick={() => handleTogglePin({ side: '2026', id: node.id })}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`2026: ${node.name} (${node.share2026} Prozent)`}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleTogglePin({ side: '2026', id: node.id });
+                    }
+                  }}
+                >
+                  <rect
+                    x={0}
+                    y={node.y0 - 4}
+                    width={H_LEFT_BAR_X + H_BAR_WIDTH + 10}
+                    height={node.height + 8}
+                    fill="transparent"
+                  />
+                  {isSelfSelected && (
+                    <rect
+                      x={H_LEFT_BAR_X - 3}
+                      y={node.y0 - 2}
+                      width={H_BAR_WIDTH + 6}
+                      height={node.height + 4}
+                      rx={6}
+                      fill="none"
+                      stroke="#ffffff"
+                      strokeOpacity={0.75}
+                      strokeWidth={1.5}
+                    />
+                  )}
+                  <rect
+                    x={H_LEFT_BAR_X}
+                    y={node.y0}
+                    width={H_BAR_WIDTH}
+                    height={node.height}
+                    rx={4}
+                    fill={pastel}
+                  />
+                  <text
+                    x={H_LEFT_BAR_X - 12}
+                    y={midY - (node.isSplit ? 2 : -4)}
+                    textAnchor="end"
+                    fill={isSelfSelected ? '#ffffff' : '#e2e8f0'}
+                    fontSize="13.5"
+                    fontWeight={isSelfSelected ? '700' : '600'}
+                    fontFamily="var(--font-sans)"
+                  >
+                    {node.shortName}{' '}
+                    <tspan fill={pastel} fontWeight="700">
+                      {node.share2026} %
+                    </tspan>
+                  </text>
+                  {node.isSplit && (
+                    <text
+                      x={H_LEFT_BAR_X - 12}
+                      y={midY + 13}
+                      textAnchor="end"
+                      fill="#9ea4b0"
+                      fontSize="12"
+                      fontFamily="var(--font-sans)"
+                    >
+                      spaltet sich in {node.outgoingCount} Ströme
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+
+            {layoutH.nodes2035.map((node) => {
+              const pastel = toPastelHex(node.colorHex);
+              const midY = (node.y0 + node.y1) / 2;
+              const isSelfSelected =
+                activeNode?.side === '2035' && activeNode.id === node.id;
+              const isConnectedToLeft =
+                activeNode?.side === '2026' &&
+                layoutH.links.some(
+                  (l) => l.sourceId === activeNode.id && l.targetId === node.id,
+                );
+              const isLinkConnected =
+                hoveredLinkId !== null && hoveredLinkId.endsWith(`->${node.id}`);
+
+              const highlighted =
+                isSelfSelected ||
+                isConnectedToLeft ||
+                isLinkConnected ||
+                (!hasSpecificHighlight &&
+                  (filterMode === 'all' ||
+                    filterMode === 'splits' ||
+                    (filterMode === 'merges' && node.incomingCount > 1)));
+
+              return (
+                <g
+                  key={`h35-${node.id}`}
+                  style={{ opacity: highlighted ? 1 : 0.3 }}
+                  className="cursor-pointer transition-opacity duration-200"
+                  onMouseEnter={() => setHoveredNode({ side: '2035', id: node.id })}
+                  onMouseLeave={() => setHoveredNode(null)}
+                  onClick={() => handleTogglePin({ side: '2035', id: node.id })}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`2035: ${node.name} (${node.share2035} Prozent)`}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleTogglePin({ side: '2035', id: node.id });
+                    }
+                  }}
+                >
+                  <rect
+                    x={H_RIGHT_BAR_X - 10}
+                    y={node.y0 - 4}
+                    width={H_WIDTH - H_RIGHT_BAR_X + 10}
+                    height={node.height + 8}
+                    fill="transparent"
+                  />
+                  {isSelfSelected && (
+                    <rect
+                      x={H_RIGHT_BAR_X - 3}
+                      y={node.y0 - 2}
+                      width={H_BAR_WIDTH + 6}
+                      height={node.height + 4}
+                      rx={6}
+                      fill="none"
+                      stroke="#ffffff"
+                      strokeOpacity={0.75}
+                      strokeWidth={1.5}
+                    />
+                  )}
+                  <rect
+                    x={H_RIGHT_BAR_X}
+                    y={node.y0}
+                    width={H_BAR_WIDTH}
+                    height={node.height}
+                    rx={4}
+                    fill={pastel}
+                  />
+                  <text
+                    x={H_RIGHT_BAR_X + H_BAR_WIDTH + 14}
+                    y={midY - 3}
+                    textAnchor="start"
+                    fill={isSelfSelected ? '#ffffff' : '#f7f8f8'}
+                    fontSize="14.5"
+                    fontWeight="600"
+                    fontFamily="var(--font-sans)"
+                  >
+                    {node.shortName}{' '}
+                    <tspan fill={pastel} fontWeight="700">
+                      {node.share2035} %
+                    </tspan>
+                  </text>
+                  <text
+                    x={H_RIGHT_BAR_X + H_BAR_WIDTH + 14}
+                    y={midY + 15}
+                    textAnchor="start"
+                    fill="#9ea4b0"
+                    fontSize="12.5"
+                    fontFamily="var(--font-sans)"
+                  >
+                    {node.incomingCount > 1
+                      ? `entsteht aus ${node.incomingCount} Milieus`
+                      : 'direkte Fortführung'}
+                  </text>
+                </g>
+              );
+            })}
+
+            {horizontalCallouts.map(({ link, x, y, label, accent }) => {
+              const boxWidth = Math.max(138, label.length * 7.6 + 22);
+              return (
+                <g key={`hcall-${link.id}`} pointerEvents="none">
+                  <rect
+                    x={x - boxWidth / 2}
+                    y={y - 12}
+                    width={boxWidth}
+                    height={24}
+                    rx={7}
+                    fill="#0b0e14"
+                    fillOpacity={0.94}
+                    stroke={hexToRgba(accent, 0.55)}
+                    strokeWidth={1}
+                  />
+                  <text
+                    x={x}
+                    y={y + 4.5}
+                    textAnchor="middle"
+                    fill="#f7f8f8"
+                    fontSize="12"
+                    fontWeight="600"
+                    fontFamily="var(--font-sans)"
+                  >
+                    {label}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+        )}
 
         {/* Quick Preset Exploration Strip + Live Inspector Bar */}
         <div className="mt-5 border-t border-white/[0.08] pt-5">
@@ -711,7 +1250,6 @@ export function MilieuFlowDiagram() {
             </div>
           </div>
 
-          {/* Crisp Detail Inspector for the Focused/Default Milieu */}
           <DesktopInspector
             inspectedNode={inspectedDesktopNode}
             links={inspectedDesktopLinks}
@@ -725,7 +1263,6 @@ export function MilieuFlowDiagram() {
 
       {/* Mobile Touch-Friendly Bidirectional Explorer (< md) */}
       <div className="md:hidden pt-5 space-y-5">
-        {/* Direction Switcher */}
         <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-white/[0.09] bg-white/[0.03] p-1">
           <button
             type="button"
@@ -751,7 +1288,6 @@ export function MilieuFlowDiagram() {
           </button>
         </div>
 
-        {/* Selector Grid (>= 44px touch targets) */}
         {mobileDirection === '2026_to_2035' ? (
           <div className="grid grid-cols-2 gap-2">
             {layout.nodes2026.map((n) => {
@@ -822,7 +1358,6 @@ export function MilieuFlowDiagram() {
           </div>
         )}
 
-        {/* Active Flow Result */}
         {(() => {
           const active2026 = node2026Map.get(mobile2026Id);
           const active2035 = node2035Map.get(mobile2035Id);
@@ -861,7 +1396,6 @@ export function MilieuFlowDiagram() {
                 </span>
               </div>
 
-              {/* Proportional stacked composition bar */}
               <div className="flex h-4 w-full overflow-hidden rounded-full bg-white/[0.06] gap-0.5">
                 {mobileLinks.map((link) => {
                   const segColor = toPastelHex(
@@ -945,10 +1479,21 @@ export function MilieuFlowDiagram() {
       </div>
     </div>
   );
-}
 
-function linkAnchorY(link: ComputedFlowLink): number {
-  return link.sourceY1;
+  if (!standaloneSection) {
+    return cardContent;
+  }
+
+  return (
+    <section
+      id="aufspaltung"
+      className="section-anchor border-t border-white/[0.07] py-16 sm:py-22"
+    >
+      <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
+        {cardContent}
+      </div>
+    </section>
+  );
 }
 
 interface DesktopInspectorProps {
@@ -998,21 +1543,18 @@ function DesktopInspector({
             {title}
           </h4>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="text-right">
-            <div className="tabular-nums text-2xl font-semibold" style={{ color: pastel }}>
-              {total} %
-            </div>
-            <div className="text-xs text-[#9ea4b0]">
-              {isFrom2026
-                ? `${links.length} Ziel-Milieu${links.length === 1 ? '' : 's'} 2035`
-                : `aus ${links.length} Quell-Milieu${links.length === 1 ? '' : 's'} 2026`}
-            </div>
+        <div className="text-right">
+          <div className="tabular-nums text-2xl font-semibold" style={{ color: pastel }}>
+            {total} %
+          </div>
+          <div className="text-xs text-[#9ea4b0]">
+            {isFrom2026
+              ? `${links.length} Ziel-Milieu${links.length === 1 ? '' : 's'} 2035`
+              : `aus ${links.length} Quell-Milieu${links.length === 1 ? '' : 's'} 2026`}
           </div>
         </div>
       </div>
 
-      {/* Segmented Ratio Bar */}
       <div className="mt-4 flex h-3.5 w-full overflow-hidden rounded-full bg-white/[0.06] gap-0.5">
         {links.map((link) => {
           const segColor = toPastelHex(
@@ -1029,7 +1571,6 @@ function DesktopInspector({
         })}
       </div>
 
-      {/* Connected Milieu Flows */}
       <div
         className={`mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 ${
           links.length === 4
