@@ -1,11 +1,13 @@
 import {
   ArrowLeftRight,
   ArrowUpDown,
+  Compass,
+  Download,
   GitBranch,
   GitMerge,
   RotateCcw,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSiteContent } from '../context/ContentContext';
 import type { MilieuId } from '../data/milieus';
 import {
@@ -15,6 +17,12 @@ import {
 } from '../utils/milieuFlows';
 import { hexToRgba, toPastelHex } from '../utils/pastelColor';
 import { EditableNumber, EditableText } from './EditableText';
+
+export interface FlowPinRequest {
+  side: '2026' | '2035';
+  id: string;
+  nonce: number;
+}
 
 type SelectedNode =
   | { side: '2026'; id: ClassicMilieu2026Id }
@@ -146,7 +154,15 @@ function staggerVerticalCallouts(
   return result;
 }
 
-export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSection?: boolean }) {
+export function MilieuFlowDiagram({
+  standaloneSection = true,
+  externalPinRequest = null,
+  onFocusIn3D,
+}: {
+  standaloneSection?: boolean;
+  externalPinRequest?: FlowPinRequest | null;
+  onFocusIn3D?: (target: { side: '2026' | '2035'; id: string }) => void;
+}) {
   const {
     content,
     updateSectionDraft,
@@ -158,6 +174,7 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
   const milieus2035 = content.milieus_2035.milieus;
   const transitionOverrides = content.distribution.flowTransitions;
 
+  const svgRef = useRef<SVGSVGElement | null>(null);
   const [orientation, setOrientation] = useState<DiagramOrientation>('vertical');
   const [pinnedNode, setPinnedNode] = useState<SelectedNode>(null);
   const [hoveredNode, setHoveredNode] = useState<SelectedNode>(null);
@@ -172,6 +189,21 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
     'c2026_adaptiv_pragmatisch',
   );
   const [mobile2035Id, setMobile2035Id] = useState<MilieuId>('avantgarde');
+
+  useEffect(() => {
+    if (!externalPinRequest) return;
+    if (externalPinRequest.side === '2026') {
+      const id = externalPinRequest.id as ClassicMilieu2026Id;
+      setPinnedNode({ side: '2026', id });
+      setMobileDirection('2026_to_2035');
+      setMobile2026Id(id);
+    } else {
+      const id = externalPinRequest.id as MilieuId;
+      setPinnedNode({ side: '2035', id });
+      setMobileDirection('2035_from_2026');
+      setMobile2035Id(id);
+    }
+  }, [externalPinRequest]);
 
   const layoutH = useMemo(
     () =>
@@ -384,6 +416,38 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
     );
   };
 
+  const handleExportSvg = () => {
+    const svgEl = svgRef.current;
+    if (!svgEl) return;
+    const cloned = svgEl.cloneNode(true) as SVGSVGElement;
+    cloned.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    const vb = (cloned.getAttribute('viewBox') || `0 0 ${V_WIDTH} ${V_HEIGHT}`).split(/\s+/);
+    const w = vb[2] || String(V_WIDTH);
+    const h = vb[3] || String(V_HEIGHT);
+    cloned.setAttribute('width', w);
+    cloned.setAttribute('height', h);
+    const bgRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    bgRect.setAttribute('x', '0');
+    bgRect.setAttribute('y', '0');
+    bgRect.setAttribute('width', w);
+    bgRect.setAttribute('height', h);
+    bgRect.setAttribute('fill', '#080a0f');
+    cloned.insertBefore(bgRect, cloned.firstChild);
+
+    const serialized = new XMLSerializer()
+      .serializeToString(cloned)
+      .replace(/var\(--font-sans\)/g, 'system-ui, -apple-system, sans-serif');
+    const blob = new Blob([serialized], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `sinus-aufspaltung-${orientation}.svg`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
   const cardContent = (
     <div
       className="linear-fade-window overflow-hidden rounded-3xl p-5 sm:p-6 xl:p-9"
@@ -502,6 +566,17 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
             </button>
           </div>
 
+          <button
+            type="button"
+            onClick={handleExportSvg}
+            data-testid="export-flow-svg-btn"
+            title="Diagramm als SVG herunterladen"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl border border-white/[0.12] bg-white/[0.04] px-3 py-1.5 text-sm font-medium text-[#e2e8f0] hover:bg-white/[0.09] whitespace-nowrap cursor-pointer transition-colors"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>SVG</span>
+          </button>
+
           {pinnedNode && (
             <button
               type="button"
@@ -617,6 +692,7 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
 
             {/* Vertical Sankey Bars & Ribbons */}
             <svg
+              ref={svgRef}
               viewBox={`0 0 ${V_WIDTH} ${V_HEIGHT}`}
               className="h-auto w-full select-none overflow-visible"
               role="img"
@@ -944,6 +1020,7 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
           </div>
         ) : (
           <svg
+            ref={svgRef}
             viewBox={`0 0 ${H_WIDTH} ${H_HEIGHT}`}
             className="h-auto w-full select-none overflow-visible"
             role="img"
@@ -1373,6 +1450,7 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
             canInlineEdit={canInlineEdit}
             onSelectNode={(n) => setPinnedNode(n)}
             onUnpin={() => setPinnedNode(null)}
+            onFocusIn3D={onFocusIn3D}
             onUpdateNode2026Name={(id, name) => updateMilieu2026Field(id, { name })}
             onUpdateNode2035Name={(id, name) => updateMilieu2035Field(id, { name })}
             onUpdateNode2026Share={(id, share2026) =>
@@ -1689,6 +1767,24 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
                   );
                 })}
               </div>
+
+              {onFocusIn3D && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onFocusIn3D(
+                      mobileDirection === '2026_to_2035'
+                        ? { side: '2026', id: mobile2026Id }
+                        : { side: '2035', id: mobile2035Id },
+                    )
+                  }
+                  data-testid="mobile-flow-focus-3d-btn"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-white/[0.16] bg-white/[0.06] px-4 py-2.5 text-sm font-semibold text-[#f7f8f8] hover:bg-white/[0.12] cursor-pointer transition-colors"
+                >
+                  <Compass className="h-4 w-4" style={{ color: activeColor }} aria-hidden="true" />
+                  <span>Im 3D-Modell fokussieren</span>
+                </button>
+              )}
             </div>
           );
         })()}
@@ -1722,6 +1818,7 @@ interface DesktopInspectorProps {
   canInlineEdit: boolean;
   onSelectNode: (node: Exclude<SelectedNode, null>) => void;
   onUnpin: () => void;
+  onFocusIn3D?: (target: { side: '2026' | '2035'; id: string }) => void;
   onUpdateNode2026Name: (id: ClassicMilieu2026Id, name: string) => void;
   onUpdateNode2035Name: (id: MilieuId, name: string) => void;
   onUpdateNode2026Share: (id: ClassicMilieu2026Id, share: number) => void;
@@ -1746,6 +1843,7 @@ function DesktopInspector({
   canInlineEdit,
   onSelectNode,
   onUnpin,
+  onFocusIn3D,
   onUpdateNode2026Name,
   onUpdateNode2035Name,
   onUpdateNode2026Share,
@@ -1814,32 +1912,47 @@ function DesktopInspector({
             )}
           </h4>
         </div>
-        <div className="text-right">
-          <div className="tabular-nums text-2xl font-semibold" style={{ color: pastel }}>
-            {isFrom2026 ? (
-              <EditableNumber
-                value={total}
-                min={0}
-                max={100}
-                step={0.5}
-                suffix=" %"
-                onCommit={(val) => onUpdateNode2026Share(inspectedNode.id, val)}
-              />
-            ) : (
-              <EditableNumber
-                value={total}
-                min={0}
-                max={100}
-                step={0.5}
-                suffix=" %"
-                onCommit={(val) => onUpdateNode2035Share(inspectedNode.id, val)}
-              />
-            )}
-          </div>
-          <div className="text-xs text-[#9ea4b0]">
-            {isFrom2026
-              ? `${links.length} Ziel-Milieu${links.length === 1 ? '' : 's'} 2035`
-              : `aus ${links.length} Quell-Milieu${links.length === 1 ? '' : 's'} 2026`}
+        <div className="flex flex-wrap items-center gap-4">
+          {onFocusIn3D && (
+            <button
+              type="button"
+              onClick={() =>
+                onFocusIn3D({ side: inspectedNode.side, id: inspectedNode.id })
+              }
+              data-testid="flow-focus-3d-btn"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-white/[0.15] bg-white/[0.06] px-3.5 py-1.5 text-sm font-medium text-[#f7f8f8] hover:border-white/[0.28] hover:bg-white/[0.12] whitespace-nowrap cursor-pointer transition-colors"
+            >
+              <Compass className="h-4 w-4" style={{ color: pastel }} aria-hidden="true" />
+              <span>Im 3D-Modell fokussieren</span>
+            </button>
+          )}
+          <div className="text-right">
+            <div className="tabular-nums text-2xl font-semibold" style={{ color: pastel }}>
+              {isFrom2026 ? (
+                <EditableNumber
+                  value={total}
+                  min={0}
+                  max={100}
+                  step={0.5}
+                  suffix=" %"
+                  onCommit={(val) => onUpdateNode2026Share(inspectedNode.id, val)}
+                />
+              ) : (
+                <EditableNumber
+                  value={total}
+                  min={0}
+                  max={100}
+                  step={0.5}
+                  suffix=" %"
+                  onCommit={(val) => onUpdateNode2035Share(inspectedNode.id, val)}
+                />
+              )}
+            </div>
+            <div className="text-xs text-[#9ea4b0]">
+              {isFrom2026
+                ? `${links.length} Ziel-Milieu${links.length === 1 ? '' : 's'} 2035`
+                : `aus ${links.length} Quell-Milieu${links.length === 1 ? '' : 's'} 2026`}
+            </div>
           </div>
         </div>
       </div>

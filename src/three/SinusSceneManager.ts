@@ -59,6 +59,14 @@ export interface DynamicSceneData {
   riftLines: RiftLineSpec[];
 }
 
+export interface SurveyCrowdPoint {
+  id: string;
+  colorHex: string;
+  uX: number;
+  uY: number;
+  uZ: number;
+}
+
 const _vec3 = new THREE.Vector3();
 const _camTargetTarget = new THREE.Vector3();
 const _camPosTarget = new THREE.Vector3();
@@ -164,6 +172,7 @@ export class SinusSceneManager {
   private userMarker: UserMarkerRig;
   private hasUserMarker = false;
   private userWorldPos = { x: 0, y: 2, z: 0 };
+  private surveyCrowdGroup: THREE.Group;
 
   private raycaster = new THREE.Raycaster();
   private pointer = new THREE.Vector2();
@@ -306,9 +315,12 @@ export class SinusSceneManager {
     this.scene.add(this.riftsGroup);
     this.buildRiftLines(initialData?.riftLines ?? RIFT_LINES);
 
-    // 11. User Self-Test Marker
+    // 11. User Self-Test Marker & Live Survey Crowd Cloud
     this.userMarker = buildUserMarkerRig();
     this.scene.add(this.userMarker.rootGroup);
+    this.surveyCrowdGroup = new THREE.Group();
+    this.surveyCrowdGroup.visible = false;
+    this.scene.add(this.surveyCrowdGroup);
 
     this.raycaster.layers.set(1);
 
@@ -908,6 +920,84 @@ export class SinusSceneManager {
     this.scheduleRender();
   }
 
+  public setTransitionProgress(progress: number): void {
+    const clamped = clamp01(progress);
+    this.targetProgress = clamped;
+    this.currentProgress = clamped;
+    const expectedKind = clamped >= 0.45 ? '2035' : '2026';
+    if (this.selection && this.selection.kind !== expectedKind) {
+      this.applySelection(null, false);
+    }
+    this.needsSceneStep = true;
+    this.scheduleRender();
+  }
+
+  public setSurveyCrowdMarkers(points: SurveyCrowdPoint[]): void {
+    this.disposeGroupChildren(this.surveyCrowdGroup);
+    if (!points || points.length === 0) {
+      this.surveyCrowdGroup.visible = false;
+      this.scheduleRender();
+      return;
+    }
+
+    const dotGeo = new THREE.SphereGeometry(0.145, 14, 14);
+    const stemMatCache = new Map<string, THREE.LineBasicMaterial>();
+    const sphereMatCache = new Map<string, THREE.MeshStandardMaterial>();
+
+    for (const pt of points) {
+      const world = scoreToWorldCoords(pt.uX, pt.uY, pt.uZ);
+      const hex = toVivid3DHex(pt.colorHex);
+
+      let sphereMat = sphereMatCache.get(hex);
+      if (!sphereMat) {
+        const col = new THREE.Color(hex);
+        sphereMat = new THREE.MeshStandardMaterial({
+          color: col,
+          emissive: col,
+          emissiveIntensity: 0.55,
+          roughness: 0.22,
+          metalness: 0.2,
+          transparent: true,
+          opacity: 0.92,
+        });
+        sphereMatCache.set(hex, sphereMat);
+      }
+
+      let stemMat = stemMatCache.get(hex);
+      if (!stemMat) {
+        stemMat = new THREE.LineBasicMaterial({
+          color: new THREE.Color(hex),
+          transparent: true,
+          opacity: 0.36,
+        });
+        stemMatCache.set(hex, stemMat);
+      }
+
+      const sphere = new THREE.Mesh(dotGeo.clone(), sphereMat.clone());
+      sphere.position.set(world.x, world.y, world.z);
+      this.surveyCrowdGroup.add(sphere);
+
+      const stemGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(world.x, 0.03, world.z),
+        new THREE.Vector3(world.x, world.y, world.z),
+      ]);
+      this.surveyCrowdGroup.add(new THREE.Line(stemGeo, stemMat.clone()));
+    }
+
+    dotGeo.dispose();
+    sphereMatCache.forEach((m) => m.dispose());
+    stemMatCache.forEach((m) => m.dispose());
+
+    this.surveyCrowdGroup.visible = this.currentProgress > 0.45;
+    this.needsSceneStep = true;
+    this.scheduleRender();
+  }
+
+  public captureScreenshotDataUrl(): string {
+    this.renderer.render(this.scene, this.camera);
+    return this.renderer.domElement.toDataURL('image/png');
+  }
+
   public setUserSelfTestMarker(
     coords: { uX: number; uY: number; uZ: number } | null,
   ): void {
@@ -1059,9 +1149,11 @@ export class SinusSceneManager {
       this.zAxisGroup.scale.y = Math.max(0.05, zScale);
     }
 
-    // Show user marker only when 2035 mode is active
+    // Show user marker & live crowd cloud only when 2035 mode is active
     this.userMarker.rootGroup.visible =
       this.hasUserMarker && this.currentProgress > 0.45;
+    this.surveyCrowdGroup.visible =
+      this.surveyCrowdGroup.children.length > 0 && this.currentProgress > 0.45;
 
     // 1. Update 6 Floating 2035 Islands (Scheiben)
     const has2035Selection = this.selection?.kind === '2035';

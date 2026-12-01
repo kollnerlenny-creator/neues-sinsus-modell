@@ -7,7 +7,7 @@ import { EditableText } from './components/EditableText';
 import { Hero3DStage } from './components/Hero3DStage';
 import { HeroHookSection } from './components/HeroHookSection';
 import { IntroTimelineSplash } from './components/IntroTimelineSplash';
-import { MilieuFlowDiagram } from './components/MilieuFlowDiagram';
+import { MilieuFlowDiagram, type FlowPinRequest } from './components/MilieuFlowDiagram';
 import { MilieusGridSection } from './components/MilieusGridSection';
 import { Navbar } from './components/Navbar';
 import { SelfTestSection } from './components/SelfTestSection';
@@ -19,6 +19,7 @@ import {
   SinusSceneManager,
   type ProjectedLabelPosition,
   type SelectionPayload,
+  type SurveyCrowdPoint,
 } from './three/SinusSceneManager';
 
 function getInitialSurveyCode(): string | null {
@@ -43,6 +44,7 @@ function shouldSkipIntroOnLoad(): boolean {
     isAdminPath(window.location.pathname) ||
     params.get('autostart') === '1' ||
     params.has('milieu') ||
+    params.has('mode') ||
     params.has('umfrage')
   );
 }
@@ -61,7 +63,12 @@ export default function App() {
   const [dataDrawerOpen, setDataDrawerOpen] = useState(false);
   const [showIntro, setShowIntro] = useState<boolean>(() => !shouldSkipIntroOnLoad());
   const [mode, setMode] = useState<ModelMode>('2035');
+  const [timelineProgress, setTimelineProgress] = useState<number>(1);
   const [selection, setSelection] = useState<SelectionPayload | null>(null);
+  const [flowPinRequest, setFlowPinRequest] = useState<FlowPinRequest | null>(null);
+  const [surveyCrowdPoints, setSurveyCrowdPoints] = useState<SurveyCrowdPoint[]>([]);
+  const surveyCrowdPointsRef = useRef<SurveyCrowdPoint[]>(surveyCrowdPoints);
+  surveyCrowdPointsRef.current = surveyCrowdPoints;
   const [contextLost, setContextLost] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [userResultCoords, setUserResultCoords] = useState<{
@@ -155,8 +162,9 @@ export default function App() {
     setIsAdminRoute(false);
   }, []);
 
-  // Mount Three.js scene when public site or authenticated admin site is rendered
+  // Mount Three.js scene once intro finishes (prevents WebGL startup from stalling the intro sweep)
   useEffect(() => {
+    if (showIntro) return;
     if (isAdminRoute && !isAdmin) return;
     const mountEl = canvasMountRef.current;
     if (!mountEl) return;
@@ -187,7 +195,12 @@ export default function App() {
 
     if (paramMode === '2026') {
       setMode('2026');
+      setTimelineProgress(0);
       manager.setMode('2026');
+    }
+
+    if (surveyCrowdPointsRef.current.length > 0) {
+      manager.setSurveyCrowdMarkers(surveyCrowdPointsRef.current);
     }
 
     if (paramMilieu) {
@@ -197,6 +210,7 @@ export default function App() {
       ) {
         const sel: SelectionPayload = { kind: '2026', id: paramMilieu };
         setMode('2026');
+        setTimelineProgress(0);
         manager.setMode('2026');
         setSelection(sel);
         manager.applySelection(sel, true);
@@ -206,6 +220,7 @@ export default function App() {
           id: paramMilieu as MilieuId,
         };
         setMode('2035');
+        setTimelineProgress(1);
         manager.setMode('2035');
         setSelection(sel);
         manager.applySelection(sel, true);
@@ -227,7 +242,7 @@ export default function App() {
       manager.dispose();
       sceneRef.current = null;
     };
-  }, [handleLabelsFrame, isAdminRoute, isAdmin]);
+  }, [handleLabelsFrame, isAdminRoute, isAdmin, showIntro]);
 
   // Live-sync Firestore CMS / inline draft edits into the mounted Three.js scene
   useEffect(() => {
@@ -239,18 +254,35 @@ export default function App() {
     });
   }, [content.milieus_2035, content.milieus_2026, content.axes_rifts]);
 
+  // Live-sync live survey crowd markers into Three.js
+  useEffect(() => {
+    sceneRef.current?.setSurveyCrowdMarkers(surveyCrowdPoints);
+  }, [surveyCrowdPoints]);
+
   const handleChangeMode = useCallback((nextMode: ModelMode) => {
     setMode(nextMode);
+    setTimelineProgress(nextMode === '2035' ? 1 : 0);
     setSelection(null);
     sceneRef.current?.setMode(nextMode);
+  }, []);
+
+  const handleTransitionProgressChange = useCallback((nextProgress: number) => {
+    const clamped = Math.max(0, Math.min(1, nextProgress));
+    setTimelineProgress(clamped);
+    const derivedMode: ModelMode = clamped >= 0.45 ? '2035' : '2026';
+    setMode(derivedMode);
+    setSelection((prev) => (prev && prev.kind !== derivedMode ? null : prev));
+    sceneRef.current?.setTransitionProgress(clamped);
   }, []);
 
   const handleResetOverview = useCallback(() => {
     setSelection(null);
     sceneRef.current?.applySelection(null, false);
     if (mode === '2026') {
+      setTimelineProgress(0);
       sceneRef.current?.setMode('2026');
     } else {
+      setTimelineProgress(1);
       sceneRef.current?.resetCamera();
     }
   }, [mode]);
@@ -315,6 +347,7 @@ export default function App() {
 
   const handleFocusMilieuFromGrid = useCallback((id: MilieuId) => {
     setMode('2035');
+    setTimelineProgress(1);
     sceneRef.current?.setMode('2035');
     const nextSel: SelectionPayload = { kind: '2035', id };
     setSelection(nextSel);
@@ -322,10 +355,44 @@ export default function App() {
     document.getElementById('modell-3d')?.scrollIntoView({ behavior: 'smooth' });
   }, []);
 
+  const handleFocusMilieuIn3D = useCallback(
+    (target: { side: '2026' | '2035'; id: string }) => {
+      const nextMode: ModelMode = target.side;
+      setMode(nextMode);
+      setTimelineProgress(nextMode === '2035' ? 1 : 0);
+      sceneRef.current?.setMode(nextMode);
+      const nextSel: SelectionPayload = { kind: target.side, id: target.id };
+      setSelection(nextSel);
+      sceneRef.current?.applySelection(nextSel, true);
+      document.getElementById('modell-3d')?.scrollIntoView({ behavior: 'smooth' });
+    },
+    [],
+  );
+
+  const handleFocusMilieuInFlow = useCallback(
+    (target: { side: '2026' | '2035'; id: string }) => {
+      setFlowPinRequest({ side: target.side, id: target.id, nonce: Date.now() });
+      document.getElementById('aufspaltung')?.scrollIntoView({ behavior: 'smooth' });
+    },
+    [],
+  );
+
+  const handleExport3DPng = useCallback(() => {
+    const dataUrl = sceneRef.current?.captureScreenshotDataUrl();
+    if (!dataUrl) return;
+    const link = document.createElement('a');
+    link.href = dataUrl;
+    link.download = `sinus-3d-modell-${Math.round(2026 + timelineProgress * 9)}.png`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }, [timelineProgress]);
+
   const handleViewSelfTestResultIn3D = useCallback(
     (milieuId: MilieuId, coords: { uX: number; uY: number; uZ: number }) => {
       setUserResultCoords(coords);
       setMode('2035');
+      setTimelineProgress(1);
       sceneRef.current?.setMode('2035');
       sceneRef.current?.setUserSelfTestMarker(coords);
       const nextSel: SelectionPayload = { kind: '2035', id: milieuId };
@@ -335,6 +402,10 @@ export default function App() {
     },
     [],
   );
+
+  const handleIntroComplete = useCallback(() => {
+    setShowIntro(false);
+  }, []);
 
   if (isAdminRoute && !isAdmin) {
     return (
@@ -355,7 +426,7 @@ export default function App() {
         )}
 
         {showIntro && !isAdminRoute && (
-          <IntroTimelineSplash onComplete={() => setShowIntro(false)} />
+          <IntroTimelineSplash onComplete={handleIntroComplete} />
         )}
 
         {/* Subtle Linear-style ambient light points fading into black */}
@@ -376,11 +447,16 @@ export default function App() {
           <main>
             <HeroHookSection />
 
-            <MilieuFlowDiagram />
+            <MilieuFlowDiagram
+              externalPinRequest={flowPinRequest}
+              onFocusIn3D={handleFocusMilieuIn3D}
+            />
 
             <Hero3DStage
               mode={mode}
               onChangeMode={handleChangeMode}
+              timelineProgress={timelineProgress}
+              onTransitionProgressChange={handleTransitionProgressChange}
               canvasMountRef={canvasMountRef}
               userMarkerLabelRef={userMarkerLabelRef}
               selection={selection}
@@ -388,6 +464,9 @@ export default function App() {
               onResetOverview={handleResetOverview}
               onStageResize={handleStageResize}
               onOpenShare={() => setShareOpen(true)}
+              onExportPng={handleExport3DPng}
+              onFocusInFlow={handleFocusMilieuInFlow}
+              crowdCount={surveyCrowdPoints.length}
               contextLost={contextLost}
               userResultCoords={userResultCoords}
               onSelectMilieu={(sel) => {
@@ -406,6 +485,8 @@ export default function App() {
 
             <SelfTestSection
               onViewResultIn3D={handleViewSelfTestResultIn3D}
+              onSurveyCrowdChange={setSurveyCrowdPoints}
+              onFocusOriginInFlow={handleFocusMilieuInFlow}
               initialSurveyCode={initialSurveyCode}
             />
           </main>

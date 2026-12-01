@@ -1,7 +1,11 @@
 import {
   ArrowLeft,
+  Check,
   CheckCircle2,
   Compass,
+  Copy,
+  Download,
+  GitBranch,
   KeyRound,
   LogOut,
   Radio,
@@ -21,6 +25,8 @@ import {
   type LiveSurveySession,
   type SurveyResponseDoc,
 } from '../services/liveSurvey';
+import type { SurveyCrowdPoint } from '../three/SinusSceneManager';
+import { computeSankeyLayout } from '../utils/milieuFlows';
 import { getMilieuIcon } from '../utils/milieuIcons';
 import { PASTEL_MINT, hexToRgba, toPastelHex } from '../utils/pastelColor';
 import { calculateSelfTestResult } from '../utils/selfTest';
@@ -32,6 +38,8 @@ interface SelfTestSectionProps {
     milieuId: MilieuId,
     coords: { uX: number; uY: number; uZ: number },
   ) => void;
+  onSurveyCrowdChange?: (points: SurveyCrowdPoint[]) => void;
+  onFocusOriginInFlow?: (target: { side: '2026' | '2035'; id: string }) => void;
   initialSurveyCode?: string | null;
 }
 
@@ -39,6 +47,8 @@ type SurveyMode = 'solo' | 'host' | 'participant';
 
 export function SelfTestSection({
   onViewResultIn3D,
+  onSurveyCrowdChange,
+  onFocusOriginInFlow,
   initialSurveyCode,
 }: SelfTestSectionProps) {
   const [surveyMode, setSurveyMode] = useState<SurveyMode>('solo');
@@ -46,6 +56,7 @@ export function SelfTestSection({
   const [hostResponses, setHostResponses] = useState<SurveyResponseDoc[]>([]);
   const [hostSyncError, setHostSyncError] = useState<string | null>(null);
   const [isCreatingSurvey, setIsCreatingSurvey] = useState(false);
+  const [copiedResult, setCopiedResult] = useState(false);
 
   const [joinDrawerOpen, setJoinDrawerOpen] = useState(false);
   const [joinCodeInput, setJoinCodeInput] = useState(
@@ -100,9 +111,60 @@ export function SelfTestSection({
     selfTest.secondSentences,
   ]);
 
+  const originSources = useMemo(() => {
+    if (!result) return [];
+    const layout = computeSankeyLayout(
+      content.milieus_2026.classicMilieus,
+      milieus,
+      {
+        topY: 0,
+        bottomY: 100,
+        transitionOverrides: content.distribution.flowTransitions,
+      },
+    );
+    const classicMap = new Map(layout.nodes2026.map((n) => [n.id, n]));
+    return layout.links
+      .filter((l) => l.targetId === result.topMatch.milieu.id)
+      .sort((a, b) => b.pctOfTarget - a.pctOfTarget)
+      .map((l) => {
+        const srcNode = classicMap.get(l.sourceId);
+        return {
+          sourceId: l.sourceId,
+          name: srcNode?.name ?? l.sourceId,
+          shortName: srcNode?.shortName ?? l.sourceId,
+          colorHex: l.sourceColorHex,
+          pctOfTarget: l.pctOfTarget,
+          points: l.points,
+        };
+      });
+  }, [
+    result,
+    content.milieus_2026.classicMilieus,
+    milieus,
+    content.distribution.flowTransitions,
+  ]);
+
   const progressPercent = isResultStep
     ? 100
     : Math.round(((step + 1) / totalQuestions) * 100);
+
+  // Sync live survey crowd markers to 3D scene while host panel is active
+  useEffect(() => {
+    if (!onSurveyCrowdChange) return;
+    if (surveyMode !== 'host' || hostResponses.length === 0) {
+      onSurveyCrowdChange([]);
+      return;
+    }
+    const colorMap = new Map(milieus.map((m) => [m.id, m.colorHex]));
+    const crowdPoints: SurveyCrowdPoint[] = hostResponses.map((r) => ({
+      id: r.clientId,
+      colorHex: colorMap.get(r.milieuId) ?? '#7BE0B8',
+      uX: r.uX,
+      uY: r.uY,
+      uZ: r.uZ,
+    }));
+    onSurveyCrowdChange(crowdPoints);
+  }, [surveyMode, hostResponses, milieus, onSurveyCrowdChange]);
 
   // Subscribe to real-time Firestore responses while in host mode
   useEffect(() => {
@@ -277,6 +339,168 @@ export function SelfTestSection({
       setSubmitState('error');
       setSubmitError('Speichern fehlgeschlagen. Bitte Verbindung prüfen.');
     }
+  };
+
+  const handleCopyResult = async () => {
+    if (!result) return;
+    const rootsLine =
+      originSources.length > 0
+        ? `Typische Herkunft 2026: ${originSources
+            .slice(0, 3)
+            .map((s) => `${s.shortName} (${s.pctOfTarget} %)`)
+            .join(', ')}`
+        : '';
+    const topThree = result.ranked
+      .slice(0, 3)
+      .map((r, i) => `${i + 1}. ${r.milieu.name}: ${r.percent} %`)
+      .join('\n');
+    const summaryText = [
+      `SINUS 2035 Selbsttest-Ergebnis`,
+      `Haupt-Milieu: ${result.topMatch.milieu.name} (${result.topMatch.percent} % Übereinstimmung)`,
+      `Koordinaten: X Werte ${result.uXRounded}/100 · Y Lage ${result.uYRounded}/100 · Z Resilienz ${result.uZRounded}/100`,
+      rootsLine,
+      ``,
+      `Top-3 Milieu-Nähe:`,
+      topThree,
+    ]
+      .filter((line) => line !== undefined)
+      .join('\n');
+    try {
+      await navigator.clipboard.writeText(summaryText);
+      setCopiedResult(true);
+      window.setTimeout(() => setCopiedResult(false), 1800);
+    } catch {
+      // Ignore clipboard errors in restricted contexts
+    }
+  };
+
+  const handleDownloadResultCard = () => {
+    if (!result) return;
+    const canvas = document.createElement('canvas');
+    const width = 1200;
+    const height = 675;
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const accent = toPastelHex(result.topMatch.milieu.colorHex);
+
+    // Base dark canvas
+    ctx.fillStyle = '#06080d';
+    ctx.fillRect(0, 0, width, height);
+
+    const glow = ctx.createRadialGradient(220, 120, 20, 220, 120, 560);
+    glow.addColorStop(0, hexToRgba(accent, 0.24));
+    glow.addColorStop(1, 'rgba(6, 8, 13, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, width, height);
+
+    // Card frame
+    ctx.strokeStyle = hexToRgba(accent, 0.35);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(36, 36, width - 72, height - 72, 28);
+    ctx.fillStyle = 'rgba(13, 16, 24, 0.92)';
+    ctx.fill();
+    ctx.stroke();
+
+    // Header
+    ctx.fillStyle = '#9ea4b0';
+    ctx.font = '600 18px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.fillText('SINUS 2035 · PERSÖNLICHES MILIEU-PROFIL', 76, 94);
+
+    // Score badge top right
+    ctx.fillStyle = accent;
+    ctx.font = '700 44px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(`${result.topMatch.percent} %`, width - 76, 108);
+    ctx.textAlign = 'left';
+
+    // Milieu Title
+    ctx.fillStyle = '#f7f8f8';
+    ctx.font = '700 40px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.fillText(result.topMatch.milieu.name, 76, 152);
+
+    // Coordinate Boxes
+    const coords = [
+      { label: 'X · WERTEORIENTIERUNG', value: `${result.uXRounded} / 100`, color: '#f7f8f8' },
+      { label: 'Y · SOZIALE LAGE', value: `${result.uYRounded} / 100`, color: '#f7f8f8' },
+      { label: 'Z · RESILIENZ 2035', value: `${result.uZRounded} / 100`, color: PASTEL_MINT },
+    ];
+    const boxW = 330;
+    coords.forEach((c, idx) => {
+      const bx = 76 + idx * (boxW + 28);
+      const by = 192;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, boxW, 92, 16);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#9ea4b0';
+      ctx.font = '600 14px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.fillText(c.label, bx + 20, by + 32);
+
+      ctx.fillStyle = c.color;
+      ctx.font = '700 28px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.fillText(c.value, bx + 20, by + 68);
+    });
+
+    // Top-3 Proximity Bars
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '600 18px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.fillText('Nähe zu den Zukunftsblöcken', 76, 338);
+
+    result.ranked.slice(0, 3).forEach((entry, idx) => {
+      const rowY = 368 + idx * 58;
+      const eColor = toPastelHex(entry.milieu.colorHex);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '600 18px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.fillText(entry.milieu.name, 76, rowY + 18);
+
+      ctx.fillStyle = eColor;
+      ctx.textAlign = 'right';
+      ctx.fillText(`${entry.percent} %`, width - 76, rowY + 18);
+      ctx.textAlign = 'left';
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.beginPath();
+      ctx.roundRect(76, rowY + 28, width - 152, 14, 7);
+      ctx.fill();
+
+      const fillW = Math.max(12, ((width - 152) * entry.percent) / 100);
+      ctx.fillStyle = eColor;
+      ctx.beginPath();
+      ctx.roundRect(76, rowY + 28, fillW, 14, 7);
+      ctx.fill();
+    });
+
+    // Typical 2026 origins footer
+    if (originSources.length > 0) {
+      const originsLabel = originSources
+        .slice(0, 3)
+        .map((s) => `${s.shortName} (${s.pctOfTarget} %)`)
+        .join('  ·  ');
+      ctx.fillStyle = '#9ea4b0';
+      ctx.font = '500 16px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.fillText(`Typische Herkunft 2026: ${originsLabel}`, 76, 598);
+    }
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = '500 15px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('Sozialstruktur Deutschland · SINUS 2026 → 2035', width - 76, 598);
+
+    const dataUrl = canvas.toDataURL('image/png');
+    const link = document.createElement('a');
+    link.href = dataUrl;
+    link.download = `sinus-2035-ergebnis-${result.topMatch.milieu.id}.png`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
   };
 
   const TopMatchIcon = result
@@ -794,6 +1018,58 @@ export function SelfTestSection({
                         <p className="mt-2 text-base leading-relaxed text-[#cbd5e1]">
                           {result.explanation}
                         </p>
+
+                        {originSources.length > 0 && (
+                          <div
+                            data-testid="result-origin-2026"
+                            className="mt-4 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4"
+                          >
+                            <div className="flex items-center gap-2 text-xs font-semibold text-[#cbd5e1]">
+                              <GitBranch
+                                className="h-3.5 w-3.5"
+                                style={{
+                                  color: toPastelHex(
+                                    result.topMatch.milieu.colorHex,
+                                  ),
+                                }}
+                                aria-hidden="true"
+                              />
+                              <span>Typische Herkunft aus den SINUS-Milieus 2026</span>
+                            </div>
+                            <div className="mt-2.5 flex flex-wrap gap-2">
+                              {originSources.map((src) => {
+                                const srcColor = toPastelHex(src.colorHex);
+                                return (
+                                  <button
+                                    key={src.sourceId}
+                                    type="button"
+                                    onClick={() =>
+                                      onFocusOriginInFlow?.({
+                                        side: '2026',
+                                        id: src.sourceId,
+                                      })
+                                    }
+                                    className="inline-flex items-center gap-2 rounded-xl border border-white/[0.1] bg-[#0b0e14]/90 px-3 py-1.5 text-xs font-medium text-[#e2e8f0] hover:border-white/[0.24] hover:bg-white/[0.06] cursor-pointer transition-colors"
+                                  >
+                                    <span
+                                      className="h-2 w-2 rounded-full shrink-0"
+                                      style={{ backgroundColor: srcColor }}
+                                      aria-hidden="true"
+                                    />
+                                    <span>{src.shortName}</span>
+                                    <span
+                                      className="tabular-nums font-semibold"
+                                      style={{ color: srcColor }}
+                                    >
+                                      {src.pctOfTarget} %
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+
                         {canInlineEdit && (
                           <div className="mt-3 rounded-xl border border-[#7BE0B8]/35 bg-[#7BE0B8]/[0.07] p-3">
                             <div
@@ -881,26 +1157,52 @@ export function SelfTestSection({
 
                       {/* Actions */}
                       <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-6">
-                        {surveyMode === 'solo' ? (
+                        <div className="flex flex-wrap items-center gap-2">
+                          {surveyMode === 'solo' ? (
+                            <button
+                              type="button"
+                              onClick={handleReset}
+                              data-testid="quiz-retake-btn"
+                              className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-[#e2e8f0] hover:bg-white/[0.09] cursor-pointer transition-colors"
+                            >
+                              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                              <span>Test wiederholen</span>
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={handleLeaveParticipantMode}
+                              className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-[#e2e8f0] hover:bg-white/[0.09] cursor-pointer transition-colors"
+                            >
+                              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                              <span>Neuer Solo-Test</span>
+                            </button>
+                          )}
+
                           <button
                             type="button"
-                            onClick={handleReset}
-                            data-testid="quiz-retake-btn"
+                            onClick={handleCopyResult}
+                            data-testid="copy-result-btn"
                             className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-[#e2e8f0] hover:bg-white/[0.09] cursor-pointer transition-colors"
                           >
-                            <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                            <span>Test wiederholen</span>
+                            {copiedResult ? (
+                              <Check className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+                            ) : (
+                              <Copy className="h-4 w-4" aria-hidden="true" />
+                            )}
+                            <span>{copiedResult ? 'Kopiert!' : 'Ergebnis kopieren'}</span>
                           </button>
-                        ) : (
+
                           <button
                             type="button"
-                            onClick={handleLeaveParticipantMode}
+                            onClick={handleDownloadResultCard}
+                            data-testid="download-result-card-btn"
                             className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-[#e2e8f0] hover:bg-white/[0.09] cursor-pointer transition-colors"
                           >
-                            <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                            <span>Neuer Solo-Test</span>
+                            <Download className="h-4 w-4" aria-hidden="true" />
+                            <span>Ergebniskarte (PNG)</span>
                           </button>
-                        )}
+                        </div>
 
                         <button
                           type="button"

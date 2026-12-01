@@ -190,7 +190,11 @@ export function LiveSurveyChart({
               className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#f7f8f8] px-4 py-3 text-sm font-semibold text-[#08090a] hover:bg-white cursor-pointer transition-colors"
             >
               <Compass className="h-4 w-4" aria-hidden="true" />
-              <span>Gruppen-Durchschnitt im 3D-Modell zeigen</span>
+              <span>
+                {totalResponses === 1
+                  ? 'Ergebnis im 3D-Modell zeigen'
+                  : `Alle ${totalResponses} Teilnehmenden & Ø im 3D-Modell zeigen`}
+              </span>
             </button>
           )}
         </div>

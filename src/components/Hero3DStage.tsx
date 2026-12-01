@@ -4,6 +4,7 @@ import {
   ChevronRight,
   ChevronUp,
   Compass,
+  Download,
   GitBranch,
   Layers,
   Maximize2,
@@ -31,6 +32,8 @@ import { EditableNumber, EditableText } from './EditableText';
 interface Hero3DStageProps {
   mode: ModelMode;
   onChangeMode: (mode: ModelMode) => void;
+  timelineProgress: number;
+  onTransitionProgressChange: (progress: number) => void;
   canvasMountRef: RefObject<HTMLDivElement | null>;
   userMarkerLabelRef: RefObject<HTMLDivElement | null>;
   selection: SelectionPayload | null;
@@ -38,6 +41,9 @@ interface Hero3DStageProps {
   onResetOverview: () => void;
   onStageResize: () => void;
   onOpenShare: () => void;
+  onExportPng?: () => void;
+  onFocusInFlow?: (target: { side: '2026' | '2035'; id: string }) => void;
+  crowdCount?: number;
   contextLost: boolean;
   userResultCoords: { uX: number; uY: number; uZ: number } | null;
   onSelectMilieu: (sel: SelectionPayload) => void;
@@ -66,6 +72,8 @@ function useIsMobileViewport(): boolean {
 export function Hero3DStage({
   mode,
   onChangeMode,
+  timelineProgress,
+  onTransitionProgressChange,
   canvasMountRef,
   userMarkerLabelRef,
   selection,
@@ -73,8 +81,12 @@ export function Hero3DStage({
   onResetOverview,
   onStageResize,
   onOpenShare,
+  onExportPng,
+  onFocusInFlow,
+  crowdCount = 0,
   contextLost,
   userResultCoords,
+  onSelectMilieu,
   onZoomStep,
   onFullscreenChange,
 }: Hero3DStageProps) {
@@ -212,6 +224,30 @@ export function Hero3DStage({
       if (e.key === 'Escape' && isFullscreen) {
         setIsFullscreen(false);
         window.requestAnimationFrame(() => onStageResize());
+        return;
+      }
+
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        const target = e.target as HTMLElement | null;
+        if (
+          target &&
+          (target.tagName === 'INPUT' ||
+            target.tagName === 'TEXTAREA' ||
+            target.tagName === 'SELECT' ||
+            target.isContentEditable)
+        ) {
+          return;
+        }
+        const stageFocused =
+          isFullscreen ||
+          Boolean(selection) ||
+          (stageBoxRef.current !== null &&
+            document.activeElement !== null &&
+            stageBoxRef.current.contains(document.activeElement));
+        if (stageFocused) {
+          e.preventDefault();
+          onStep2035(e.key === 'ArrowLeft' ? -1 : 1);
+        }
       }
     };
     document.addEventListener('fullscreenchange', handleFsChange);
@@ -220,7 +256,7 @@ export function Hero3DStage({
       document.removeEventListener('fullscreenchange', handleFsChange);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isFullscreen, onStageResize]);
+  }, [isFullscreen, onStageResize, onStep2035, selection]);
 
   useEffect(() => {
     onFullscreenChange(isFullscreen);
@@ -641,6 +677,30 @@ export function Hero3DStage({
           </>
         )}
 
+        {onFocusInFlow && (selected2035 || selected2026) && (
+          <div className="border-t border-white/[0.08] bg-[#0b0d12] px-6 py-2.5">
+            <button
+              type="button"
+              onClick={() =>
+                onFocusInFlow(
+                  selected2035
+                    ? { side: '2035', id: selected2035.id }
+                    : { side: '2026', id: selected2026!.id },
+                )
+              }
+              data-testid="focus-in-flow-btn"
+              className="inline-flex min-h-[38px] w-full items-center justify-center gap-2 rounded-full border border-white/[0.14] bg-white/[0.04] px-4 py-1.5 text-sm font-medium text-[#e2e8f0] hover:border-white/[0.26] hover:bg-white/[0.09] hover:text-white cursor-pointer transition-colors"
+            >
+              <GitBranch className="h-4 w-4" style={{ color: activeHex }} aria-hidden="true" />
+              <span>
+                {selected2035
+                  ? 'Herkunft im Aufspaltungsdiagramm ansehen'
+                  : 'Aufspaltung nach 2035 oben ansehen'}
+              </span>
+            </button>
+          </div>
+        )}
+
         <div className="flex items-center justify-between gap-2 border-t border-white/[0.08] bg-[#0b0d12] px-6 py-3.5">
           <button
             type="button"
@@ -973,6 +1033,19 @@ export function Hero3DStage({
                       />
                     </p>
                   </div>
+                  {onFocusInFlow && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onFocusInFlow({ side: '2035', id: selected2035.id })
+                      }
+                      data-testid="mobile-focus-in-flow-btn"
+                      className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-2xl border border-white/[0.14] bg-white/[0.05] px-3 py-2 text-xs font-semibold text-[#f7f8f8] hover:bg-white/[0.1] cursor-pointer"
+                    >
+                      <GitBranch className="h-3.5 w-3.5" style={{ color: activeHex }} aria-hidden="true" />
+                      <span>Herkunft oben im Diagramm ansehen</span>
+                    </button>
+                  )}
                 </div>
               )}
             </>
@@ -1076,6 +1149,19 @@ export function Hero3DStage({
                         />
                       </p>
                     </div>
+                    {onFocusInFlow && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onFocusInFlow({ side: '2026', id: selected2026.id })
+                        }
+                        data-testid="mobile-focus-in-flow-btn"
+                        className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-2xl border border-white/[0.14] bg-white/[0.05] px-3 py-2 text-xs font-semibold text-[#f7f8f8] hover:bg-white/[0.1] cursor-pointer"
+                      >
+                        <GitBranch className="h-3.5 w-3.5" style={{ color: activeHex }} aria-hidden="true" />
+                        <span>Aufspaltung oben im Diagramm ansehen</span>
+                      </button>
+                    )}
                   </div>
                 )}
               </>
@@ -1299,9 +1385,36 @@ export function Hero3DStage({
                   <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
                   <span className="hidden sm:inline">Teilen</span>
                 </button>
+
+                {onExportPng && (
+                  <button
+                    type="button"
+                    onClick={onExportPng}
+                    data-testid="export-3d-png-btn"
+                    aria-label="3D-Ansicht als PNG herunterladen"
+                    title="PNG-Screenshot herunterladen"
+                    className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.04] px-3 sm:px-3.5 py-1.5 text-[13px] font-medium text-[#e2e8f0] hover:bg-white/[0.1] hover:text-white cursor-pointer transition-colors"
+                  >
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span className="hidden sm:inline">PNG</span>
+                  </button>
+                )}
               </div>
 
               <div className="flex items-center gap-2.5">
+                {crowdCount > 0 && timelineProgress >= 0.45 && (
+                  <span
+                    data-testid="crowd-points-indicator"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#cbd5e1] tabular-nums"
+                  >
+                    <span
+                      className="h-2 w-2 rounded-full"
+                      style={{ backgroundColor: PASTEL_MINT }}
+                      aria-hidden="true"
+                    />
+                    {crowdCount} Live-Punkte aktiv
+                  </span>
+                )}
                 <span className="hidden lg:inline-block text-[13px] text-[#8a8f98]">
                   {isFullscreen
                     ? 'Ziehen zum Drehen · Scrollen zum Zoomen · Insel anklicken'
@@ -1335,6 +1448,61 @@ export function Hero3DStage({
                   </div>
                 )}
               </div>
+            </div>
+
+            {/* Continuous Year / Morph Scrubber Bar (2026 <-> 2035) */}
+            <div className="flex items-center gap-2.5 sm:gap-3 border-t border-white/[0.06] bg-[#080a0e]/90 px-3 py-1.5 sm:px-5 sm:py-2">
+              <button
+                type="button"
+                onClick={() => onChangeMode('2026')}
+                className={`text-xs font-semibold tabular-nums whitespace-nowrap cursor-pointer transition-colors ${
+                  timelineProgress < 0.45
+                    ? 'text-[#f7f8f8]'
+                    : 'text-[#8a8f98] hover:text-[#cbd5e1]'
+                }`}
+              >
+                2026 (2D)
+              </button>
+
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.01}
+                value={timelineProgress}
+                onChange={(e) => onTransitionProgressChange(parseFloat(e.target.value))}
+                data-testid="timeline-scrubber"
+                aria-label="Zeitstrahl zwischen 2026 und 2035 stufenlos steuern"
+                className="h-1.5 flex-1 cursor-pointer appearance-none rounded-full bg-white/[0.12] accent-[#7BE0B8]"
+              />
+
+              <button
+                type="button"
+                onClick={() => onChangeMode('2035')}
+                className={`text-xs font-semibold tabular-nums whitespace-nowrap cursor-pointer transition-colors ${
+                  timelineProgress >= 0.45
+                    ? 'text-[#f7f8f8]'
+                    : 'text-[#8a8f98] hover:text-[#cbd5e1]'
+                }`}
+              >
+                2035 (3D)
+              </button>
+
+              <span
+                data-testid="timeline-year-readout"
+                className="hidden sm:inline-flex items-center gap-1.5 border-l border-white/[0.1] pl-3 text-xs font-semibold tabular-nums whitespace-nowrap"
+                style={{ color: PASTEL_MINT }}
+              >
+                <span>Jahr {Math.round(2026 + timelineProgress * 9)}</span>
+                <span className="text-[#8a8f98] font-normal">
+                  ·{' '}
+                  {timelineProgress < 0.25
+                    ? '2D-Basis'
+                    : timelineProgress > 0.75
+                      ? '3D-Resilienz'
+                      : 'Übergang'}
+                </span>
+              </span>
             </div>
           </div>
 
@@ -1448,6 +1616,93 @@ export function Hero3DStage({
             <AnimatePresence>
               {!isMobile && renderDesktopOverlay()}
             </AnimatePresence>
+          </div>
+
+          {/* Desktop Quick-Select Strip for Direct Milieu Selection */}
+          <div
+            data-testid="stage-quick-select"
+            aria-label="Schnellauswahl der Milieus"
+            className="hidden sm:flex items-center gap-1.5 overflow-x-auto border-t border-white/[0.08] bg-[#0b0d11]/95 px-4 py-2 sidebar-scroll"
+          >
+            {mode === '2035'
+              ? milieus2035.map((m) => {
+                  const active = selection?.kind === '2035' && selection.id === m.id;
+                  const pastel = toPastelHex(m.colorHex);
+                  return (
+                    <button
+                      key={`qs-35-${m.id}`}
+                      type="button"
+                      onClick={() =>
+                        active
+                          ? onResetOverview()
+                          : onSelectMilieu({ kind: '2035', id: m.id })
+                      }
+                      style={
+                        active
+                          ? {
+                              borderColor: hexToRgba(pastel, 0.72),
+                              backgroundColor: hexToRgba(pastel, 0.16),
+                              color: '#ffffff',
+                            }
+                          : undefined
+                      }
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                        active
+                          ? ''
+                          : 'border-white/[0.1] bg-white/[0.03] text-[#cbd5e1] hover:border-white/[0.24] hover:bg-white/[0.08] hover:text-white'
+                      }`}
+                    >
+                      <span
+                        className="h-2 w-2 rounded-full shrink-0"
+                        style={{ backgroundColor: pastel }}
+                        aria-hidden="true"
+                      />
+                      <span>{m.shortName}</span>
+                      <span className="tabular-nums text-[#9ea4b0]">
+                        {m.share2035} %
+                      </span>
+                    </button>
+                  );
+                })
+              : milieus2026.map((c) => {
+                  const active = selection?.kind === '2026' && selection.id === c.id;
+                  const pastel = toPastelHex(c.colorHex);
+                  return (
+                    <button
+                      key={`qs-26-${c.id}`}
+                      type="button"
+                      onClick={() =>
+                        active
+                          ? onResetOverview()
+                          : onSelectMilieu({ kind: '2026', id: c.id })
+                      }
+                      style={
+                        active
+                          ? {
+                              borderColor: hexToRgba(pastel, 0.72),
+                              backgroundColor: hexToRgba(pastel, 0.16),
+                              color: '#ffffff',
+                            }
+                          : undefined
+                      }
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                        active
+                          ? ''
+                          : 'border-white/[0.1] bg-white/[0.03] text-[#cbd5e1] hover:border-white/[0.24] hover:bg-white/[0.08] hover:text-white'
+                      }`}
+                    >
+                      <span
+                        className="h-2 w-2 rounded-full shrink-0"
+                        style={{ backgroundColor: pastel }}
+                        aria-hidden="true"
+                      />
+                      <span>{c.shortName}</span>
+                      <span className="tabular-nums text-[#9ea4b0]">
+                        {c.share2026} %
+                      </span>
+                    </button>
+                  );
+                })}
           </div>
 
           {/* Mobile Simultaneous Split Description & Arrow Tour Embedded Directly Inside the Window */}

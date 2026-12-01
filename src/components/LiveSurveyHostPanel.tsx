@@ -1,6 +1,16 @@
-import { ArrowLeft, Check, Copy, Link2, PlusCircle, QrCode } from 'lucide-react';
+import {
+  ArrowLeft,
+  Check,
+  Copy,
+  Download,
+  Link2,
+  Maximize2,
+  Minimize2,
+  PlusCircle,
+  QrCode,
+} from 'lucide-react';
 import QRCode from 'qrcode';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSiteContent } from '../context/ContentContext';
 import type { MilieuId } from '../data/milieus';
 import {
@@ -35,8 +45,10 @@ export function LiveSurveyHostPanel({
 }: LiveSurveyHostPanelProps) {
   const { content } = useSiteContent();
   const milieus = content.milieus_2035.milieus;
+  const hostRootRef = useRef<HTMLDivElement | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [copiedType, setCopiedType] = useState<'code' | 'link' | null>(null);
+  const [isPresentationMode, setIsPresentationMode] = useState(false);
 
   const joinUrl = useMemo(() => {
     if (typeof window === 'undefined') return '';
@@ -81,8 +93,100 @@ export function LiveSurveyHostPanel({
     }
   };
 
+  const handleExportCsv = () => {
+    if (responses.length === 0) return;
+    const milieuNameMap = new Map(milieus.map((m) => [m.id, m.name]));
+    const escapeCell = (raw: string | number) => {
+      const s = String(raw ?? '').replace(/"/g, '""');
+      return `"${s}"`;
+    };
+    const header = [
+      'Nr',
+      'Teilnehmer-ID',
+      'Milieu-ID',
+      'Milieu-Name',
+      'Werte (X)',
+      'Lage (Y)',
+      'Resilienz (Z)',
+    ].join(';');
+
+    const rows = responses.map((r, idx) =>
+      [
+        idx + 1,
+        escapeCell(r.clientId),
+        escapeCell(r.milieuId),
+        escapeCell(milieuNameMap.get(r.milieuId) ?? r.milieuId),
+        Math.round(r.uX),
+        Math.round(r.uY),
+        Math.round(r.uZ),
+      ].join(';'),
+    );
+
+    const csv = '\uFEFF' + [header, ...rows].join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `sinus-live-umfrage-${session.code}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const togglePresentationMode = useCallback(async () => {
+    const el = hostRootRef.current;
+    if (!isPresentationMode) {
+      setIsPresentationMode(true);
+      if (el && typeof el.requestFullscreen === 'function') {
+        try {
+          await el.requestFullscreen();
+        } catch {
+          // Fixed-inset presentation mode stays active inside sandboxed iframes
+        }
+      }
+    } else {
+      setIsPresentationMode(false);
+      if (document.fullscreenElement && typeof document.exitFullscreen === 'function') {
+        try {
+          await document.exitFullscreen();
+        } catch {
+          // Ignore fullscreen exit error
+        }
+      }
+    }
+  }, [isPresentationMode]);
+
+  useEffect(() => {
+    const onFsChange = () => {
+      if (!document.fullscreenElement) {
+        setIsPresentationMode(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isPresentationMode) {
+        setIsPresentationMode(false);
+      }
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFsChange);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isPresentationMode]);
+
   return (
-    <div data-testid="live-survey-host-panel" className="p-6 sm:p-8">
+    <div
+      ref={hostRootRef}
+      data-testid="live-survey-host-panel"
+      data-presentation={isPresentationMode ? 'true' : 'false'}
+      className={
+        isPresentationMode
+          ? 'fixed inset-0 z-50 overflow-y-auto bg-[#040406] p-6 sm:p-10'
+          : 'p-6 sm:p-8'
+      }
+    >
       {/* Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-5">
         <div>
@@ -97,9 +201,39 @@ export function LiveSurveyHostPanel({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            onClick={togglePresentationMode}
+            data-testid="host-beamer-toggle-btn"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.04] px-3.5 py-2 text-xs sm:text-[13px] font-medium text-[#e2e8f0] hover:bg-white/[0.09] whitespace-nowrap cursor-pointer transition-colors"
+          >
+            {isPresentationMode ? (
+              <>
+                <Minimize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Beamer beenden</span>
+              </>
+            ) : (
+              <>
+                <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Beamer-Modus</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            disabled={responses.length === 0}
+            data-testid="export-survey-csv-btn"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.04] px-3.5 py-2 text-xs sm:text-[13px] font-medium text-[#e2e8f0] hover:bg-white/[0.09] disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap cursor-pointer transition-colors"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>CSV exportieren</span>
+          </button>
+
+          <button
+            type="button"
             onClick={onCreateNewSession}
             disabled={isCreating}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.04] px-3.5 py-2 text-xs sm:text-[13px] font-medium text-[#e2e8f0] hover:bg-white/[0.09] disabled:opacity-50 cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.04] px-3.5 py-2 text-xs sm:text-[13px] font-medium text-[#e2e8f0] hover:bg-white/[0.09] disabled:opacity-50 whitespace-nowrap cursor-pointer transition-colors"
           >
             <PlusCircle className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Neuer Code</span>
@@ -107,9 +241,12 @@ export function LiveSurveyHostPanel({
 
           <button
             type="button"
-            onClick={onExitHostMode}
+            onClick={() => {
+              if (isPresentationMode) setIsPresentationMode(false);
+              onExitHostMode();
+            }}
             data-testid="exit-host-mode-btn"
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.04] px-3.5 py-2 text-xs sm:text-[13px] font-medium text-[#e2e8f0] hover:bg-white/[0.09] cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.04] px-3.5 py-2 text-xs sm:text-[13px] font-medium text-[#e2e8f0] hover:bg-white/[0.09] whitespace-nowrap cursor-pointer transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Zum Selbsttest</span>
@@ -203,7 +340,10 @@ export function LiveSurveyHostPanel({
           <LiveSurveyChart
             aggregation={aggregation}
             surveyCode={session.code}
-            onProjectAverageIn3D={onProjectAverageIn3D}
+            onProjectAverageIn3D={(milieuId, coords) => {
+              if (isPresentationMode) setIsPresentationMode(false);
+              onProjectAverageIn3D(milieuId, coords);
+            }}
           />
         </div>
       </div>

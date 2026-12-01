@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface IntroTimelineSplashProps {
   onComplete: () => void;
@@ -37,13 +37,24 @@ export function IntroTimelineSplash({ onComplete }: IntroTimelineSplashProps) {
   const [activeYear, setActiveYear] = useState(2026);
   const [displayYear, setDisplayYear] = useState(2026);
 
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
+  const completedRef = useRef(false);
+
   useEffect(() => {
-    if (prefersReducedMotion) {
-      onComplete();
+    if (prefersReducedMotion === true && !completedRef.current) {
+      completedRef.current = true;
+      setPhase('done');
+      onCompleteRef.current();
+    }
+  }, [prefersReducedMotion]);
+
+  useEffect(() => {
+    if (prefersReducedMotion === true) {
       return;
     }
 
-    // Smooth numeric odometer tick from 2026 -> 2035 (only updates state when integer changes)
+    // Run timeline sweep strictly once on mount (never restart on parent Firestore updates)
     const startMs = performance.now();
     const sweepDurationMs = 1950;
     let rafId = 0;
@@ -73,8 +84,11 @@ export function IntroTimelineSplash({ onComplete }: IntroTimelineSplashProps) {
     }, 1980);
     const t4 = window.setTimeout(() => setPhase('zoom'), 2750);
     const t5 = window.setTimeout(() => {
-      setPhase('done');
-      onComplete();
+      if (!completedRef.current) {
+        completedRef.current = true;
+        setPhase('done');
+        onCompleteRef.current();
+      }
     }, 3350);
 
     return () => {
@@ -85,11 +99,14 @@ export function IntroTimelineSplash({ onComplete }: IntroTimelineSplashProps) {
       window.clearTimeout(t4);
       window.clearTimeout(t5);
     };
-  }, [onComplete, prefersReducedMotion]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleSkip = () => {
+    if (completedRef.current) return;
+    completedRef.current = true;
     setPhase('done');
-    onComplete();
+    onCompleteRef.current();
   };
 
   if (prefersReducedMotion || phase === 'done') return null;
