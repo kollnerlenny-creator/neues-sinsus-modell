@@ -36,13 +36,56 @@ export const ORDERED_2035_IDS: readonly MilieuId[] = [
   'prekariat',
 ] as const;
 
+/** Overall "Wieso jetzt so?" causal explanation when viewing a 2026 milieu splitting into 2035 */
+export const MILIEU_2026_SPLIT_SUMMARY: Record<ClassicMilieu2026Id, string> = {
+  c2026_konservativ_gehoben:
+    'Hohes Immobilien- und Erbvermögen wirkt bis 2035 als starker Schutzschirm. Deshalb bleibt diese Gruppe geschlossen zusammen – nur ihr kultureller Konflikt mit der ökologisch-digitalen Avantgarde verschärft sich.',
+  c2026_performer:
+    'Die bisherige Leistungselite teilt sich entlang ihrer Haltung zum Wandel: Wer KI aktiv als Produktivitätshebel nutzt, bildet das Digital-Adaptive Milieu; wer vor allem Besitzstände bewahren will, rückt zu den Konservativ-Etablierten.',
+  c2026_expeditiv:
+    'Die kreative Avantgarde spaltet sich nach wirtschaftlicher Absicherung: Tech-Unternehmer und erfolgreiche Klima-Pioniere steigen auf, während ungesicherte Projekt- und Medienjobs durch KI-Konkurrenz unter Druck geraten.',
+  c2026_postmateriell:
+    'Akademischer Wohlstand und Öko-Kompetenz machen den Großteil zum Kern der Tech-Öko Avantgarde. Ältere Jahrgänge ziehen sich dagegen stärker auf Sicherheits- und Rententhemen zurück.',
+  c2026_neo_oekologisch:
+    'Während gut abgesicherte Treiber mit den Postmateriellen verschmelzen, werden weniger vermögende Teile von steigenden Wohn-, Energie- und Transformationskosten ausgebremst und rutschen in die erodierte Mitte.',
+  c2026_adaptiv_pragmatisch:
+    'Die klassische Mitte zerbricht an drei Kräften gleichzeitig: KI-Weiterbildung ermöglicht Aufstieg, Automatisierung drückt Büroberufe nach unten, Babyboomer gehen in Rente und hohe Mieten prekarisieren die Untergrenze.',
+  c2026_nostalgisch_buergerlich:
+    'Der Altersschnitt entscheidet über die Richtung: Ältere Jahrgänge wechseln geschlossen in die neue Senioren-Mehrheit, während jüngere Berufstätige zwischen Statusangst und Teuerung in der erodierten Mitte landen.',
+  c2026_traditionell:
+    'Durch Beständigkeit, Sparsamkeit und gewohnte Lebensmuster bildet diese Gruppe ohne Aufspaltung das stabile Fundament der stark wachsenden Senioren-Mehrheit von 2035.',
+  c2026_konsum_hedonistisch:
+    'Ohne eigenes Wohneigentum schlagen CO₂-Preise, Energie- und Mietsteigerungen voll durch: Ein kleinerer Teil hält sich noch in der verunsicherten Mitte, die Mehrheit rutscht ins Prekariat ab.',
+  c2026_prekaer:
+    'Fehlende Rücklagen, unsanierte Mietwohnungen und digitale Hürden lassen kaum Aufstiegschancen zu – die bestehende Prekarität verfestigt sich bis 2035 direkt im unteren Segment.',
+};
+
+/** Overall "Wieso entsteht dieser Block so?" explanation when viewing a 2035 milieu merging from 2026 */
+export const MILIEU_2035_MERGE_SUMMARY: Record<MilieuId, string> = {
+  konservativ:
+    'Hier bündeln sich bis 2035 die vermögenden Bewahrer: Das klassische konservative Großbürgertum nimmt jenen Teil der Performer auf, der Erreichtes schützen will, statt auf schnellen Umbau zu setzen.',
+  digital_adaptiv:
+    'Leistungsbereitschaft und KI-Kompetenz schweißen Aufsteiger aus drei Milieus zusammen – entscheidend sind nicht Erbe oder Ideologie, sondern gefragte digitale und technische Spezialfähigkeiten.',
+  avantgarde:
+    'Bildungskapital, Klimaschutz und Technologie verschmelzen zu einer neuen Leitkultur: Postmaterielle, Neo-Ökologen und erfolgreiche Kreative profitieren gemeinsam von KI-Wirtschaft und saniertem Eigentum.',
+  erodierte_mitte:
+    'Fünf frühere Milieus verlieren Anteile an dieses Spannungsfeld: Wo KI Routinearbeit ersetzt und Wohn- sowie Energiekosten Rücklagen aufzehren, entsteht eine tief verunsicherte neue Mitte.',
+  senioren:
+    'Durch den vollständigen Renteneintritt der geburtenstarken Babyboomer (1955–1969) wachsen ältere, sicherheitsorientierte Kohorten aus vier Milieus auf fast ein Viertel der Bevölkerung zusammen.',
+  prekariat:
+    'Zu den bereits 2026 prekären Haushalten stoßen Absteiger aus Konsum-Hedonismus und unterer Mitte – weil unsanierte Wohnungen, CO₂-Preise und einfache Jobs keine Rücklagen mehr zulassen.',
+};
+
 export interface RawMilieuTransition {
   sourceId: ClassicMilieu2026Id;
   targetId: MilieuId;
   /** Percentage points of total population (defaults sum to 100 % both sides) */
   points: number;
   kind: 'continuity' | 'merge' | 'split_up' | 'split_down' | 'demographic';
-  reason: string;
+  /** Clear causal sentence explaining why this part of the 2026 milieu moves here (10 -> 6) */
+  splitReason: string;
+  /** Clear causal sentence explaining what this 2026 group contributes to the 2035 block (6 <- 10) */
+  mergeReason: string;
 }
 
 export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
@@ -52,7 +95,10 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     targetId: 'konservativ',
     points: 11,
     kind: 'continuity',
-    reason: 'Vermögens- und Bildungselite bleibt weitgehend stabil erhalten.',
+    splitReason:
+      'Immobilien, Erbe und Spitzenpositionen sichern den Lebensstandard fast komplett ab – das Milieu bleibt als geschlossener Vermögensblock erhalten.',
+    mergeReason:
+      'Bildet mit 11 % das stabile Grundgerüst: klassisches Besitz- und Bildungsbürgertum mit starkem Fokus auf Ordnung, Status und Eigentumsschutz.',
   },
   // 2. Performer (10 %) -> spaltet sich auf
   {
@@ -60,14 +106,20 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     targetId: 'konservativ',
     points: 3,
     kind: 'split_up',
-    reason: 'Wohlhabende, aber veränderungsskeptische Besitzstandswahrer.',
+    splitReason:
+      'Der etablierte, vermögende Flügel setzt stärker auf Kapital- und Eigentumsschutz statt auf ständige Transformation und schließt sich den Bewahrern an.',
+    mergeReason:
+      'Bringt unternehmerischen Besitz, Kapitalrücklagen und Veränderungsskepsis aus den klassischen Wirtschafts- und Führungsetagen mit.',
   },
   {
     sourceId: 'c2026_performer',
     targetId: 'digital_adaptiv',
     points: 7,
     kind: 'merge',
-    reason: 'KI-affine Leistungsträger in digitalen Zukunftsbranchen.',
+    splitReason:
+      'Der größte Teil verankert sich tief in KI-Workflows, Datenökonomie und Tech-Branchen – Effizienz und Aufstiegswille bleiben ihr Markenkern.',
+    mergeReason:
+      'Stellt mit 7 % den stärksten Antrieb dieses Blocks: leistungsorientierte Fach- und Führungskräfte, die KI aktiv für ihren Marktwert nutzen.',
   },
   // 3. Expeditiv (10 %) -> spaltet sich in 3 Richtungen
   {
@@ -75,21 +127,30 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     targetId: 'digital_adaptiv',
     points: 5,
     kind: 'merge',
-    reason: 'Unternehmerische Tech- und Digital-Aufsteiger.',
+    splitReason:
+      'Die Hälfte professionalisiert ihre Experimentierfreude in Tech-Startups, Produktentwicklung und digitalen Beratungen mit hohen Gehältern.',
+    mergeReason:
+      'Liefert Agilität, Innovationslust und schnelles Umlernen – diese Gruppe verbindet Kreativität pragmatisch mit digitaler Karriere.',
   },
   {
     sourceId: 'c2026_expeditiv',
     targetId: 'avantgarde',
     points: 2,
     kind: 'merge',
-    reason: 'Kreativ-ökologische Gründer und Systemgestalter.',
+    splitReason:
+      'Gründer und Systemdenker mit starkem Klimafokus sowie Kapitalbeteiligungen steigen direkt in die kulturelle Leitelite auf.',
+    mergeReason:
+      'Bringt unkonventionelle Startup-Impulse und globale Vernetzung in das grün-technologische Leitmilieu ein.',
   },
   {
     sourceId: 'c2026_expeditiv',
     targetId: 'erodierte_mitte',
     points: 3,
     kind: 'split_down',
-    reason: 'Unsichere Projekt- und Kreativjobs unter Verdrängungsdruck.',
+    splitReason:
+      'Wer in klassischer Kreativ-, Text- oder Medienarbeit ohne Kapitalpuffer arbeitet, verliert durch generative KI Aufträge und gerät unter Kostendruck.',
+    mergeReason:
+      'Ehemals flexible Projekt- und Kreativkräfte, deren Aufträge durch KI-Automatisierung und teure Großstadtmieten unsicher geworden sind.',
   },
   // 4. Postmateriell (12 %)
   {
@@ -97,14 +158,20 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     targetId: 'avantgarde',
     points: 9,
     kind: 'merge',
-    reason: 'Kern der neuen Leitkultur aus Bildung, Klima- & Digitalkompetenz.',
+    splitReason:
+      'Akademische Bildung, Eigentum in sanierter Lage und hohe Gestaltungsmacht in Medien, Forschung und Tech bündeln drei Viertel an der Spitze.',
+    mergeReason:
+      'Bildet mit 9 % das bildungsbürgerliche Rückgrat: Gemeinwohl, Nachhaltigkeit und kulturelle Standardsetzung treffen auf hohes Einkommen.',
   },
   {
     sourceId: 'c2026_postmateriell',
     targetId: 'senioren',
     points: 3,
     kind: 'demographic',
-    reason: 'Ältere Kohorten mit stärkerem Ruhestands- & Sicherheitsfokus.',
+    splitReason:
+      'Ältere Babyboomer dieses Milieus wechseln in den Ruhestand und priorisieren angesichts von Pflege- und Inflationsfragen zunehmend Bestandssicherung.',
+    mergeReason:
+      'Erweitert die Senioren-Mehrheit um ältere Bildungsbürger, deren Fokus im Ruhestand stärker auf Verlässlichkeit und Absicherung rückt.',
   },
   // 5. Neo-Ökologisch (8 %)
   {
@@ -112,14 +179,20 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     targetId: 'avantgarde',
     points: 5,
     kind: 'merge',
-    reason: 'Treibende Kraft der klimaneutralen Technologietransformation.',
+    splitReason:
+      'Fachkräfte und Innovatoren der grünen Wende (Energiewende, Klimatech) profitieren ökonomisch direkt vom ökologischen Umbau.',
+    mergeReason:
+      'Steuert konsequenten Klimaschutz-Pragmatismus und hohe Akzeptanz grüner Spitzentechnologie bei.',
   },
   {
     sourceId: 'c2026_neo_oekologisch',
     targetId: 'erodierte_mitte',
     points: 3,
     kind: 'split_down',
-    reason: 'Mittlere Einkommen unter Wohn- & Transformationskostendruck.',
+    splitReason:
+      'Idealisten mit mittlerem Einkommen ohne Eigentum werden durch steigende Mieten und Lebenshaltungskosten wirtschaftlich auf den Mittelplatz zurückgedrückt.',
+    mergeReason:
+      'Wertebewusste Angestellte aus der unteren Mittelschicht, deren Reallöhne trotz hoher Motivation von Wohn- und Alltagskosten aufgezehrt werden.',
   },
   // 6. Adaptiv-Pragmatische Mitte (12 %) -> stärkste 4-fach-Aufspaltung
   {
@@ -127,28 +200,40 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     targetId: 'digital_adaptiv',
     points: 3,
     kind: 'split_up',
-    reason: 'Digitale Aufsteiger durch aktive Weiterbildung und KI-Nutzung.',
+    splitReason:
+      'Ein Viertel bildet sich frühzeitig in KI-Steuerung, Robotik oder Klimatechnik weiter und klettert beruflich in das neue Aufstiegsmilieu.',
+    mergeReason:
+      'Bodenständige Fachkräfte, denen durch aktive Weiterbildung in digitalen und technischen Zukunftsberufen der Aufstieg aus der Mitte gelingt.',
   },
   {
     sourceId: 'c2026_adaptiv_pragmatisch',
     targetId: 'erodierte_mitte',
     points: 3,
     kind: 'split_down',
-    reason: 'Büro- & Routineberufe unter Automatisierungs- und Preisdruck.',
+    splitReason:
+      'Sachbearbeiter und klassische Büroangestellte spüren direkten Rationalisierungsdruck durch KI sowie steigende Fixkosten.',
+    mergeReason:
+      'Der einstige Stabilitätskern in Verwaltung und Dienstleistung, der zwischen KI-Wandel und hohen Mieten massiv an Planungssicherheit verliert.',
   },
   {
     sourceId: 'c2026_adaptiv_pragmatisch',
     targetId: 'senioren',
     points: 4,
     kind: 'demographic',
-    reason: 'Babyboomer-Jahrgänge der Mitte wechseln bis 2035 in Rente.',
+    splitReason:
+      'Ein Drittel gehört den geburtenstarken Jahrgängen (1955–1969) an, die bis 2035 komplett aus dem Erwerbsleben in die Rente wechseln.',
+    mergeReason:
+      'Großer demografischer Zustrom von 4 %: verrentete Fachkräfte und Angestellte der Babyboomer-Generation, die auf Rentenstabilität angewiesen sind.',
   },
   {
     sourceId: 'c2026_adaptiv_pragmatisch',
     targetId: 'prekariat',
     points: 2,
     kind: 'split_down',
-    reason: 'Abstieg durch Reallohnverlust, Mieten und fehlende Rücklagen.',
+    splitReason:
+      'Haushalte ohne Vermögenspolster verlieren durch Jobwegfall, Inflation und fehlende Sanierungsfähigkeit den Anschluss an die Mitte.',
+    mergeReason:
+      'Soziale Absteiger aus stabilen Verhältnissen, bei denen Einkommensverlust und teure Bestandsmieten alle früheren Rücklagen aufbrauchen.',
   },
   // 7. Nostalgisch-Bürgerlich (11 %)
   {
@@ -156,14 +241,20 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     targetId: 'erodierte_mitte',
     points: 3,
     kind: 'split_down',
-    reason: 'Jüngere Verunsicherte zwischen Statusverlust und Zukunftsangst.',
+    splitReason:
+      'Die jüngeren Erwerbstätigen erleben den Verlust gewohnter Aufstiegsversprechen (Eigenheim, sicherer Job) als akute soziale Verunsicherung.',
+    mergeReason:
+      'Harmonieorientierte Arbeitnehmer, deren Sehnsucht nach stabilen Verhältnissen durch rasanten Technologiewandel und Teuerung enttäuscht wird.',
   },
   {
     sourceId: 'c2026_nostalgisch_buergerlich',
     targetId: 'senioren',
     points: 8,
     kind: 'demographic',
-    reason: 'Ältere Jahrgänge gehen in die traditionelle Senioren-Mehrheit über.',
+    splitReason:
+      'Fast drei Viertel erreichen bis 2035 das Rentenalter und verstärken das Lager, das Wandel skeptisch sieht und soziale Bewahrung einfordert.',
+    mergeReason:
+      'Mit 8 % der größte Zuwachsblock: ältere Jahrgänge, die mit starkem Wunsch nach Sicherheit und Bestandsschutz in den Ruhestand wechseln.',
   },
   // 8. Traditionell (9 %)
   {
@@ -171,7 +262,10 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     targetId: 'senioren',
     points: 9,
     kind: 'continuity',
-    reason: 'Direktes Kernfundament der Traditionellen Senioren-Mehrheit.',
+    splitReason:
+      'Dieses bereits stark auf Bestand und Sicherheit geprägte Milieu geht geschlossen und unverändert in die Senioren-Mehrheit von 2035 über.',
+    mergeReason:
+      'Das 9-%-Kernfundament: sparsame, ordnungsliebende Senioren mit festen Renten, aber hoher Verwundbarkeit gegenüber Pflege- und Digitalhürden.',
   },
   // 9. Konsum-Hedonistisch (8 %)
   {
@@ -179,14 +273,20 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     targetId: 'erodierte_mitte',
     points: 3,
     kind: 'split_down',
-    reason: 'Kaufkraftverlust in der konsumorientierten unteren Mitte.',
+    splitReason:
+      'Wer einen stabileren Tarif- oder Servicejob hält, rutscht zwar nicht ins Prekariat, verliert aber durch Preissteigerungen massiv Kaufkraft.',
+    mergeReason:
+      'Gegenwartsorientierte Beschäftigte der unteren Mitte, deren Alltagsspielraum durch hohe Lebensmittel-, Energie- und Mietpreise schrumpft.',
   },
   {
     sourceId: 'c2026_konsum_hedonistisch',
     targetId: 'prekariat',
     points: 5,
     kind: 'split_down',
-    reason: 'Hohe Energie-, Miet- & CO₂-Kosten ohne eigenes Vermögenspolster.',
+    splitReason:
+      'Da Erspartes für Konsum im Hier und Jetzt fehlte, treffen CO₂-Abgaben, Heizkosten und einfache Servicejobs diese Mehrheit ungebremst.',
+    mergeReason:
+      'Über 5 % wechseln durch fehlende finanzielle Puffer und steigende Energie- sowie Wohnkosten aus dem Konsum-Milieu ins Prekariat.',
   },
   // 10. Prekär (9 %)
   {
@@ -194,7 +294,10 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     targetId: 'prekariat',
     points: 9,
     kind: 'continuity',
-    reason: 'Verfestigung am unteren Rand mangels digitaler & finanzieller Puffer.',
+    splitReason:
+      'Ohne Weiterbildungszugang, Kapital oder sanierte Wohnungen verfestigt sich die schwierige soziale Lage direkt im Prekariat 2035.',
+    mergeReason:
+      'Mit 9 % der dauerhafte Kern am unteren Rand: Schicht-, Liefer- und Minijob-Haushalte mit maximaler Belastung durch Miete und CO₂-Preise.',
   },
 ] as const;
 
@@ -206,6 +309,7 @@ export interface FlowNode2026 {
   colorHex: string;
   socialLayer: string;
   evolvesInto: string;
+  splitSummary: string;
   y0: number;
   y1: number;
   height: number;
@@ -222,6 +326,7 @@ export interface FlowNode2035 {
   colorHex: string;
   socialLayerLabel: string;
   originFrom2026: string;
+  mergeSummary: string;
   y0: number;
   y1: number;
   height: number;
@@ -236,7 +341,8 @@ export interface ComputedFlowLink {
   pctOfSource: number;
   pctOfTarget: number;
   kind: RawMilieuTransition['kind'];
-  reason: string;
+  splitReason: string;
+  mergeReason: string;
   sourceY0: number;
   sourceY1: number;
   targetY0: number;
@@ -252,6 +358,11 @@ export interface SankeyDiagramLayout {
   totalPoints: number;
 }
 
+export interface FlowTransitionTextOverride {
+  splitReason: string;
+  mergeReason: string;
+}
+
 export function computeSankeyLayout(
   classicMilieus: ClassicMilieu2026Spec[],
   milieus2035: MilieuSpec[],
@@ -260,12 +371,14 @@ export function computeSankeyLayout(
     bottomY?: number;
     leftGap?: number;
     rightGap?: number;
+    transitionOverrides?: Record<string, FlowTransitionTextOverride>;
   },
 ): SankeyDiagramLayout {
   const topY = options?.topY ?? 36;
   const bottomY = options?.bottomY ?? 616;
   const leftGap = options?.leftGap ?? 9;
   const rightGap = options?.rightGap ?? 14;
+  const transitionOverrides = options?.transitionOverrides ?? {};
 
   const map2026 = new Map(classicMilieus.map((m) => [m.id, m]));
   const map2035 = new Map(milieus2035.map((m) => [m.id, m]));
@@ -291,7 +404,7 @@ export function computeSankeyLayout(
     scaledLinksRaw.reduce((s, l) => s + l.points, 0),
   );
 
-  // Left node geometry
+  // Left/top node geometry
   const leftAvailHeight = bottomY - topY - leftGap * (ORDERED_2026_IDS.length - 1);
   let curLeftY = topY;
   const nodes2026: FlowNode2026[] = ORDERED_2026_IDS.map((id) => {
@@ -307,6 +420,7 @@ export function computeSankeyLayout(
       colorHex: spec?.colorHex ?? '#94a3b8',
       socialLayer: spec?.socialLayer ?? '',
       evolvesInto: spec?.evolvesInto ?? '',
+      splitSummary: spec?.splitSummary ?? MILIEU_2026_SPLIT_SUMMARY[id],
       y0: curLeftY,
       y1: curLeftY + h,
       height: h,
@@ -317,7 +431,7 @@ export function computeSankeyLayout(
     return node;
   });
 
-  // Right node geometry
+  // Right/bottom node geometry
   const rightAvailHeight = bottomY - topY - rightGap * (ORDERED_2035_IDS.length - 1);
   let curRightY = topY;
   const nodes2035: FlowNode2035[] = ORDERED_2035_IDS.map((id) => {
@@ -334,6 +448,7 @@ export function computeSankeyLayout(
       colorHex: spec?.colorHex ?? '#94a3b8',
       socialLayerLabel: spec?.socialLayerLabel ?? '',
       originFrom2026: spec?.originFrom2026 ?? '',
+      mergeSummary: spec?.mergeSummary ?? MILIEU_2035_MERGE_SUMMARY[id],
       y0: curRightY,
       y1: curRightY + h,
       height: h,
@@ -343,13 +458,11 @@ export function computeSankeyLayout(
     return node;
   });
 
-  // Track stacking offsets inside each source & target node
   const node2026Map = new Map(nodes2026.map((n) => [n.id, n]));
   const node2035Map = new Map(nodes2035.map((n) => [n.id, n]));
   const sourceCursor = new Map(nodes2026.map((n) => [n.id, n.y0]));
   const targetCursor = new Map(nodes2035.map((n) => [n.id, n.y0]));
 
-  // Sort links cleanly by target vertical order within each source vertical order
   const targetOrderIdx = new Map(ORDERED_2035_IDS.map((id, i) => [id, i]));
   const sourceOrderIdx = new Map(ORDERED_2026_IDS.map((id, i) => [id, i]));
 
@@ -362,7 +475,6 @@ export function computeSankeyLayout(
     );
   });
 
-  // First compute source vertical slices in source-sorted order
   const sourceSlices = new Map<string, { y0: number; y1: number }>();
   for (const raw of sortedRaw) {
     const srcNode = node2026Map.get(raw.sourceId)!;
@@ -374,7 +486,6 @@ export function computeSankeyLayout(
     sourceSlices.set(`${raw.sourceId}->${raw.targetId}`, { y0, y1 });
   }
 
-  // Next compute target vertical slices ordered cleanly by source position so ribbons never twist at target
   const sortedByTargetThenSource = [...scaledLinksRaw].sort((a, b) => {
     const tDiff =
       (targetOrderIdx.get(a.targetId) ?? 0) - (targetOrderIdx.get(b.targetId) ?? 0);
@@ -401,6 +512,7 @@ export function computeSankeyLayout(
     const tgtNode = node2035Map.get(raw.targetId)!;
     const srcSlice = sourceSlices.get(key)!;
     const tgtSlice = targetSlices.get(key)!;
+    const override = transitionOverrides[key];
     return {
       id: key,
       sourceId: raw.sourceId,
@@ -411,7 +523,8 @@ export function computeSankeyLayout(
         (raw.points / Math.max(0.01, tgtNode.computedFlowShare)) * 100,
       ),
       kind: raw.kind,
-      reason: raw.reason,
+      splitReason: override?.splitReason?.trim() ? override.splitReason : raw.splitReason,
+      mergeReason: override?.mergeReason?.trim() ? override.mergeReason : raw.mergeReason,
       sourceY0: srcSlice.y0,
       sourceY1: srcSlice.y1,
       targetY0: tgtSlice.y0,

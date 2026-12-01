@@ -65,7 +65,8 @@ export function SelfTestSection({
   const advanceTimerRef = useRef<number | null>(null);
   const submittedForRoomRef = useRef<string | null>(null);
 
-  const { content, updateSectionDraft, canInlineEdit } = useSiteContent();
+  const { content, updateSectionDraft, updateMilieu2035Field, canInlineEdit } =
+    useSiteContent();
   const selfTest = content.self_test;
   const milieus = content.milieus_2035.milieus;
 
@@ -781,7 +782,14 @@ export function SelfTestSection({
                         </div>
 
                         <h3 className="mt-3 font-display text-2xl font-semibold text-[#f7f8f8]">
-                          {result.topMatch.milieu.name}
+                          <EditableText
+                            value={result.topMatch.milieu.name}
+                            onCommit={(val) =>
+                              updateMilieu2035Field(result.topMatch.milieu.id, {
+                                name: val,
+                              })
+                            }
+                          />
                         </h3>
                         <p className="mt-2 text-base leading-relaxed text-[#cbd5e1]">
                           {result.explanation}

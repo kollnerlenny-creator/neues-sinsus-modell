@@ -47,6 +47,7 @@ export interface MilieuSpec {
   causalChain: string[];
   keyDrivers: string[];
   conflictLine: string;
+  mergeSummary?: string;
 }
 
 export interface ClassicMilieu2026Spec {
@@ -64,6 +65,7 @@ export interface ClassicMilieu2026Spec {
   valueOrientation: string;
   description: string;
   evolvesInto: string;
+  splitSummary?: string;
 }
 
 export interface AxisLabelSpec {

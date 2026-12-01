@@ -62,8 +62,9 @@ test('computeSankeyLayout aligns node coordinates and exact slice boundaries wit
     );
   }
 
-  // Every 2035 node slice stack fills [y0, y1]
+  // Every 2035 node slice stack fills [y0, y1] and has a merge explanation
   for (const node of layout.nodes2035) {
+    assert.ok(node.mergeSummary.length > 25, `Missing mergeSummary for ${node.id}`);
     const inLinks = layout.links.filter((l) => l.targetId === node.id);
     const sliceSum = inLinks.reduce(
       (s, l) => s + (l.targetY1 - l.targetY0),
@@ -73,5 +74,13 @@ test('computeSankeyLayout aligns node coordinates and exact slice boundaries wit
       Math.abs(sliceSum - node.height) < 0.01,
       `Right slices mismatch height for ${node.id}`,
     );
+  }
+
+  for (const node of layout.nodes2026) {
+    assert.ok(node.splitSummary.length > 25, `Missing splitSummary for ${node.id}`);
+  }
+  for (const link of layout.links) {
+    assert.ok(link.splitReason.length > 25, `Missing splitReason for ${link.id}`);
+    assert.ok(link.mergeReason.length > 25, `Missing mergeReason for ${link.id}`);
   }
 });

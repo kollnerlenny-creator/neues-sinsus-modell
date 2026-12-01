@@ -14,6 +14,16 @@ import {
   type ContentSectionId,
   type SiteContentState,
 } from '../data/siteContentDefaults';
+import type {
+  ClassicMilieu2026Spec,
+  MilieuId,
+  MilieuSpec,
+} from '../data/milieus';
+import {
+  type GlobalTransformResult,
+  updateMilieu2026Globally,
+  updateMilieu2035Globally,
+} from '../utils/siteGlobalSync';
 import { auth } from '../firebase';
 import {
   checkUserIsAdmin,
@@ -65,6 +75,17 @@ interface ContentContextValue {
     sectionId: K,
     updater: (prev: SiteContentState[K]) => SiteContentState[K],
   ) => void;
+  applyGlobalDraftTransform: (
+    updater: (prev: SiteContentState) => GlobalTransformResult,
+  ) => void;
+  updateMilieu2035Field: (
+    milieuId: MilieuId,
+    patch: Partial<MilieuSpec>,
+  ) => void;
+  updateMilieu2026Field: (
+    classicId: string,
+    patch: Partial<ClassicMilieu2026Spec>,
+  ) => void;
   saveAllDirtySections: () => Promise<void>;
   discardDraftChanges: () => void;
   signInWithGoogle: () => Promise<User>;
@@ -77,6 +98,7 @@ interface ContentContextValue {
     data: SiteContentState[K],
   ) => Promise<void>;
   resetSection: (sectionId: ContentSectionId) => Promise<void>;
+  resetAllSections: () => Promise<void>;
   refreshRulesStatus: () => void;
 }
 
@@ -235,6 +257,45 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const applyGlobalDraftTransform = useCallback(
+    (updater: (prev: SiteContentState) => GlobalTransformResult) => {
+      let modifiedSections: ContentSectionId[] = [];
+      setDraft((prev) => {
+        const res = updater(prev);
+        modifiedSections = res.changedSections;
+        return res.nextState;
+      });
+      setDirtyMap((prev) => {
+        if (modifiedSections.length === 0) return prev;
+        const next = { ...prev };
+        for (const id of modifiedSections) {
+          next[id] = true;
+        }
+        return next;
+      });
+      setSaveStatus(null);
+    },
+    [],
+  );
+
+  const updateMilieu2035Field = useCallback(
+    (milieuId: MilieuId, patch: Partial<MilieuSpec>) => {
+      applyGlobalDraftTransform((prev) =>
+        updateMilieu2035Globally(prev, milieuId, patch),
+      );
+    },
+    [applyGlobalDraftTransform],
+  );
+
+  const updateMilieu2026Field = useCallback(
+    (classicId: string, patch: Partial<ClassicMilieu2026Spec>) => {
+      applyGlobalDraftTransform((prev) =>
+        updateMilieu2026Globally(prev, classicId, patch),
+      );
+    },
+    [applyGlobalDraftTransform],
+  );
+
   const saveSection = useCallback(
     async <K extends ContentSectionId>(
       sectionId: K,
@@ -305,6 +366,20 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     setDirtyMap((prev) => ({ ...prev, [sectionId]: false }));
   }, []);
 
+  const resetAllSections = useCallback(async () => {
+    for (const sectionId of CONTENT_SECTION_IDS) {
+      await resetSiteContentSection(sectionId);
+    }
+    const defaults = createDefaultSiteContent();
+    setPublishedContent(defaults);
+    setDraft(structuredClone(defaults));
+    setDirtyMap({ ...EMPTY_DIRTY_MAP });
+    setSaveStatus({
+      type: 'success',
+      text: 'Alle Website-Inhalte wurden auf den Standard zurückgesetzt.',
+    });
+  }, []);
+
   const dirtyCount = useMemo(
     () => CONTENT_SECTION_IDS.filter((id) => dirtyMap[id]).length,
     [dirtyMap],
@@ -336,6 +411,9 @@ export function ContentProvider({ children }: { children: ReactNode }) {
         saveStatus,
         clearSaveStatus,
         updateSectionDraft,
+        applyGlobalDraftTransform,
+        updateMilieu2035Field,
+        updateMilieu2026Field,
         saveAllDirtySections,
         discardDraftChanges,
         signInWithGoogle: signInAdminWithGoogle,
@@ -345,6 +423,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
         signOut: signOutAdmin,
         saveSection,
         resetSection,
+        resetAllSections,
         refreshRulesStatus,
       }}
     >

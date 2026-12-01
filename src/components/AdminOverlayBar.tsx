@@ -10,9 +10,9 @@ import {
   RefreshCw,
   RotateCcw,
   Save,
+  Settings,
   ShieldAlert,
   ShieldCheck,
-  Sliders,
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useSiteContent } from '../context/ContentContext';
@@ -542,11 +542,11 @@ export function AdminOverlayBar({
           <button
             type="button"
             onClick={onOpenDataDrawer}
-            data-testid="open-admin-data-drawer-btn"
+            data-testid="open-admin-settings-btn"
             className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.14] bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#e2e8f0] hover:bg-white/[0.1] cursor-pointer transition-colors"
           >
-            <Sliders className="h-3.5 w-3.5 text-[#7BE0B8]" aria-hidden="true" />
-            <span>3D-Daten &amp; Alle Felder</span>
+            <Settings className="h-3.5 w-3.5 text-[#7BE0B8]" aria-hidden="true" />
+            <span>Allgemeine Einstellungen</span>
           </button>
 
           {dirtyCount > 0 && (

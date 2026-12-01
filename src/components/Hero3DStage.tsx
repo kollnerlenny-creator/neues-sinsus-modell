@@ -82,16 +82,19 @@ export function Hero3DStage({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [mobileDetailsOpen, setMobileDetailsOpen] = useState(false);
   const isMobile = useIsMobileViewport();
-  const { content, updateSectionDraft, canInlineEdit } = useSiteContent();
+  const {
+    content,
+    updateSectionDraft,
+    updateMilieu2035Field,
+    updateMilieu2026Field,
+    canInlineEdit,
+  } = useSiteContent();
   const { meta } = content;
   const milieus2035 = content.milieus_2035.milieus;
   const milieus2026 = content.milieus_2026.classicMilieus;
 
   const updateMilieu2035 = (id: MilieuSpec['id'], patch: Partial<MilieuSpec>) => {
-    updateSectionDraft('milieus_2035', (p) => ({
-      ...p,
-      milieus: p.milieus.map((m) => (m.id === id ? { ...m, ...patch } : m)),
-    }));
+    updateMilieu2035Field(id, patch);
   };
 
   const updateMilieu2035ChainStep = (
@@ -118,12 +121,7 @@ export function Hero3DStage({
     id: string,
     patch: Partial<ClassicMilieu2026Spec>,
   ) => {
-    updateSectionDraft('milieus_2026', (p) => ({
-      ...p,
-      classicMilieus: p.classicMilieus.map((m) =>
-        m.id === id ? { ...m, ...patch } : m,
-      ),
-    }));
+    updateMilieu2026Field(id, patch);
   };
 
   const selected2035: MilieuSpec | null =
@@ -766,7 +764,21 @@ export function Hero3DStage({
               </span>
             </div>
             <h3 className="mt-0.5 truncate font-display text-base font-semibold text-white">
-              {selected2035 ? selected2035.shortName : selected2026?.shortName}
+              {selected2035 ? (
+                <EditableText
+                  value={selected2035.shortName}
+                  onCommit={(val) =>
+                    updateMilieu2035(selected2035.id, { shortName: val })
+                  }
+                />
+              ) : selected2026 ? (
+                <EditableText
+                  value={selected2026.shortName}
+                  onCommit={(val) =>
+                    updateMilieu2026(selected2026.id, { shortName: val })
+                  }
+                />
+              ) : null}
             </h3>
           </div>
 
@@ -887,13 +899,33 @@ export function Hero3DStage({
                     <div className="font-semibold text-white">
                       Lage &amp; Werte
                     </div>
-                    <p className="mt-0.5">{selected2035.socialLayerLabel}</p>
+                    <p className="mt-0.5">
+                      <EditableText
+                        value={selected2035.socialLayerLabel}
+                        multiline
+                        onCommit={(val) =>
+                          updateMilieu2035(selected2035.id, {
+                            socialLayerLabel: val,
+                          })
+                        }
+                      />
+                    </p>
                   </div>
                   <div>
                     <div className="font-semibold text-white">
                       Entstehung aus 2026
                     </div>
-                    <p className="mt-0.5">{selected2035.originFrom2026}</p>
+                    <p className="mt-0.5">
+                      <EditableText
+                        value={selected2035.originFrom2026}
+                        multiline
+                        onCommit={(val) =>
+                          updateMilieu2035(selected2035.id, {
+                            originFrom2026: val,
+                          })
+                        }
+                      />
+                    </p>
                   </div>
                   <div>
                     <div className="font-semibold text-white">
@@ -908,7 +940,19 @@ export function Hero3DStage({
                           >
                             0{i + 1}
                           </span>
-                          <span>{step}</span>
+                          <span className="min-w-0 flex-1">
+                            <EditableText
+                              value={step}
+                              multiline
+                              onCommit={(val) =>
+                                updateMilieu2035ChainStep(
+                                  selected2035.id,
+                                  i,
+                                  val,
+                                )
+                              }
+                            />
+                          </span>
                         </li>
                       ))}
                     </ol>
@@ -917,7 +961,17 @@ export function Hero3DStage({
                     <div className="font-semibold text-white">
                       Konfliktlinie
                     </div>
-                    <p className="mt-0.5">{selected2035.conflictLine}</p>
+                    <p className="mt-0.5">
+                      <EditableText
+                        value={selected2035.conflictLine}
+                        multiline
+                        onCommit={(val) =>
+                          updateMilieu2035(selected2035.id, {
+                            conflictLine: val,
+                          })
+                        }
+                      />
+                    </p>
                   </div>
                 </div>
               )}
@@ -987,7 +1041,23 @@ export function Hero3DStage({
                         Verortung im 2D-Raum
                       </div>
                       <p className="mt-0.5">
-                        {selected2026.socialLayer} · {selected2026.valueOrientation}
+                        <EditableText
+                          value={selected2026.socialLayer}
+                          onCommit={(val) =>
+                            updateMilieu2026(selected2026.id, {
+                              socialLayer: val,
+                            })
+                          }
+                        />{' '}
+                        ·{' '}
+                        <EditableText
+                          value={selected2026.valueOrientation}
+                          onCommit={(val) =>
+                            updateMilieu2026(selected2026.id, {
+                              valueOrientation: val,
+                            })
+                          }
+                        />
                       </p>
                     </div>
                     <div>
@@ -995,7 +1065,15 @@ export function Hero3DStage({
                         Entwicklung bis 2035
                       </div>
                       <p className="mt-0.5 text-[#f1f5f9]">
-                        {selected2026.evolvesInto}
+                        <EditableText
+                          value={selected2026.evolvesInto}
+                          multiline
+                          onCommit={(val) =>
+                            updateMilieu2026(selected2026.id, {
+                              evolvesInto: val,
+                            })
+                          }
+                        />
                       </p>
                     </div>
                   </div>

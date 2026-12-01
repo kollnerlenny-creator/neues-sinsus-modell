@@ -19,7 +19,7 @@ import { EditableNumber, EditableText } from './EditableText';
 const SHIFT_ICONS = [Users, Cpu, Flame, Layers];
 
 export function DistributionSection() {
-  const { content, updateSectionDraft } = useSiteContent();
+  const { content, updateSectionDraft, updateMilieu2035Field } = useSiteContent();
   const { distribution } = content;
   const milieus = content.milieus_2035.milieus;
   const [expandedShifts, setExpandedShifts] = useState<Record<string, boolean>>({
@@ -110,10 +110,35 @@ export function DistributionSection() {
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
             <div>
               <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#f7f8f8]">
-                Prozentverteilung 2026 vs. 2035 im Direktvergleich
+                <EditableText
+                  value={
+                    distribution.distCompareHeadline ??
+                    'Prozentverteilung 2026 vs. 2035 im Direktvergleich'
+                  }
+                  onCommit={(val) =>
+                    updateSectionDraft('distribution', (p) => ({
+                      ...p,
+                      distCompareHeadline: val,
+                    }))
+                  }
+                />
               </h3>
               <p className="mt-1 text-sm text-[#9ea4b0]">
-                Gemeinsame Skala bis zum Höchstwert ({maxScale} %) – Markierungsstrich zeigt den Stand 2026
+                <EditableText
+                  value={
+                    distribution.distCompareSubtitle ??
+                    'Gemeinsame Skala bis zum Höchstwert – Markierungsstrich zeigt den Stand 2026'
+                  }
+                  onCommit={(val) =>
+                    updateSectionDraft('distribution', (p) => ({
+                      ...p,
+                      distCompareSubtitle: val,
+                    }))
+                  }
+                />{' '}
+                <span className="tabular-nums text-[#cbd5e1]">
+                  (Max: {maxScale} %)
+                </span>
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
@@ -189,14 +214,7 @@ export function DistributionSection() {
                           <EditableText
                             value={m.shortName}
                             onCommit={(val) =>
-                              updateSectionDraft('milieus_2035', (p) => ({
-                                ...p,
-                                milieus: p.milieus.map((item) =>
-                                  item.id === m.id
-                                    ? { ...item, shortName: val }
-                                    : item,
-                                ),
-                              }))
+                              updateMilieu2035Field(m.id, { shortName: val })
                             }
                           />
                         </div>
@@ -211,14 +229,7 @@ export function DistributionSection() {
                             step={0.5}
                             suffix=" %"
                             onCommit={(val) =>
-                              updateSectionDraft('milieus_2035', (p) => ({
-                                ...p,
-                                milieus: p.milieus.map((item) =>
-                                  item.id === m.id
-                                    ? { ...item, share2035: val }
-                                    : item,
-                                ),
-                              }))
+                              updateMilieu2035Field(m.id, { share2035: val })
                             }
                           />
                         </span>
@@ -232,14 +243,7 @@ export function DistributionSection() {
                           step={0.5}
                           suffix=" %"
                           onCommit={(val) =>
-                            updateSectionDraft('milieus_2035', (p) => ({
-                              ...p,
-                              milieus: p.milieus.map((item) =>
-                                item.id === m.id
-                                  ? { ...item, share2026: val }
-                                  : item,
-                              ),
-                            }))
+                            updateMilieu2035Field(m.id, { share2026: val })
                           }
                         />{' '}
                         · <span className="font-medium" style={{ color: pastel }}>{diffLabel}</span>
@@ -306,14 +310,7 @@ export function DistributionSection() {
                       step={0.5}
                       suffix=" %"
                       onCommit={(val) =>
-                        updateSectionDraft('milieus_2035', (p) => ({
-                          ...p,
-                          milieus: p.milieus.map((item) =>
-                            item.id === m.id
-                              ? { ...item, share2035: val }
-                              : item,
-                          ),
-                        }))
+                        updateMilieu2035Field(m.id, { share2035: val })
                       }
                     />
                   </div>

@@ -21,7 +21,7 @@ interface MilieusGridSectionProps {
 type MilieuFilter = 'all' | 'high' | 'pressure';
 
 export function MilieusGridSection({ onFocusIn3D }: MilieusGridSectionProps) {
-  const { content, updateSectionDraft } = useSiteContent();
+  const { content, updateSectionDraft, updateMilieu2035Field } = useSiteContent();
   const { meta } = content;
   const milieus = content.milieus_2035.milieus;
   const [filter, setFilter] = useState<MilieuFilter>('all');
@@ -31,12 +31,7 @@ export function MilieusGridSection({ onFocusIn3D }: MilieusGridSectionProps) {
     id: MilieuId,
     patch: Partial<MilieuSpec>,
   ) => {
-    updateSectionDraft('milieus_2035', (p) => ({
-      ...p,
-      milieus: p.milieus.map((item) =>
-        item.id === id ? { ...item, ...patch } : item,
-      ),
-    }));
+    updateMilieu2035Field(id, patch);
   };
 
   const visibleMilieus = milieus.filter((m) => {

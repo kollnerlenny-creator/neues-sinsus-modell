@@ -1,7 +1,7 @@
 import { MotionConfig } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AdminAuthGate, AdminOverlayBar } from './components/AdminOverlayBar';
-import { AdminPanelModal } from './components/AdminPanelModal';
+import { AdminSettingsModal } from './components/AdminSettingsModal';
 import { DistributionSection } from './components/DistributionSection';
 import { EditableText } from './components/EditableText';
 import { Hero3DStage } from './components/Hero3DStage';
@@ -121,6 +121,14 @@ export default function App() {
     }
     canonical.setAttribute('href', baseUrl);
   }, []);
+
+  // Keep browser document.title synced with editable global brand name
+  useEffect(() => {
+    const brand = content.meta.navBrand.trim();
+    if (brand) {
+      document.title = `${brand} – Sozialstruktur Deutschland 2035`;
+    }
+  }, [content.meta.navBrand]);
 
   // Sync browser back/forward navigation with /admin route
   useEffect(() => {
@@ -438,7 +446,7 @@ export default function App() {
         />
 
         {isAdminRoute && isAdmin && (
-          <AdminPanelModal
+          <AdminSettingsModal
             open={dataDrawerOpen}
             onClose={() => setDataDrawerOpen(false)}
           />

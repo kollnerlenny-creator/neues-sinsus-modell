@@ -82,6 +82,8 @@ export interface SiteMetaSection {
   gridEyebrow: string;
   gridHeadline: string;
   gridDescription: string;
+  flowHeadline?: string;
+  flowDescription?: string;
 }
 
 export interface Milieus2035Section {
@@ -144,13 +146,21 @@ export interface EditableCausalShift {
   subGroups?: CausalSubGroupItem[];
 }
 
+export interface FlowTransitionOverride {
+  splitReason: string;
+  mergeReason: string;
+}
+
 export interface DistributionSectionData {
   sectionId: 'distribution';
   eyebrow: string;
   headline: string;
   description: string;
+  distCompareHeadline?: string;
+  distCompareSubtitle?: string;
   ledgerFooterLabel: string;
   causalShifts: EditableCausalShift[];
+  flowTransitions?: Record<string, FlowTransitionOverride>;
 }
 
 export interface EditableScaleOption {
@@ -252,6 +262,10 @@ const DEFAULT_META: SiteMetaSection = {
   gridHeadline: 'Die 6 Milieus im Detail',
   gridDescription:
     'Kompakte Übersicht aller sechs Zukunfts-Blöcke nach Bevölkerungsanteil und Krisenresilienz – vertiefende Profile lassen sich gezielt einblenden.',
+  flowHeadline:
+    'Aufspaltung & Verschmelzung: Wie aus 10 Milieus (2026) 6 Blöcke (2035) werden',
+  flowDescription:
+    'Fahre über ein Milieu oder klicke es an, um zu verfolgen, wohin sich Lebenswelten aufspalten und woraus die sechs Zukunftsblöcke entstehen.',
 };
 
 const DEFAULT_AXIS_LABELS: AxisLabelSpec[] = AXIS_LABELS.map((item) => ({
@@ -358,6 +372,9 @@ const DEFAULT_DISTRIBUTION: DistributionSectionData = {
   headline: 'Wie kommt die Prozentverteilung 2035 zustande?',
   description:
     'Im SINUS-Modell 2026 verteilen sich 10 Milieus relativ gleichmäßig (8–12 %). Bis 2035 verschieben Demografie, KI-Automatisierung und Klimakosten die Gewichte zu sechs klar abgegrenzten Blöcken.',
+  distCompareHeadline: 'Prozentverteilung 2026 vs. 2035 im Direktvergleich',
+  distCompareSubtitle:
+    'Gemeinsame Skala bis zum Höchstwert – Markierungsstrich zeigt den Stand 2026',
   ledgerFooterLabel: 'Struktur-Bilanz der 6 Zukunfts-Milieus 2035',
   causalShifts: [
     {
@@ -675,6 +692,16 @@ export function sanitizeSectionData<K extends ContentSectionId>(
         gridEyebrow: clampStr(input.gridEyebrow, d.gridEyebrow, 180),
         gridHeadline: clampStr(input.gridHeadline, d.gridHeadline, 240),
         gridDescription: clampStr(input.gridDescription, d.gridDescription, 600),
+        flowHeadline: clampStr(
+          input.flowHeadline,
+          d.flowHeadline ?? 'Aufspaltung & Verschmelzung',
+          240,
+        ),
+        flowDescription: clampStr(
+          input.flowDescription,
+          d.flowDescription ?? '',
+          600,
+        ),
       };
       return sanitized as SiteContentState[K];
     }
@@ -750,6 +777,9 @@ export function sanitizeSectionData<K extends ContentSectionId>(
             .slice(0, 6)
             .map((drv, i) => clampStr(drv, def.keyDrivers[i] ?? 'Treiber', 200)),
           conflictLine: clampStr(src.conflictLine, def.conflictLine, 500),
+          ...(clampOptionalStr(src.mergeSummary, 800)
+            ? { mergeSummary: clampOptionalStr(src.mergeSummary, 800) }
+            : {}),
         };
       });
       return {
@@ -784,6 +814,9 @@ export function sanitizeSectionData<K extends ContentSectionId>(
           valueOrientation: clampStr(src.valueOrientation, def.valueOrientation, 140),
           description: clampStr(src.description, def.description, 800),
           evolvesInto: clampStr(src.evolvesInto, def.evolvesInto, 500),
+          ...(clampOptionalStr(src.splitSummary, 800)
+            ? { splitSummary: clampOptionalStr(src.splitSummary, 800) }
+            : {}),
         };
       });
       return {
@@ -908,12 +941,42 @@ export function sanitizeSectionData<K extends ContentSectionId>(
     case 'distribution': {
       const def = defaults.distribution;
       const input = raw as DistributionSectionData;
+      const sanitizedFlowTransitions: Record<string, FlowTransitionOverride> = {};
+      if (input.flowTransitions && typeof input.flowTransitions === 'object') {
+        for (const [key, val] of Object.entries(input.flowTransitions).slice(0, 32)) {
+          if (!/^[a-z0-9_]+->[a-z0-9_]+$/.test(key) || !val || typeof val !== 'object') {
+            continue;
+          }
+          const splitReason = clampOptionalStr(val.splitReason, 600);
+          const mergeReason = clampOptionalStr(val.mergeReason, 600);
+          if (splitReason || mergeReason) {
+            sanitizedFlowTransitions[key] = {
+              splitReason: splitReason ?? '',
+              mergeReason: mergeReason ?? '',
+            };
+          }
+        }
+      }
+
       return {
         sectionId: 'distribution',
         eyebrow: clampStr(input.eyebrow, def.eyebrow, 180),
         headline: clampStr(input.headline, def.headline, 240),
         description: clampStr(input.description, def.description, 600),
+        distCompareHeadline: clampStr(
+          input.distCompareHeadline,
+          def.distCompareHeadline ?? 'Prozentverteilung 2026 vs. 2035 im Direktvergleich',
+          240,
+        ),
+        distCompareSubtitle: clampStr(
+          input.distCompareSubtitle,
+          def.distCompareSubtitle ?? 'Gemeinsame Skala bis zum Höchstwert – Markierungsstrich zeigt den Stand 2026',
+          400,
+        ),
         ledgerFooterLabel: clampStr(input.ledgerFooterLabel, def.ledgerFooterLabel, 180),
+        ...(Object.keys(sanitizedFlowTransitions).length > 0
+          ? { flowTransitions: sanitizedFlowTransitions }
+          : {}),
         causalShifts: (Array.isArray(input.causalShifts) && input.causalShifts.length > 0
           ? input.causalShifts
           : def.causalShifts

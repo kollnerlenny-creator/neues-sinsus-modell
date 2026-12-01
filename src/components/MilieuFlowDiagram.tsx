@@ -14,6 +14,7 @@ import {
   computeSankeyLayout,
 } from '../utils/milieuFlows';
 import { hexToRgba, toPastelHex } from '../utils/pastelColor';
+import { EditableNumber, EditableText } from './EditableText';
 
 type SelectedNode =
   | { side: '2026'; id: ClassicMilieu2026Id }
@@ -32,14 +33,14 @@ const H_RIGHT_BAR_X = 870;
 const H_RIBBON_X0 = H_LEFT_BAR_X + H_BAR_WIDTH;
 const H_RIBBON_X1 = H_RIGHT_BAR_X;
 
-// Vertical viewBox constants
+// Vertical viewBox constants (ribbons & bars only; 2026 & 2035 buttons sit in compact single rows above/below)
 const V_WIDTH = 1160;
-const V_HEIGHT = 610;
-const V_STACK_LEFT = 28;
-const V_STACK_RIGHT = 1132;
-const V_TOP_BAR_Y = 146;
+const V_HEIGHT = 356;
+const V_STACK_LEFT = 6;
+const V_STACK_RIGHT = 1154;
+const V_TOP_BAR_Y = 4;
 const V_BAR_THICKNESS = 14;
-const V_BOT_BAR_Y = 462;
+const V_BOT_BAR_Y = 336;
 const V_RIBBON_Y0 = V_TOP_BAR_Y + V_BAR_THICKNESS;
 const V_RIBBON_Y1 = V_BOT_BAR_Y;
 
@@ -87,18 +88,6 @@ function buildVerticalCenterPath(link: ComputedFlowLink): string {
   return `M ${sx.toFixed(2)} ${V_RIBBON_Y0} C ${sx.toFixed(2)} ${c1y.toFixed(2)}, ${tx.toFixed(2)} ${c2y.toFixed(2)}, ${tx.toFixed(2)} ${V_RIBBON_Y1}`;
 }
 
-function splitTwoLines(label: string): [string, string] | [string] {
-  if (label.length <= 15) return [label];
-  const spaceIdx = label.indexOf(' ');
-  if (spaceIdx > 0 && spaceIdx < label.length - 2) {
-    return [label.slice(0, spaceIdx), label.slice(spaceIdx + 1)];
-  }
-  const dashIdx = label.indexOf('-');
-  if (dashIdx > 0 && dashIdx < label.length - 2) {
-    return [label.slice(0, dashIdx + 1), label.slice(dashIdx + 1)];
-  }
-  return [label];
-}
 
 function deOverlapY(
   items: Array<{ id: string; desiredY: number }>,
@@ -127,6 +116,7 @@ function deOverlapY(
 
   return new Map(placed.map((p) => [p.id, p.y]));
 }
+
 
 /** Places vertical-mode callout chips across staggered Y lanes when their X positions sit close */
 function staggerVerticalCallouts(
@@ -157,9 +147,16 @@ function staggerVerticalCallouts(
 }
 
 export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSection?: boolean }) {
-  const { content } = useSiteContent();
+  const {
+    content,
+    updateSectionDraft,
+    updateMilieu2035Field,
+    updateMilieu2026Field,
+    canInlineEdit,
+  } = useSiteContent();
   const classicMilieus = content.milieus_2026.classicMilieus;
   const milieus2035 = content.milieus_2035.milieus;
+  const transitionOverrides = content.distribution.flowTransitions;
 
   const [orientation, setOrientation] = useState<DiagramOrientation>('vertical');
   const [pinnedNode, setPinnedNode] = useState<SelectedNode>(null);
@@ -183,8 +180,9 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
         bottomY: 616,
         leftGap: 9,
         rightGap: 14,
+        transitionOverrides,
       }),
-    [classicMilieus, milieus2035],
+    [classicMilieus, milieus2035, transitionOverrides],
   );
 
   const layoutV = useMemo(
@@ -194,8 +192,9 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
         bottomY: V_STACK_RIGHT,
         leftGap: 10,
         rightGap: 16,
+        transitionOverrides,
       }),
-    [classicMilieus, milieus2035],
+    [classicMilieus, milieus2035, transitionOverrides],
   );
 
   const layout = orientation === 'vertical' ? layoutV : layoutH;
@@ -209,11 +208,13 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
     [layout.nodes2035],
   );
 
-  const activeNode: SelectedNode = hoveredNode ?? pinnedNode;
-  const hasSpecificHighlight = Boolean(hoveredLinkId || activeNode);
+  // Pinned selection stays locked in place; hover previews only when nothing is pinned
+  const activeNode: SelectedNode = pinnedNode ?? hoveredNode;
+  const effectiveHoveredLinkId = pinnedNode ? null : hoveredLinkId;
+  const hasSpecificHighlight = Boolean(effectiveHoveredLinkId || activeNode);
 
   const isLinkActive = (link: ComputedFlowLink): boolean => {
-    if (hoveredLinkId) return link.id === hoveredLinkId;
+    if (effectiveHoveredLinkId) return link.id === effectiveHoveredLinkId;
     if (activeNode) {
       return activeNode.side === '2026'
         ? link.sourceId === activeNode.id
@@ -231,8 +232,8 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
   // Horizontal SVG callouts
   const horizontalCallouts = useMemo(() => {
     if (orientation !== 'horizontal') return [];
-    if (hoveredLinkId) {
-      const link = layoutH.links.find((l) => l.id === hoveredLinkId);
+    if (effectiveHoveredLinkId) {
+      const link = layoutH.links.find((l) => l.id === effectiveHoveredLinkId);
       if (!link) return [];
       const src = node2026Map.get(link.sourceId);
       const tgt = node2035Map.get(link.targetId);
@@ -284,13 +285,13 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
         accent: toPastelHex(link.sourceColorHex),
       };
     });
-  }, [orientation, hoveredLinkId, activeNode, layoutH.links, node2026Map, node2035Map]);
+  }, [orientation, effectiveHoveredLinkId, activeNode, layoutH.links, node2026Map, node2035Map]);
 
-  // Vertical SVG callouts
+  // Vertical SVG callouts (positioned cleanly inside the ribbon zone between top and bottom bars)
   const verticalCallouts = useMemo(() => {
     if (orientation !== 'vertical') return [];
-    if (hoveredLinkId) {
-      const link = layoutV.links.find((l) => l.id === hoveredLinkId);
+    if (effectiveHoveredLinkId) {
+      const link = layoutV.links.find((l) => l.id === effectiveHoveredLinkId);
       if (!link) return [];
       const src = node2026Map.get(link.sourceId);
       const tgt = node2035Map.get(link.targetId);
@@ -340,7 +341,7 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
     });
 
     const lanes =
-      activeNode.side === '2026' ? [386, 422, 350] : [206, 242, 278];
+      activeNode.side === '2026' ? [276, 310, 242] : [76, 110, 144];
     const posMap = staggerVerticalCallouts(
       prepared.map((p) => ({ id: p.link.id, desiredX: p.desiredX, width: p.width })),
       lanes,
@@ -354,7 +355,7 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
         y: pos.y,
       };
     });
-  }, [orientation, hoveredLinkId, activeNode, layoutV.links, node2026Map, node2035Map]);
+  }, [orientation, effectiveHoveredLinkId, activeNode, layoutV.links, node2026Map, node2035Map]);
 
   const inspectedDesktopNode: Exclude<SelectedNode, null> =
     activeNode ?? { side: '2026', id: 'c2026_adaptiv_pragmatisch' };
@@ -385,17 +386,38 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
 
   const cardContent = (
     <div
-      className="linear-fade-window overflow-hidden rounded-3xl p-5 sm:p-8 lg:p-9"
+      className="linear-fade-window overflow-hidden rounded-3xl p-5 sm:p-6 xl:p-9"
       data-testid="milieu-flow-diagram"
     >
       {/* Header & Filter Bar */}
       <div className="flex flex-col gap-4 border-b border-white/[0.08] pb-5 xl:flex-row xl:items-center xl:justify-between">
         <div>
           <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#f7f8f8]">
-            Aufspaltung & Verschmelzung: Wie aus 10 Milieus (2026) 6 Blöcke (2035) werden
+            <EditableText
+              value={
+                content.meta.flowHeadline ??
+                'Aufspaltung & Verschmelzung: Wie aus 10 Milieus (2026) 6 Blöcke (2035) werden'
+              }
+              multiline
+              onCommit={(val) =>
+                updateSectionDraft('meta', (p) => ({ ...p, flowHeadline: val }))
+              }
+            />
           </h3>
           <p className="mt-1 text-sm sm:text-[15px] text-[#9ea4b0]">
-            Fahre über ein Milieu oder klicke es an, um zu verfolgen, wohin sich Lebenswelten aufspalten und woraus die sechs Zukunftsblöcke entstehen.
+            <EditableText
+              value={
+                content.meta.flowDescription ??
+                'Fahre über ein Milieu oder klicke es an, um zu verfolgen, wohin sich Lebenswelten aufspalten und woraus die sechs Zukunftsblöcke entstehen.'
+              }
+              multiline
+              onCommit={(val) =>
+                updateSectionDraft('meta', (p) => ({
+                  ...p,
+                  flowDescription: val,
+                }))
+              }
+            />
           </p>
         </div>
 
@@ -493,375 +515,433 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
         </div>
       </div>
 
-      {/* Desktop Interactive SVG Sankey */}
-      <div className="hidden md:block pt-5">
+      {/* Desktop Interactive Sankey */}
+      <div
+        className="hidden md:block pt-5"
+        onMouseLeave={() => {
+          setHoveredNode(null);
+          setHoveredLinkId(null);
+        }}
+      >
         {orientation === 'vertical' ? (
-          <svg
-            viewBox={`0 0 ${V_WIDTH} ${V_HEIGHT}`}
-            className="h-auto w-full select-none overflow-visible"
-            role="img"
-            aria-label="Vertikales Aufspaltungs- und Verschmelzungsdiagramm: oben 10 klassische Milieus 2026, unten 6 Strukturblöcke 2035"
-          >
-            <defs>
-              {layoutV.links.map((link) => {
-                const gradId = `vgrad-${link.sourceId}-${link.targetId}`;
+          <div>
+            {/* Top Header Row */}
+            <div className="mb-2.5 text-center text-sm font-semibold text-[#cbd5e1]">
+              2026 · 10 klassische Milieus (100 %)
+            </div>
+
+            {/* Top 10 Milieu Buttons — compact single row side-by-side above the 10 bars */}
+            <div lang="de" className="mb-2.5 grid grid-cols-5 lg:grid-cols-10 gap-1 xl:gap-1.5">
+              {layoutV.nodes2026.map((node) => {
+                const pastel = toPastelHex(node.colorHex);
+                const isPinned =
+                  pinnedNode?.side === '2026' && pinnedNode.id === node.id;
+                const isSelfSelected =
+                  activeNode?.side === '2026' && activeNode.id === node.id;
+                const isConnectedToBottom =
+                  activeNode?.side === '2035' &&
+                  layoutV.links.some(
+                    (l) => l.targetId === activeNode.id && l.sourceId === node.id,
+                  );
+                const isLinkConnected =
+                  effectiveHoveredLinkId !== null &&
+                  effectiveHoveredLinkId.startsWith(`${node.id}->`);
+
+                const highlighted =
+                  isSelfSelected ||
+                  isConnectedToBottom ||
+                  isLinkConnected ||
+                  (!hasSpecificHighlight &&
+                    (filterMode === 'all' ||
+                      (filterMode === 'splits' && node.isSplit) ||
+                      filterMode === 'merges'));
+
+                const isEmphasized = isSelfSelected || isConnectedToBottom || isLinkConnected;
+
                 return (
-                  <linearGradient
-                    key={gradId}
-                    id={gradId}
-                    x1="0"
-                    y1={V_RIBBON_Y0}
-                    x2="0"
-                    y2={V_RIBBON_Y1}
-                    gradientUnits="userSpaceOnUse"
+                  <button
+                    key={`vbtn26-${node.id}`}
+                    type="button"
+                    onMouseEnter={() => {
+                      if (!pinnedNode) {
+                        setHoveredLinkId(null);
+                        setHoveredNode({ side: '2026', id: node.id });
+                      }
+                    }}
+                    onMouseLeave={() => setHoveredNode(null)}
+                    onClick={() => handleTogglePin({ side: '2026', id: node.id })}
+                    aria-pressed={isPinned}
+                    aria-label={`2026: ${node.name} (${node.share2026} Prozent)`}
+                    title={`${node.name} (${node.share2026} %) – Klicken zum Fixieren`}
+                    style={{
+                      borderColor: isPinned
+                        ? hexToRgba(pastel, 0.9)
+                        : isEmphasized
+                          ? hexToRgba(pastel, 0.72)
+                          : 'rgba(255, 255, 255, 0.12)',
+                      backgroundColor: '#101521',
+                      backgroundImage: isEmphasized
+                        ? `linear-gradient(${hexToRgba(pastel, isPinned ? 0.22 : 0.15)}, ${hexToRgba(pastel, isPinned ? 0.22 : 0.15)})`
+                        : undefined,
+                    }}
+                    className={`group flex min-h-[54px] flex-col justify-between rounded-xl border px-1.5 xl:px-2 py-1.5 text-left transition-colors duration-150 hover:border-white/30 hover:bg-[#171d2c] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
+                      isPinned ? 'ring-1 ring-white/35' : ''
+                    }`}
                   >
-                    <stop offset="0%" stopColor={toPastelHex(link.sourceColorHex)} />
-                    <stop offset="100%" stopColor={toPastelHex(link.targetColorHex)} />
-                  </linearGradient>
+                    <div
+                      className={`flex h-full flex-col justify-between transition-opacity duration-150 group-hover:opacity-100 ${
+                        highlighted ? 'opacity-100' : 'opacity-45'
+                      }`}
+                    >
+                      <span className="text-xs font-semibold leading-[1.2] tracking-[-0.015em] text-[#f7f8f8] hyphens-auto">
+                        {node.shortName}
+                      </span>
+                      <div className="mt-1 flex items-center gap-1 text-xs leading-none text-[#9ea4b0] tabular-nums whitespace-nowrap">
+                        <span
+                          className="h-1.5 w-1.5 shrink-0 rounded-full"
+                          style={{ backgroundColor: pastel }}
+                          aria-hidden="true"
+                        />
+                        <span className="font-bold" style={{ color: pastel }}>
+                          {node.share2026} %
+                        </span>
+                        <span className="text-[#9ea4b0]">
+                          {node.isSplit ? `· ${node.outgoingCount}` : '· 1'}
+                        </span>
+                      </div>
+                    </div>
+                  </button>
                 );
               })}
-            </defs>
+            </div>
 
-            {/* Top Header Row */}
-            <text
-              x={V_WIDTH / 2}
-              y={16}
-              textAnchor="middle"
-              fill="#cbd5e1"
-              fontSize="13.5"
-              fontWeight="600"
-              fontFamily="var(--font-sans)"
+            {/* Vertical Sankey Bars & Ribbons */}
+            <svg
+              viewBox={`0 0 ${V_WIDTH} ${V_HEIGHT}`}
+              className="h-auto w-full select-none overflow-visible"
+              role="img"
+              aria-label="Vertikales Aufspaltungs- und Verschmelzungsdiagramm: oben 10 klassische Milieus 2026, unten 6 Strukturblöcke 2035"
             >
-              2026 · 10 klassische Milieus (100 %)
-            </text>
+              <defs>
+                {layoutV.links.map((link) => {
+                  const gradId = `vgrad-${link.sourceId}-${link.targetId}`;
+                  return (
+                    <linearGradient
+                      key={gradId}
+                      id={gradId}
+                      x1="0"
+                      y1={V_RIBBON_Y0}
+                      x2="0"
+                      y2={V_RIBBON_Y1}
+                      gradientUnits="userSpaceOnUse"
+                    >
+                      <stop offset="0%" stopColor={toPastelHex(link.sourceColorHex)} />
+                      <stop offset="100%" stopColor={toPastelHex(link.targetColorHex)} />
+                    </linearGradient>
+                  );
+                })}
+              </defs>
 
-            {/* Inactive Ribbons First */}
-            {layoutV.links.map((link) => {
-              const active = isLinkActive(link);
-              if (active && (hasSpecificHighlight || filterMode !== 'all')) return null;
-              const gradId = `vgrad-${link.sourceId}-${link.targetId}`;
-              const opacity = hasSpecificHighlight || filterMode !== 'all' ? 0.055 : 0.34;
-              return (
-                <path
-                  key={link.id}
-                  d={buildVerticalRibbonPath(link)}
-                  fill={`url(#${gradId})`}
-                  fillOpacity={opacity}
-                  onMouseEnter={() => setHoveredLinkId(link.id)}
-                  onMouseLeave={() => setHoveredLinkId(null)}
-                  onClick={() => handleTogglePin({ side: '2026', id: link.sourceId })}
-                  className="cursor-pointer transition-opacity duration-200"
-                />
-              );
-            })}
-
-            {/* Active Ribbons on Top */}
-            {(hasSpecificHighlight || filterMode !== 'all') &&
-              layoutV.links.map((link) => {
+              {/* Base Interactive Ribbons (never unmounted so hover never gets stuck) */}
+              {layoutV.links.map((link) => {
                 const active = isLinkActive(link);
-                if (!active) return null;
                 const gradId = `vgrad-${link.sourceId}-${link.targetId}`;
+                const opacity =
+                  hasSpecificHighlight || filterMode !== 'all'
+                    ? active
+                      ? hasSpecificHighlight
+                        ? 0.82
+                        : 0.58
+                      : 0.06
+                    : 0.36;
                 return (
-                  <g key={`vact-${link.id}`}>
+                  <path
+                    key={link.id}
+                    d={buildVerticalRibbonPath(link)}
+                    fill={`url(#${gradId})`}
+                    fillOpacity={opacity}
+                    onMouseEnter={() => {
+                      if (!pinnedNode) setHoveredLinkId(link.id);
+                    }}
+                    onMouseLeave={() => setHoveredLinkId(null)}
+                    onClick={() => handleTogglePin({ side: '2026', id: link.sourceId })}
+                    className="cursor-pointer transition-opacity duration-150"
+                  />
+                );
+              })}
+
+              {/* Non-interactive Active Center Guides */}
+              {hasSpecificHighlight &&
+                layoutV.links.map((link) => {
+                  if (!isLinkActive(link)) return null;
+                  return (
                     <path
-                      d={buildVerticalRibbonPath(link)}
-                      fill={`url(#${gradId})`}
-                      fillOpacity={hasSpecificHighlight ? 0.8 : 0.56}
-                      onMouseEnter={() => setHoveredLinkId(link.id)}
-                      onMouseLeave={() => setHoveredLinkId(null)}
-                      onClick={() => handleTogglePin({ side: '2026', id: link.sourceId })}
-                      className="cursor-pointer transition-opacity duration-200"
+                      key={`vguide-${link.id}`}
+                      d={buildVerticalCenterPath(link)}
+                      fill="none"
+                      stroke="#ffffff"
+                      strokeOpacity={0.32}
+                      strokeWidth={1.35}
+                      pointerEvents="none"
                     />
-                    {hasSpecificHighlight && (
-                      <path
-                        d={buildVerticalCenterPath(link)}
+                  );
+                })}
+
+              {/* Top Color Segments (10 classic 2026 milieus) */}
+              {layoutV.nodes2026.map((node) => {
+                const pastel = toPastelHex(node.colorHex);
+                const isSelfSelected =
+                  activeNode?.side === '2026' && activeNode.id === node.id;
+                const isConnectedToBottom =
+                  activeNode?.side === '2035' &&
+                  layoutV.links.some(
+                    (l) => l.targetId === activeNode.id && l.sourceId === node.id,
+                  );
+                const isLinkConnected =
+                  effectiveHoveredLinkId !== null &&
+                  effectiveHoveredLinkId.startsWith(`${node.id}->`);
+
+                const highlighted =
+                  isSelfSelected ||
+                  isConnectedToBottom ||
+                  isLinkConnected ||
+                  (!hasSpecificHighlight &&
+                    (filterMode === 'all' ||
+                      (filterMode === 'splits' && node.isSplit) ||
+                      filterMode === 'merges'));
+
+                return (
+                  <g
+                    key={`v26bar-${node.id}`}
+                    style={{ opacity: highlighted ? 1 : 0.3 }}
+                    className="cursor-pointer transition-opacity duration-150"
+                    onMouseEnter={() => {
+                      if (!pinnedNode) {
+                        setHoveredLinkId(null);
+                        setHoveredNode({ side: '2026', id: node.id });
+                      }
+                    }}
+                    onMouseLeave={() => setHoveredNode(null)}
+                    onClick={() => handleTogglePin({ side: '2026', id: node.id })}
+                  >
+                    <rect
+                      x={node.y0 - 3}
+                      y={V_TOP_BAR_Y - 4}
+                      width={node.height + 6}
+                      height={V_BAR_THICKNESS + 10}
+                      fill="transparent"
+                    />
+                    {isSelfSelected && (
+                      <rect
+                        x={node.y0 - 2}
+                        y={V_TOP_BAR_Y - 3}
+                        width={node.height + 4}
+                        height={V_BAR_THICKNESS + 6}
+                        rx={6}
                         fill="none"
                         stroke="#ffffff"
-                        strokeOpacity={0.28}
-                        strokeWidth={1.25}
-                        pointerEvents="none"
+                        strokeOpacity={0.85}
+                        strokeWidth={1.5}
                       />
                     )}
+                    <rect
+                      x={node.y0}
+                      y={V_TOP_BAR_Y}
+                      width={node.height}
+                      height={V_BAR_THICKNESS}
+                      rx={4}
+                      fill={pastel}
+                    />
                   </g>
                 );
               })}
 
-            {/* Top Nodes (10 classic 2026 milieus with clean 2-tier staggered labels above) */}
-            {layoutV.nodes2026.map((node, idx) => {
-              const pastel = toPastelHex(node.colorHex);
-              const barCenterX = (node.y0 + node.y1) / 2;
-              // Stagger odd/even labels on two well-spaced horizontal rows
-              const isUpperRow = idx % 2 === 0;
-              const labelY = isUpperRow ? 46 : 94;
-              const labelX = Math.max(88, Math.min(V_WIDTH - 68, barCenterX));
+              {/* Bottom Color Segments (6 condensed 2035 blocks) */}
+              {layoutV.nodes2035.map((node) => {
+                const pastel = toPastelHex(node.colorHex);
+                const isSelfSelected =
+                  activeNode?.side === '2035' && activeNode.id === node.id;
+                const isConnectedToTop =
+                  activeNode?.side === '2026' &&
+                  layoutV.links.some(
+                    (l) => l.sourceId === activeNode.id && l.targetId === node.id,
+                  );
+                const isLinkConnected =
+                  effectiveHoveredLinkId !== null &&
+                  effectiveHoveredLinkId.endsWith(`->${node.id}`);
 
-              const isSelfSelected =
-                activeNode?.side === '2026' && activeNode.id === node.id;
-              const isConnectedToBottom =
-                activeNode?.side === '2035' &&
-                layoutV.links.some(
-                  (l) => l.targetId === activeNode.id && l.sourceId === node.id,
-                );
-              const isLinkConnected =
-                hoveredLinkId !== null && hoveredLinkId.startsWith(`${node.id}->`);
+                const highlighted =
+                  isSelfSelected ||
+                  isConnectedToTop ||
+                  isLinkConnected ||
+                  (!hasSpecificHighlight &&
+                    (filterMode === 'all' ||
+                      filterMode === 'splits' ||
+                      (filterMode === 'merges' && node.incomingCount > 1)));
 
-              const highlighted =
-                isSelfSelected ||
-                isConnectedToBottom ||
-                isLinkConnected ||
-                (!hasSpecificHighlight &&
-                  (filterMode === 'all' ||
-                    (filterMode === 'splits' && node.isSplit) ||
-                    filterMode === 'merges'));
-
-              const opacity = highlighted ? 1 : 0.3;
-
-              return (
-                <g
-                  key={`v26-${node.id}`}
-                  style={{ opacity }}
-                  className="cursor-pointer transition-opacity duration-200"
-                  onMouseEnter={() => setHoveredNode({ side: '2026', id: node.id })}
-                  onMouseLeave={() => setHoveredNode(null)}
-                  onClick={() => handleTogglePin({ side: '2026', id: node.id })}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`2026: ${node.name} (${node.share2026} Prozent)`}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleTogglePin({ side: '2026', id: node.id });
-                    }
-                  }}
-                >
-                  {/* Generous invisible hit zone around label + leader + segment */}
-                  <rect
-                    x={node.y0 - 4}
-                    y={labelY - 16}
-                    width={node.height + 8}
-                    height={V_TOP_BAR_Y + V_BAR_THICKNESS - labelY + 20}
-                    fill="transparent"
-                  />
-                  {/* Connector stem from staggered label down to bar */}
-                  <line
-                    x1={barCenterX}
-                    y1={labelY + 20}
-                    x2={barCenterX}
-                    y2={V_TOP_BAR_Y - 3}
-                    stroke={pastel}
-                    strokeOpacity={isSelfSelected ? 0.85 : 0.42}
-                    strokeWidth={isSelfSelected ? 1.6 : 1.1}
-                  />
-                  <circle
-                    cx={barCenterX}
-                    cy={V_TOP_BAR_Y - 3}
-                    r={2.2}
-                    fill={pastel}
-                    fillOpacity={0.85}
-                  />
-
-                  {isSelfSelected && (
-                    <rect
-                      x={node.y0 - 2}
-                      y={V_TOP_BAR_Y - 3}
-                      width={node.height + 4}
-                      height={V_BAR_THICKNESS + 6}
-                      rx={6}
-                      fill="none"
-                      stroke="#ffffff"
-                      strokeOpacity={0.8}
-                      strokeWidth={1.5}
-                    />
-                  )}
-                  <rect
-                    x={node.y0}
-                    y={V_TOP_BAR_Y}
-                    width={node.height}
-                    height={V_BAR_THICKNESS}
-                    rx={4}
-                    fill={pastel}
-                  />
-
-                  <text
-                    x={labelX}
-                    y={labelY}
-                    textAnchor="middle"
-                    fill={isSelfSelected ? '#ffffff' : '#e2e8f0'}
-                    fontSize="12.5"
-                    fontWeight={isSelfSelected ? '700' : '600'}
-                    fontFamily="var(--font-sans)"
+                return (
+                  <g
+                    key={`v35bar-${node.id}`}
+                    style={{ opacity: highlighted ? 1 : 0.3 }}
+                    className="cursor-pointer transition-opacity duration-150"
+                    onMouseEnter={() => {
+                      if (!pinnedNode) {
+                        setHoveredLinkId(null);
+                        setHoveredNode({ side: '2035', id: node.id });
+                      }
+                    }}
+                    onMouseLeave={() => setHoveredNode(null)}
+                    onClick={() => handleTogglePin({ side: '2035', id: node.id })}
                   >
-                    {node.shortName}
-                  </text>
+                    <rect
+                      x={node.y0 - 3}
+                      y={V_BOT_BAR_Y - 6}
+                      width={node.height + 6}
+                      height={V_BAR_THICKNESS + 10}
+                      fill="transparent"
+                    />
+                    {isSelfSelected && (
+                      <rect
+                        x={node.y0 - 2}
+                        y={V_BOT_BAR_Y - 3}
+                        width={node.height + 4}
+                        height={V_BAR_THICKNESS + 6}
+                        rx={6}
+                        fill="none"
+                        stroke="#ffffff"
+                        strokeOpacity={0.85}
+                        strokeWidth={1.5}
+                      />
+                    )}
+                    <rect
+                      x={node.y0}
+                      y={V_BOT_BAR_Y}
+                      width={node.height}
+                      height={V_BAR_THICKNESS}
+                      rx={4}
+                      fill={pastel}
+                    />
+                  </g>
+                );
+              })}
+
+              {/* Vertical Callout Pills on Active Ribbons */}
+              {verticalCallouts.map(({ link, x, y, width, label, accent }) => (
+                <g key={`vcall-${link.id}`} pointerEvents="none">
+                  <rect
+                    x={x - width / 2}
+                    y={y - 12}
+                    width={width}
+                    height={24}
+                    rx={7}
+                    fill="#0b0e14"
+                    fillOpacity={0.94}
+                    stroke={hexToRgba(accent, 0.55)}
+                    strokeWidth={1}
+                  />
                   <text
-                    x={labelX}
-                    y={labelY + 16}
+                    x={x}
+                    y={y + 4.5}
                     textAnchor="middle"
-                    fill="#9ea4b0"
+                    fill="#f7f8f8"
                     fontSize="12"
+                    fontWeight="600"
                     fontFamily="var(--font-sans)"
                   >
-                    <tspan fill={pastel} fontWeight="700">
-                      {node.share2026} %
-                    </tspan>
-                    {node.isSplit ? ` · ${node.outgoingCount} Ziele` : ' · stabil'}
+                    {label}
                   </text>
                 </g>
-              );
-            })}
+              ))}
+            </svg>
 
-            {/* Bottom Nodes (6 condensed 2035 blocks with horizontal labels directly beneath) */}
-            {layoutV.nodes2035.map((node) => {
-              const pastel = toPastelHex(node.colorHex);
-              const barCenterX = (node.y0 + node.y1) / 2;
-              const nameLines = splitTwoLines(node.shortName);
-              const isSelfSelected =
-                activeNode?.side === '2035' && activeNode.id === node.id;
-              const isConnectedToTop =
-                activeNode?.side === '2026' &&
-                layoutV.links.some(
-                  (l) => l.sourceId === activeNode.id && l.targetId === node.id,
-                );
-              const isLinkConnected =
-                hoveredLinkId !== null && hoveredLinkId.endsWith(`->${node.id}`);
+            {/* Bottom 6 Milieu Buttons — compact single row side-by-side beneath the 6 bars */}
+            <div lang="de" className="mt-2.5 grid grid-cols-3 md:grid-cols-6 gap-1.5">
+              {layoutV.nodes2035.map((node) => {
+                const pastel = toPastelHex(node.colorHex);
+                const isPinned =
+                  pinnedNode?.side === '2035' && pinnedNode.id === node.id;
+                const isSelfSelected =
+                  activeNode?.side === '2035' && activeNode.id === node.id;
+                const isConnectedToTop =
+                  activeNode?.side === '2026' &&
+                  layoutV.links.some(
+                    (l) => l.sourceId === activeNode.id && l.targetId === node.id,
+                  );
+                const isLinkConnected =
+                  effectiveHoveredLinkId !== null &&
+                  effectiveHoveredLinkId.endsWith(`->${node.id}`);
 
-              const highlighted =
-                isSelfSelected ||
-                isConnectedToTop ||
-                isLinkConnected ||
-                (!hasSpecificHighlight &&
-                  (filterMode === 'all' ||
-                    filterMode === 'splits' ||
-                    (filterMode === 'merges' && node.incomingCount > 1)));
+                const highlighted =
+                  isSelfSelected ||
+                  isConnectedToTop ||
+                  isLinkConnected ||
+                  (!hasSpecificHighlight &&
+                    (filterMode === 'all' ||
+                      filterMode === 'splits' ||
+                      (filterMode === 'merges' && node.incomingCount > 1)));
 
-              const opacity = highlighted ? 1 : 0.3;
+                const isEmphasized = isSelfSelected || isConnectedToTop || isLinkConnected;
 
-              return (
-                <g
-                  key={`v35-${node.id}`}
-                  style={{ opacity }}
-                  className="cursor-pointer transition-opacity duration-200"
-                  onMouseEnter={() => setHoveredNode({ side: '2035', id: node.id })}
-                  onMouseLeave={() => setHoveredNode(null)}
-                  onClick={() => handleTogglePin({ side: '2035', id: node.id })}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`2035: ${node.name} (${node.share2035} Prozent)`}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleTogglePin({ side: '2035', id: node.id });
-                    }
-                  }}
-                >
-                  <rect
-                    x={node.y0 - 4}
-                    y={V_BOT_BAR_Y - 6}
-                    width={node.height + 8}
-                    height={92}
-                    fill="transparent"
-                  />
-                  {isSelfSelected && (
-                    <rect
-                      x={node.y0 - 2}
-                      y={V_BOT_BAR_Y - 3}
-                      width={node.height + 4}
-                      height={V_BAR_THICKNESS + 6}
-                      rx={6}
-                      fill="none"
-                      stroke="#ffffff"
-                      strokeOpacity={0.8}
-                      strokeWidth={1.5}
-                    />
-                  )}
-                  <rect
-                    x={node.y0}
-                    y={V_BOT_BAR_Y}
-                    width={node.height}
-                    height={V_BAR_THICKNESS}
-                    rx={4}
-                    fill={pastel}
-                  />
-
-                  {nameLines.map((line, lineIdx) => (
-                    <text
-                      key={line}
-                      x={barCenterX}
-                      y={V_BOT_BAR_Y + V_BAR_THICKNESS + 24 + lineIdx * 16}
-                      textAnchor="middle"
-                      fill={isSelfSelected ? '#ffffff' : '#f7f8f8'}
-                      fontSize="13.5"
-                      fontWeight="600"
-                      fontFamily="var(--font-sans)"
+                return (
+                  <button
+                    key={`vbtn35-${node.id}`}
+                    type="button"
+                    onMouseEnter={() => {
+                      if (!pinnedNode) {
+                        setHoveredLinkId(null);
+                        setHoveredNode({ side: '2035', id: node.id });
+                      }
+                    }}
+                    onMouseLeave={() => setHoveredNode(null)}
+                    onClick={() => handleTogglePin({ side: '2035', id: node.id })}
+                    aria-pressed={isPinned}
+                    aria-label={`2035: ${node.name} (${node.share2035} Prozent)`}
+                    title={`${node.name} (${node.share2035} %) – Klicken zum Fixieren`}
+                    style={{
+                      borderColor: isPinned
+                        ? hexToRgba(pastel, 0.9)
+                        : isEmphasized
+                          ? hexToRgba(pastel, 0.72)
+                          : 'rgba(255, 255, 255, 0.12)',
+                      backgroundColor: '#101521',
+                      backgroundImage: isEmphasized
+                        ? `linear-gradient(${hexToRgba(pastel, isPinned ? 0.22 : 0.15)}, ${hexToRgba(pastel, isPinned ? 0.22 : 0.15)})`
+                        : undefined,
+                    }}
+                    className={`group flex min-h-[54px] flex-col justify-between rounded-xl border px-2.5 py-1.5 text-left transition-colors duration-150 hover:border-white/30 hover:bg-[#171d2c] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
+                      isPinned ? 'ring-1 ring-white/35' : ''
+                    }`}
+                  >
+                    <div
+                      className={`flex h-full flex-col justify-between transition-opacity duration-150 group-hover:opacity-100 ${
+                        highlighted ? 'opacity-100' : 'opacity-45'
+                      }`}
                     >
-                      {line}
-                    </text>
-                  ))}
-
-                  <text
-                    x={barCenterX}
-                    y={
-                      V_BOT_BAR_Y +
-                      V_BAR_THICKNESS +
-                      24 +
-                      nameLines.length * 16 +
-                      4
-                    }
-                    textAnchor="middle"
-                    fill="#9ea4b0"
-                    fontSize="12.5"
-                    fontFamily="var(--font-sans)"
-                  >
-                    <tspan fill={pastel} fontWeight="700">
-                      {node.share2035} %
-                    </tspan>
-                    {` · aus ${node.incomingCount} Milieus`}
-                  </text>
-                </g>
-              );
-            })}
+                      <span className="text-xs font-semibold leading-[1.2] tracking-[-0.015em] text-[#f7f8f8] hyphens-auto">
+                        {node.shortName}
+                      </span>
+                      <div className="mt-1 flex items-center gap-1.5 text-xs leading-none text-[#9ea4b0] tabular-nums whitespace-nowrap">
+                        <span
+                          className="h-1.5 w-1.5 shrink-0 rounded-full"
+                          style={{ backgroundColor: pastel }}
+                          aria-hidden="true"
+                        />
+                        <span className="font-bold" style={{ color: pastel }}>
+                          {node.share2035} %
+                        </span>
+                        <span>· aus {node.incomingCount} Mil.</span>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
 
             {/* Bottom Summary Caption */}
-            <text
-              x={V_WIDTH / 2}
-              y={592}
-              textAnchor="middle"
-              fill="#cbd5e1"
-              fontSize="13.5"
-              fontWeight="600"
-              fontFamily="var(--font-sans)"
-            >
+            <div className="mt-2.5 text-center text-sm font-semibold text-[#cbd5e1]">
               2035 · 6 verdichtete Strukturblöcke (100 %)
-            </text>
-
-            {/* Vertical Callout Pills on Active Ribbons */}
-            {verticalCallouts.map(({ link, x, y, width, label, accent }) => (
-              <g key={`vcall-${link.id}`} pointerEvents="none">
-                <rect
-                  x={x - width / 2}
-                  y={y - 12}
-                  width={width}
-                  height={24}
-                  rx={7}
-                  fill="#0b0e14"
-                  fillOpacity={0.94}
-                  stroke={hexToRgba(accent, 0.55)}
-                  strokeWidth={1}
-                />
-                <text
-                  x={x}
-                  y={y + 4.5}
-                  textAnchor="middle"
-                  fill="#f7f8f8"
-                  fontSize="12"
-                  fontWeight="600"
-                  fontFamily="var(--font-sans)"
-                >
-                  {label}
-                </text>
-              </g>
-            ))}
-          </svg>
+            </div>
+          </div>
         ) : (
           <svg
             viewBox={`0 0 ${H_WIDTH} ${H_HEIGHT}`}
@@ -912,52 +992,47 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
               2035 · 6 Strukturblöcke (100 %)
             </text>
 
+            {/* Base Interactive Horizontal Ribbons (continuously mounted so hover never sticks) */}
             {layoutH.links.map((link) => {
               const active = isLinkActive(link);
-              if (active && (hasSpecificHighlight || filterMode !== 'all')) return null;
               const gradId = `hgrad-${link.sourceId}-${link.targetId}`;
-              const opacity = hasSpecificHighlight || filterMode !== 'all' ? 0.055 : 0.34;
+              const opacity =
+                hasSpecificHighlight || filterMode !== 'all'
+                  ? active
+                    ? hasSpecificHighlight
+                      ? 0.8
+                      : 0.56
+                    : 0.06
+                  : 0.35;
               return (
                 <path
                   key={link.id}
                   d={buildHorizontalRibbonPath(link)}
                   fill={`url(#${gradId})`}
                   fillOpacity={opacity}
-                  onMouseEnter={() => setHoveredLinkId(link.id)}
+                  onMouseEnter={() => {
+                    if (!pinnedNode) setHoveredLinkId(link.id);
+                  }}
                   onMouseLeave={() => setHoveredLinkId(null)}
                   onClick={() => handleTogglePin({ side: '2026', id: link.sourceId })}
-                  className="cursor-pointer transition-opacity duration-200"
+                  className="cursor-pointer transition-opacity duration-150"
                 />
               );
             })}
 
-            {(hasSpecificHighlight || filterMode !== 'all') &&
+            {hasSpecificHighlight &&
               layoutH.links.map((link) => {
-                const active = isLinkActive(link);
-                if (!active) return null;
-                const gradId = `hgrad-${link.sourceId}-${link.targetId}`;
+                if (!isLinkActive(link)) return null;
                 return (
-                  <g key={`hact-${link.id}`}>
-                    <path
-                      d={buildHorizontalRibbonPath(link)}
-                      fill={`url(#${gradId})`}
-                      fillOpacity={hasSpecificHighlight ? 0.78 : 0.56}
-                      onMouseEnter={() => setHoveredLinkId(link.id)}
-                      onMouseLeave={() => setHoveredLinkId(null)}
-                      onClick={() => handleTogglePin({ side: '2026', id: link.sourceId })}
-                      className="cursor-pointer transition-opacity duration-200"
-                    />
-                    {hasSpecificHighlight && (
-                      <path
-                        d={buildHorizontalCenterPath(link)}
-                        fill="none"
-                        stroke="#ffffff"
-                        strokeOpacity={0.28}
-                        strokeWidth={1.25}
-                        pointerEvents="none"
-                      />
-                    )}
-                  </g>
+                  <path
+                    key={`hguide-${link.id}`}
+                    d={buildHorizontalCenterPath(link)}
+                    fill="none"
+                    stroke="#ffffff"
+                    strokeOpacity={0.32}
+                    strokeWidth={1.35}
+                    pointerEvents="none"
+                  />
                 );
               })}
 
@@ -972,7 +1047,8 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
                   (l) => l.targetId === activeNode.id && l.sourceId === node.id,
                 );
               const isLinkConnected =
-                hoveredLinkId !== null && hoveredLinkId.startsWith(`${node.id}->`);
+                effectiveHoveredLinkId !== null &&
+                effectiveHoveredLinkId.startsWith(`${node.id}->`);
 
               const highlighted =
                 isSelfSelected ||
@@ -982,13 +1058,19 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
                   (filterMode === 'all' ||
                     (filterMode === 'splits' && node.isSplit) ||
                     filterMode === 'merges'));
+              const isEmphasized = isSelfSelected || isConnectedToRight || isLinkConnected;
 
               return (
                 <g
                   key={`h26-${node.id}`}
-                  style={{ opacity: highlighted ? 1 : 0.3 }}
-                  className="cursor-pointer transition-opacity duration-200"
-                  onMouseEnter={() => setHoveredNode({ side: '2026', id: node.id })}
+                  style={{ opacity: highlighted ? 1 : 0.35 }}
+                  className="cursor-pointer transition-opacity duration-150"
+                  onMouseEnter={() => {
+                    if (!pinnedNode) {
+                      setHoveredLinkId(null);
+                      setHoveredNode({ side: '2026', id: node.id });
+                    }
+                  }}
                   onMouseLeave={() => setHoveredNode(null)}
                   onClick={() => handleTogglePin({ side: '2026', id: node.id })}
                   role="button"
@@ -1001,12 +1083,24 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
                     }
                   }}
                 >
+                  {/* Seamless hit bridge across button + bar */}
                   <rect
-                    x={0}
-                    y={node.y0 - 4}
-                    width={H_LEFT_BAR_X + H_BAR_WIDTH + 10}
-                    height={node.height + 8}
+                    x={8}
+                    y={Math.min(node.y0, midY - 21) - 2}
+                    width={H_LEFT_BAR_X + H_BAR_WIDTH}
+                    height={Math.max(node.height, 44) + 4}
                     fill="transparent"
+                  />
+                  {/* Button pill behind left label */}
+                  <rect
+                    x={8}
+                    y={midY - 21}
+                    width={H_LEFT_BAR_X - 18}
+                    height={42}
+                    rx={9}
+                    fill={isEmphasized ? hexToRgba(pastel, 0.16) : '#111622'}
+                    stroke={isEmphasized ? hexToRgba(pastel, 0.72) : 'rgba(255,255,255,0.11)'}
+                    strokeWidth={1}
                   />
                   {isSelfSelected && (
                     <rect
@@ -1030,11 +1124,11 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
                     fill={pastel}
                   />
                   <text
-                    x={H_LEFT_BAR_X - 12}
+                    x={H_LEFT_BAR_X - 20}
                     y={midY - (node.isSplit ? 2 : -4)}
                     textAnchor="end"
                     fill={isSelfSelected ? '#ffffff' : '#e2e8f0'}
-                    fontSize="13.5"
+                    fontSize="13"
                     fontWeight={isSelfSelected ? '700' : '600'}
                     fontFamily="var(--font-sans)"
                   >
@@ -1045,7 +1139,7 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
                   </text>
                   {node.isSplit && (
                     <text
-                      x={H_LEFT_BAR_X - 12}
+                      x={H_LEFT_BAR_X - 20}
                       y={midY + 13}
                       textAnchor="end"
                       fill="#9ea4b0"
@@ -1070,7 +1164,8 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
                   (l) => l.sourceId === activeNode.id && l.targetId === node.id,
                 );
               const isLinkConnected =
-                hoveredLinkId !== null && hoveredLinkId.endsWith(`->${node.id}`);
+                effectiveHoveredLinkId !== null &&
+                effectiveHoveredLinkId.endsWith(`->${node.id}`);
 
               const highlighted =
                 isSelfSelected ||
@@ -1080,13 +1175,19 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
                   (filterMode === 'all' ||
                     filterMode === 'splits' ||
                     (filterMode === 'merges' && node.incomingCount > 1)));
+              const isEmphasized = isSelfSelected || isConnectedToLeft || isLinkConnected;
 
               return (
                 <g
                   key={`h35-${node.id}`}
-                  style={{ opacity: highlighted ? 1 : 0.3 }}
-                  className="cursor-pointer transition-opacity duration-200"
-                  onMouseEnter={() => setHoveredNode({ side: '2035', id: node.id })}
+                  style={{ opacity: highlighted ? 1 : 0.35 }}
+                  className="cursor-pointer transition-opacity duration-150"
+                  onMouseEnter={() => {
+                    if (!pinnedNode) {
+                      setHoveredLinkId(null);
+                      setHoveredNode({ side: '2035', id: node.id });
+                    }
+                  }}
                   onMouseLeave={() => setHoveredNode(null)}
                   onClick={() => handleTogglePin({ side: '2035', id: node.id })}
                   role="button"
@@ -1099,12 +1200,24 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
                     }
                   }}
                 >
+                  {/* Seamless hit bridge across bar + button */}
                   <rect
-                    x={H_RIGHT_BAR_X - 10}
-                    y={node.y0 - 4}
-                    width={H_WIDTH - H_RIGHT_BAR_X + 10}
-                    height={node.height + 8}
+                    x={H_RIGHT_BAR_X - 6}
+                    y={Math.min(node.y0, midY - 23) - 2}
+                    width={H_WIDTH - H_RIGHT_BAR_X + 6}
+                    height={Math.max(node.height, 48) + 4}
                     fill="transparent"
+                  />
+                  {/* Button pill behind right label */}
+                  <rect
+                    x={H_RIGHT_BAR_X + H_BAR_WIDTH + 10}
+                    y={midY - 23}
+                    width={H_WIDTH - (H_RIGHT_BAR_X + H_BAR_WIDTH + 18)}
+                    height={48}
+                    rx={10}
+                    fill={isEmphasized ? hexToRgba(pastel, 0.16) : '#111622'}
+                    stroke={isEmphasized ? hexToRgba(pastel, 0.72) : 'rgba(255,255,255,0.11)'}
+                    strokeWidth={1}
                   />
                   {isSelfSelected && (
                     <rect
@@ -1128,11 +1241,11 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
                     fill={pastel}
                   />
                   <text
-                    x={H_RIGHT_BAR_X + H_BAR_WIDTH + 14}
+                    x={H_RIGHT_BAR_X + H_BAR_WIDTH + 22}
                     y={midY - 3}
                     textAnchor="start"
                     fill={isSelfSelected ? '#ffffff' : '#f7f8f8'}
-                    fontSize="14.5"
+                    fontSize="14"
                     fontWeight="600"
                     fontFamily="var(--font-sans)"
                   >
@@ -1142,11 +1255,11 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
                     </tspan>
                   </text>
                   <text
-                    x={H_RIGHT_BAR_X + H_BAR_WIDTH + 14}
+                    x={H_RIGHT_BAR_X + H_BAR_WIDTH + 22}
                     y={midY + 15}
                     textAnchor="start"
                     fill="#9ea4b0"
-                    fontSize="12.5"
+                    fontSize="12"
                     fontFamily="var(--font-sans)"
                   >
                     {node.incomingCount > 1
@@ -1199,23 +1312,23 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
               {(
                 [
                   {
-                    label: 'Adaptiv-Pragmatische Mitte (4-fach)',
+                    label: `${node2026Map.get('c2026_adaptiv_pragmatisch')?.shortName ?? 'Adaptiv-Pragmatisch'} (4-fach)`,
                     node: { side: '2026', id: 'c2026_adaptiv_pragmatisch' } as const,
                   },
                   {
-                    label: 'Expeditiv (3-fach)',
+                    label: `${node2026Map.get('c2026_expeditiv')?.shortName ?? 'Expeditiv'} (3-fach)`,
                     node: { side: '2026', id: 'c2026_expeditiv' } as const,
                   },
                   {
-                    label: 'Tech-Öko Avantgarde (Merge)',
+                    label: `${node2035Map.get('avantgarde')?.shortName ?? 'Tech-Öko Avantgarde'} (Merge)`,
                     node: { side: '2035', id: 'avantgarde' } as const,
                   },
                   {
-                    label: 'Traditionelle Senioren (24 %)',
+                    label: `${node2035Map.get('senioren')?.shortName ?? 'Traditionelle Senioren'} (${node2035Map.get('senioren')?.share2035 ?? 24} %)`,
                     node: { side: '2035', id: 'senioren' } as const,
                   },
                 ] as const
-              ).map((preset) => {
+              ).map((preset, presetIdx) => {
                 const isSelected =
                   pinnedNode?.side === preset.node.side &&
                   pinnedNode?.id === preset.node.id;
@@ -1225,7 +1338,7 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
                     : toPastelHex(node2035Map.get(preset.node.id)?.colorHex ?? '#7BE0B8');
                 return (
                   <button
-                    key={preset.label}
+                    key={`preset-${presetIdx}`}
                     type="button"
                     onClick={() => setPinnedNode(preset.node)}
                     style={
@@ -1256,7 +1369,40 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
             node2026Map={node2026Map}
             node2035Map={node2035Map}
             isPreview={!activeNode}
+            isPinned={Boolean(pinnedNode)}
+            canInlineEdit={canInlineEdit}
             onSelectNode={(n) => setPinnedNode(n)}
+            onUnpin={() => setPinnedNode(null)}
+            onUpdateNode2026Name={(id, name) => updateMilieu2026Field(id, { name })}
+            onUpdateNode2035Name={(id, name) => updateMilieu2035Field(id, { name })}
+            onUpdateNode2026Share={(id, share2026) =>
+              updateMilieu2026Field(id, { share2026 })
+            }
+            onUpdateNode2035Share={(id, share2035) =>
+              updateMilieu2035Field(id, { share2035 })
+            }
+            onUpdateSplitSummary={(id, splitSummary) =>
+              updateMilieu2026Field(id, { splitSummary })
+            }
+            onUpdateMergeSummary={(id, mergeSummary) =>
+              updateMilieu2035Field(id, { mergeSummary })
+            }
+            onUpdateTransitionReason={(linkId, side, text, fallbackPair) =>
+              updateSectionDraft('distribution', (p) => {
+                const prevMap = p.flowTransitions ?? {};
+                const cur = prevMap[linkId] ?? fallbackPair;
+                return {
+                  ...p,
+                  flowTransitions: {
+                    ...prevMap,
+                    [linkId]:
+                      side === '2026'
+                        ? { ...cur, splitReason: text }
+                        : { ...cur, mergeReason: text },
+                  },
+                };
+              })
+            }
           />
         </div>
       </div>
@@ -1375,17 +1521,36 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
               ? active2026?.share2026 ?? 0
               : active2035?.share2035 ?? 0;
 
+          const summary =
+            mobileDirection === '2026_to_2035'
+              ? active2026?.splitSummary ?? ''
+              : active2035?.mergeSummary ?? '';
+
           return (
             <div className="border-t border-white/[0.08] pt-4 space-y-4">
               <div className="flex items-baseline justify-between gap-3">
                 <div>
                   <div className="text-xs font-medium text-[#9ea4b0]">
                     {mobileDirection === '2026_to_2035'
-                      ? 'Ausgangsmilieu 2026 · Verteilung bis 2035'
-                      : 'Zukunftsmilieu 2035 · Zusammensetzung aus 2026'}
+                      ? 'Ausgangsmilieu 2026 · Aufteilung bis 2035 (10 → 6)'
+                      : 'Zukunftsmilieu 2035 · Zusammensetzung aus 2026 (6 ← 10)'}
                   </div>
                   <div className="mt-0.5 font-display text-lg font-semibold text-[#f7f8f8]">
-                    {title}
+                    {mobileDirection === '2026_to_2035' ? (
+                      <EditableText
+                        value={title}
+                        onCommit={(val) =>
+                          updateMilieu2026Field(mobile2026Id, { name: val })
+                        }
+                      />
+                    ) : (
+                      <EditableText
+                        value={title}
+                        onCommit={(val) =>
+                          updateMilieu2035Field(mobile2035Id, { name: val })
+                        }
+                      />
+                    )}
                   </div>
                 </div>
                 <span
@@ -1395,6 +1560,29 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
                   {total} %
                 </span>
               </div>
+
+              {summary && (
+                <p className="text-sm leading-relaxed text-[#cbd5e1]">
+                  <span className="font-semibold text-[#f7f8f8]">Wieso jetzt so? </span>
+                  {mobileDirection === '2026_to_2035' ? (
+                    <EditableText
+                      value={summary}
+                      multiline
+                      onCommit={(val) =>
+                        updateMilieu2026Field(mobile2026Id, { splitSummary: val })
+                      }
+                    />
+                  ) : (
+                    <EditableText
+                      value={summary}
+                      multiline
+                      onCommit={(val) =>
+                        updateMilieu2035Field(mobile2035Id, { mergeSummary: val })
+                      }
+                    />
+                  )}
+                </p>
+              )}
 
               <div className="flex h-4 w-full overflow-hidden rounded-full bg-white/[0.06] gap-0.5">
                 {mobileLinks.map((link) => {
@@ -1432,23 +1620,29 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
                     mobileDirection === '2026_to_2035'
                       ? link.pctOfSource
                       : link.pctOfTarget;
+                  const reasonText =
+                    mobileDirection === '2026_to_2035'
+                      ? link.splitReason
+                      : link.mergeReason;
 
                   return (
-                    <button
+                    <div
                       key={link.id}
-                      type="button"
-                      onClick={() => {
-                        if (mobileDirection === '2026_to_2035') {
-                          setMobileDirection('2035_from_2026');
-                          setMobile2035Id(link.targetId);
-                        } else {
-                          setMobileDirection('2026_to_2035');
-                          setMobile2026Id(link.sourceId);
-                        }
-                      }}
-                      className="flex min-h-[52px] w-full flex-col gap-1.5 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-3.5 text-left active:bg-white/[0.06] cursor-pointer"
+                      className="flex min-h-[52px] w-full flex-col gap-1.5 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-3.5 text-left"
                     >
-                      <div className="flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (mobileDirection === '2026_to_2035') {
+                            setMobileDirection('2035_from_2026');
+                            setMobile2035Id(link.targetId);
+                          } else {
+                            setMobileDirection('2026_to_2035');
+                            setMobile2026Id(link.sourceId);
+                          }
+                        }}
+                        className="flex w-full items-center justify-between gap-2 text-left cursor-pointer"
+                      >
                         <div className="flex items-center gap-2 min-w-0">
                           <span
                             className="h-2.5 w-2.5 shrink-0 rounded-full"
@@ -1465,11 +1659,33 @@ export function MilieuFlowDiagram({ standaloneSection = true }: { standaloneSect
                         >
                           {link.points} % ({pctShare} %)
                         </span>
-                      </div>
+                      </button>
                       <p className="text-sm leading-relaxed text-[#b4bac4]">
-                        {link.reason}
+                        <EditableText
+                          value={reasonText}
+                          multiline
+                          onCommit={(val) =>
+                            updateSectionDraft('distribution', (p) => {
+                              const prevMap = p.flowTransitions ?? {};
+                              const cur = prevMap[link.id] ?? {
+                                splitReason: link.splitReason,
+                                mergeReason: link.mergeReason,
+                              };
+                              return {
+                                ...p,
+                                flowTransitions: {
+                                  ...prevMap,
+                                  [link.id]:
+                                    mobileDirection === '2026_to_2035'
+                                      ? { ...cur, splitReason: val }
+                                      : { ...cur, mergeReason: val },
+                                },
+                              };
+                            })
+                          }
+                        />
                       </p>
-                    </button>
+                    </div>
                   );
                 })}
               </div>
@@ -1502,7 +1718,22 @@ interface DesktopInspectorProps {
   node2026Map: Map<ClassicMilieu2026Id, ReturnType<typeof computeSankeyLayout>['nodes2026'][number]>;
   node2035Map: Map<MilieuId, ReturnType<typeof computeSankeyLayout>['nodes2035'][number]>;
   isPreview: boolean;
+  isPinned: boolean;
+  canInlineEdit: boolean;
   onSelectNode: (node: Exclude<SelectedNode, null>) => void;
+  onUnpin: () => void;
+  onUpdateNode2026Name: (id: ClassicMilieu2026Id, name: string) => void;
+  onUpdateNode2035Name: (id: MilieuId, name: string) => void;
+  onUpdateNode2026Share: (id: ClassicMilieu2026Id, share: number) => void;
+  onUpdateNode2035Share: (id: MilieuId, share: number) => void;
+  onUpdateSplitSummary: (id: ClassicMilieu2026Id, text: string) => void;
+  onUpdateMergeSummary: (id: MilieuId, text: string) => void;
+  onUpdateTransitionReason: (
+    linkId: string,
+    side: '2026' | '2035',
+    text: string,
+    fallbackPair: { splitReason: string; mergeReason: string },
+  ) => void;
 }
 
 function DesktopInspector({
@@ -1511,7 +1742,17 @@ function DesktopInspector({
   node2026Map,
   node2035Map,
   isPreview,
+  isPinned,
+  canInlineEdit,
   onSelectNode,
+  onUnpin,
+  onUpdateNode2026Name,
+  onUpdateNode2035Name,
+  onUpdateNode2026Share,
+  onUpdateNode2035Share,
+  onUpdateSplitSummary,
+  onUpdateMergeSummary,
+  onUpdateTransitionReason,
 }: DesktopInspectorProps) {
   const isFrom2026 = inspectedNode.side === '2026';
   const node2026 = isFrom2026 ? node2026Map.get(inspectedNode.id) : undefined;
@@ -1521,31 +1762,79 @@ function DesktopInspector({
   );
   const title = (isFrom2026 ? node2026?.name : node2035?.name) ?? '';
   const total = isFrom2026 ? node2026?.share2026 ?? 0 : node2035?.share2035 ?? 0;
+  const summary =
+    (isFrom2026 ? node2026?.splitSummary : node2035?.mergeSummary) ?? '';
 
   return (
     <div className="mt-5 border-t border-white/[0.07] pt-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2 text-xs font-medium text-[#9ea4b0]">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#9ea4b0]">
             <span>
               {isFrom2026
-                ? 'Ausgangsmilieu 2026 · Aufteilung nach 2035'
-                : 'Zukunftsblock 2035 · Zusammensetzung aus 2026'}
+                ? 'Ausgangsmilieu 2026 · Aufteilung nach 2035 (10 → 6)'
+                : 'Zukunftsblock 2035 · Zusammensetzung aus 2026 (6 ← 10)'}
             </span>
             {isPreview && (
               <>
                 <span aria-hidden="true">·</span>
-                <span>Beispielansicht (Hover oder Klick zum Wechseln)</span>
+                <span>Beispielansicht (Klicken zum Fixieren)</span>
+              </>
+            )}
+            {isPinned && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span
+                  className="font-semibold"
+                  style={{ color: pastel }}
+                >
+                  Fixiert
+                </span>
+                <button
+                  type="button"
+                  onClick={onUnpin}
+                  className="rounded-lg border border-white/[0.12] bg-white/[0.04] px-2 py-0.5 text-xs text-[#e2e8f0] hover:bg-white/[0.09] cursor-pointer transition-colors"
+                >
+                  Lösen
+                </button>
               </>
             )}
           </div>
-          <h4 className="mt-1 font-display text-lg font-semibold text-[#f7f8f8]">
-            {title}
+          <h4 className="mt-1 font-display text-lg sm:text-xl font-semibold text-[#f7f8f8]">
+            {isFrom2026 ? (
+              <EditableText
+                value={title}
+                onCommit={(val) => onUpdateNode2026Name(inspectedNode.id, val)}
+              />
+            ) : (
+              <EditableText
+                value={title}
+                onCommit={(val) => onUpdateNode2035Name(inspectedNode.id, val)}
+              />
+            )}
           </h4>
         </div>
         <div className="text-right">
           <div className="tabular-nums text-2xl font-semibold" style={{ color: pastel }}>
-            {total} %
+            {isFrom2026 ? (
+              <EditableNumber
+                value={total}
+                min={0}
+                max={100}
+                step={0.5}
+                suffix=" %"
+                onCommit={(val) => onUpdateNode2026Share(inspectedNode.id, val)}
+              />
+            ) : (
+              <EditableNumber
+                value={total}
+                min={0}
+                max={100}
+                step={0.5}
+                suffix=" %"
+                onCommit={(val) => onUpdateNode2035Share(inspectedNode.id, val)}
+              />
+            )}
           </div>
           <div className="text-xs text-[#9ea4b0]">
             {isFrom2026
@@ -1554,6 +1843,25 @@ function DesktopInspector({
           </div>
         </div>
       </div>
+
+      {summary && (
+        <p className="mt-2.5 max-w-4xl text-sm sm:text-[15px] leading-relaxed text-[#cbd5e1]">
+          <span className="font-semibold text-[#f7f8f8]">Wieso jetzt so? </span>
+          {isFrom2026 ? (
+            <EditableText
+              value={summary}
+              multiline
+              onCommit={(val) => onUpdateSplitSummary(inspectedNode.id, val)}
+            />
+          ) : (
+            <EditableText
+              value={summary}
+              multiline
+              onCommit={(val) => onUpdateMergeSummary(inspectedNode.id, val)}
+            />
+          )}
+        </p>
+      )}
 
       <div className="mt-4 flex h-3.5 w-full overflow-hidden rounded-full bg-white/[0.06] gap-0.5">
         {links.map((link) => {
@@ -1573,11 +1881,13 @@ function DesktopInspector({
 
       <div
         className={`mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 ${
-          links.length === 4
-            ? 'lg:grid-cols-4'
-            : links.length === 2
-              ? 'lg:grid-cols-2'
-              : 'lg:grid-cols-3'
+          links.length === 1
+            ? 'lg:grid-cols-1'
+            : links.length === 4
+              ? 'lg:grid-cols-4'
+              : links.length === 2
+                ? 'lg:grid-cols-2'
+                : 'lg:grid-cols-3'
         }`}
       >
         {links.map((link) => {
@@ -1588,19 +1898,24 @@ function DesktopInspector({
             isFrom2026 ? link.targetColorHex : link.sourceColorHex,
           );
           const pctShare = isFrom2026 ? link.pctOfSource : link.pctOfTarget;
+          const reasonText = isFrom2026 ? link.splitReason : link.mergeReason;
+          const targetSelection = isFrom2026
+            ? ({ side: '2035', id: link.targetId } as const)
+            : ({ side: '2026', id: link.sourceId } as const);
 
           return (
-            <button
+            <div
               key={`card-${link.id}`}
-              type="button"
-              onClick={() =>
-                onSelectNode(
-                  isFrom2026
-                    ? { side: '2035', id: link.targetId }
-                    : { side: '2026', id: link.sourceId },
-                )
-              }
-              className="flex flex-col justify-between rounded-2xl border border-white/[0.07] bg-white/[0.02] p-3.5 text-left transition-colors hover:border-white/[0.16] hover:bg-white/[0.045] cursor-pointer"
+              onClick={() => {
+                if (!canInlineEdit) {
+                  onSelectNode(targetSelection);
+                }
+              }}
+              className={`flex flex-col justify-between rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4 text-left transition-colors ${
+                canInlineEdit
+                  ? ''
+                  : 'hover:border-white/[0.16] hover:bg-white/[0.045] cursor-pointer'
+              }`}
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
@@ -1610,31 +1925,52 @@ function DesktopInspector({
                       style={{ backgroundColor: otherColor }}
                       aria-hidden="true"
                     />
-                    <span className="truncate text-sm font-semibold text-[#f7f8f8]">
+                    <span className="truncate text-sm sm:text-[15px] font-semibold text-[#f7f8f8]">
                       {other?.shortName}
                     </span>
                   </div>
                   <span
-                    className="tabular-nums text-sm font-semibold shrink-0"
+                    className="tabular-nums text-sm sm:text-[15px] font-semibold shrink-0"
                     style={{ color: otherColor }}
                   >
                     {link.points} %
                   </span>
                 </div>
-                <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#b4bac4]">
-                  {link.reason}
+                <p className="mt-2 text-sm leading-relaxed text-[#b4bac4]">
+                  <EditableText
+                    value={reasonText}
+                    multiline
+                    onCommit={(val) =>
+                      onUpdateTransitionReason(
+                        link.id,
+                        inspectedNode.side,
+                        val,
+                        {
+                          splitReason: link.splitReason,
+                          mergeReason: link.mergeReason,
+                        },
+                      )
+                    }
+                  />
                 </p>
               </div>
-              <div className="mt-2.5 flex items-center justify-between text-xs text-[#9ea4b0]">
+              <div className="mt-3 flex items-center justify-between text-xs text-[#9ea4b0]">
                 <span className="tabular-nums">
                   {pctShare} % dieses {isFrom2026 ? 'Quellmilieus' : 'Zukunftsblocks'}
                 </span>
-                <span className="inline-flex items-center gap-1 text-[#cbd5e1]">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectNode(targetSelection);
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg px-1.5 py-0.5 text-[#cbd5e1] hover:bg-white/[0.08] hover:text-white cursor-pointer transition-colors"
+                >
                   <span>Wechseln</span>
                   <ArrowLeftRight className="h-3 w-3" aria-hidden="true" />
-                </span>
+                </button>
               </div>
-            </button>
+            </div>
           );
         })}
       </div>

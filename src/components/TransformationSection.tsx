@@ -29,7 +29,7 @@ const CALC_STEP_ICONS = [Users, Cpu, Flame, TrendingUp];
 const DIMENSION_ICONS = [Box, Hash, GitFork, Compass, Scale];
 
 export function TransformationSection() {
-  const { content, updateSectionDraft } = useSiteContent();
+  const { content, updateSectionDraft, updateMilieu2035Field } = useSiteContent();
   const { transformation } = content;
   const milieus = content.milieus_2035.milieus;
   const [focus, setFocus] = useState<MatrixFocus>('both');
@@ -39,12 +39,7 @@ export function TransformationSection() {
     id: MilieuId,
     patch: Partial<{ shortName: string; share2035: number }>,
   ) => {
-    updateSectionDraft('milieus_2035', (p) => ({
-      ...p,
-      milieus: p.milieus.map((item) =>
-        item.id === id ? { ...item, ...patch } : item,
-      ),
-    }));
+    updateMilieu2035Field(id, patch);
   };
 
   const shareSegments = useMemo(
