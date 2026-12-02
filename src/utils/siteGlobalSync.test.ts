@@ -9,6 +9,7 @@ import {
   syncAllMilieuNamesAcrossSite,
   updateMilieu2026Globally,
   updateMilieu2035Globally,
+  upgradeLegacySiteContentDefaults,
 } from './siteGlobalSync.ts';
 
 test('updateMilieu2035Globally cascades name, shortName, colorHex, share2035 and resilienceScore globally', () => {
@@ -206,7 +207,8 @@ test('repairCorruptedSiteContent heals keystroke-cascade gibberish while keeping
   assert.ok(healedTr1?.splitReason.includes('spüren'));
 
   const healedTr2 = repaired.nextState.distribution.flowTransitions?.['c2026_adaptiv_pragmatisch->prekariat'];
-  assert.ok(healedTr2?.splitReason.includes('Vermögenspolster'));
+  assert.ok(healedTr2?.splitReason.includes('Erspartes'));
+  assert.equal(healedTr2?.splitReason.includes('setreitneirotfnukuz'), false);
 
   // Custom milieu names remain intact
   assert.equal(
@@ -325,5 +327,103 @@ test('syncAllMilieuNamesAcrossSite and repairCorruptedSiteContent align lingerin
 
   const thirdSync = syncAllMilieuNamesAcrossSite(firstPass.nextState);
   assert.equal(thirdSync.changedSections.length, 0);
+});
+
+test('upgradeLegacySiteContentDefaults upgrades legacy v1 boilerplate and shares while preserving custom names', () => {
+  const legacy = createDefaultSiteContent();
+  legacy.meta.navLinks = [
+    { href: '#modell-3d', label: '3D-Modell' },
+    { href: '#milieus-detail', label: 'Die 6 Milieus' },
+    { href: '#transformation', label: 'Transformation' },
+    { href: '#verteilung', label: 'Verteilung' },
+    { href: '#selbsttest', label: 'Selbsttest' },
+  ];
+  const oldShares: Record<string, number> = {
+    avantgarde: 13,
+    konservativ: 15,
+    digital_adaptiv: 12,
+    erodierte_mitte: 25,
+    senioren: 18,
+    prekariat: 17,
+  };
+  for (const m of legacy.milieus_2035.milieus) {
+    m.share2026 = oldShares[m.id];
+  }
+  legacy.distribution.causalShifts[0].transition = '16 % → 24 %';
+  legacy.distribution.causalShifts[1].transition = '20 % → 15 %';
+  legacy.distribution.causalShifts[2].transition = '13 % → 16 %';
+
+  // User already customized a milieu name -> must be preserved after upgrade!
+  const renamed = updateMilieu2035Globally(legacy, 'senioren', {
+    name: 'Ältere Generation 2035',
+    shortName: 'Ältere Generation',
+  }).nextState;
+
+  const upgraded = upgradeLegacySiteContentDefaults(renamed);
+  assert.equal(upgraded.meta.navLinks.length, 4);
+  assert.equal(
+    upgraded.milieus_2035.milieus.find((m) => m.id === 'senioren')?.name,
+    'Ältere Generation 2035',
+  );
+  assert.equal(
+    upgraded.milieus_2035.milieus.find((m) => m.id === 'senioren')?.share2026,
+    17,
+  );
+  assert.equal(
+    upgraded.milieus_2035.milieus.find((m) => m.id === 'erodierte_mitte')?.share2026,
+    24,
+  );
+  assert.equal(upgraded.distribution.causalShifts[0].transition, '17 % → 24 %');
+  assert.equal(upgraded.distribution.causalShifts[1].transition, '24 % → 15 %');
+  assert.equal(upgraded.distribution.causalShifts[2].transition, '14 % → 16 %');
+  assert.ok(
+    upgraded.distribution.causalShifts[0].question.includes('Ältere Generation'),
+  );
+});
+
+test('upgradeLegacySiteContentDefaults simplifies verbose v2 Firestore milieu prose & transformation cards while keeping custom names', () => {
+  const base = createDefaultSiteContent();
+  base.meta.heroShifts[0].title = 'Verdichtung der Lebenswelten';
+  base.meta.heroShifts[1].title = 'Neue Höhe: Krisenresilienz';
+  base.meta.heroShifts[2].title = 'Demografischer Kipp-Punkt';
+
+  base.transformation.arguments[0].title = 'Warum schrumpft die Zahl der Milieus von 10 auf 6?';
+  base.transformation.arguments[0].body =
+    'Im SINUS-Modell von 2026 existieren 10 fein ausdifferenzierte Lebenswelten...';
+  base.transformation.arguments[1].body =
+    'Eine zweidimensionale Darstellung (Geld/Bildung vs. Werte) reicht 2035 nicht mehr aus.';
+  base.transformation.arguments[2].body =
+    'Während sich die 10 Kreise 2026 stark überlappen, führen algorithmische Echokammern zu Gräben.';
+
+  const m0 = base.milieus_2035.milieus.find((m) => m.id === 'avantgarde')!;
+  m0.detailedProfile = 'Hochgebildete Akademiker und Unternehmer profitieren massiv...';
+  const m5 = base.milieus_2035.milieus.find((m) => m.id === 'prekariat')!;
+  m5.detailedProfile = 'Am unteren Ende des sozialen Raums konzentrieren sich Haushalte...';
+
+  base.distribution.causalShifts[2].question =
+    'Warum wächst das „Abgehängte überfordertes Milieu“ auf 16 %?';
+
+  const renamed = updateMilieu2035Globally(base, 'prekariat', {
+    name: 'überfordertes Milieu',
+    shortName: 'überfordertes Milieu',
+  }).nextState;
+
+  const upgraded = upgradeLegacySiteContentDefaults(renamed);
+  assert.equal(upgraded.meta.heroShifts[0].title, 'Weniger, aber schärfere Gruppen');
+  assert.ok(upgraded.transformation.arguments[0].body.includes('Freizeit- und Konsumstile'));
+  assert.ok(
+    upgraded.milieus_2035.milieus
+      .find((m) => m.id === 'avantgarde')
+      ?.detailedProfile.includes('gibt 2035 oft den Ton an'),
+  );
+  assert.ok(
+    upgraded.milieus_2035.milieus
+      .find((m) => m.id === 'prekariat')
+      ?.detailedProfile.includes('Haushalte ohne finanzielle Polster'),
+  );
+  assert.equal(
+    upgraded.distribution.causalShifts[2].question,
+    'Warum wächst die Gruppe „überfordertes Milieu“ auf 16 %?',
+  );
 });
 

@@ -1647,7 +1647,7 @@ export function MilieuFlowDiagram({
 
               {summary && (
                 <p className="text-sm leading-relaxed text-[#cbd5e1]">
-                  <span className="font-semibold text-[#f7f8f8]">Wieso jetzt so? </span>
+                  <span className="font-semibold text-[#f7f8f8]">Kurz erklärt: </span>
                   {mobileDirection === '2026_to_2035' ? (
                     <EditableText
                       value={summary}
@@ -1805,7 +1805,7 @@ export function MilieuFlowDiagram({
   return (
     <section
       id="aufspaltung"
-      className="section-anchor border-t border-white/[0.07] py-16 sm:py-22"
+      className="section-anchor border-t border-white/[0.07] py-6 sm:py-10"
     >
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
         {cardContent}
@@ -1965,7 +1965,7 @@ function DesktopInspector({
 
       {summary && (
         <p className="mt-2.5 max-w-4xl text-sm sm:text-[15px] leading-relaxed text-[#cbd5e1]">
-          <span className="font-semibold text-[#f7f8f8]">Wieso jetzt so? </span>
+          <span className="font-semibold text-[#f7f8f8]">Kurz erklärt: </span>
           {isFrom2026 ? (
             <EditableText
               value={summary}

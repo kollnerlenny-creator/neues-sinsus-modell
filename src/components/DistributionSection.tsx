@@ -1,7 +1,9 @@
 import {
   ArrowRight,
+  BookOpen,
   ChevronDown,
   Cpu,
+  ExternalLink,
   Flame,
   GitMerge,
   Layers,
@@ -50,7 +52,7 @@ export function DistributionSection() {
   return (
     <section
       id="verteilung"
-      className="section-anchor border-t border-white/[0.07] py-20 sm:py-28"
+      className="section-anchor border-t border-white/[0.07] py-8 sm:py-12"
     >
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
         <motion.div
@@ -726,6 +728,103 @@ export function DistributionSection() {
               </strong>
             </div>
           </div>
+        </motion.div>
+
+        {/* Sources & Data Foundation Card */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.08 }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          data-testid="distribution-sources"
+          className="linear-fade-window mt-8 overflow-hidden rounded-3xl p-6 sm:p-8"
+        >
+          <div className="flex items-start gap-3.5 border-b border-white/[0.08] pb-4">
+            <div
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border"
+              style={{
+                borderColor: hexToRgba(PASTEL_MINT, 0.32),
+                backgroundColor: hexToRgba(PASTEL_MINT, 0.1),
+                color: PASTEL_MINT,
+              }}
+            >
+              <BookOpen className="h-4.5 w-4.5" aria-hidden="true" />
+            </div>
+            <div>
+              <h3 className="font-display text-lg sm:text-xl font-semibold text-[#f7f8f8]">
+                Quellen &amp; Datengrundlage
+              </h3>
+              <p className="mt-1 text-sm text-[#9ea4b0]">
+                Worauf sich die Prognose-Zahlen und Verschiebungen von 2026 nach 2035 stützen
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4 sm:p-5">
+              <a
+                href="https://www.destatis.de/DE/Themen/Gesellschaft-Bevoelkerung/Bevoelkerung/Vorausberechnung-Bevoelkerung/_inhalt.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#f7f8f8] hover:text-[#7BE0B8] transition-colors"
+              >
+                <span>Statistisches Bundesamt (Destatis)</span>
+                <ExternalLink className="h-3.5 w-3.5 text-[#9ea4b0]" aria-hidden="true" />
+              </a>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#b4bac4]">
+                15. koordinierte Bevölkerungsvorausberechnung &amp; Mikrozensus: Grundlage für den starken Anstieg der Altersgruppe 65+ (ca. 27 % im Jahr 2035 durch die Babyboomer-Jahrgänge 1955–1969).
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4 sm:p-5">
+              <a
+                href="https://www.sinus-institut.de/sinus-milieus"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#f7f8f8] hover:text-[#7BE0B8] transition-colors"
+              >
+                <span>SINUS-Institut Deutschland (2024 / 2025)</span>
+                <ExternalLink className="h-3.5 w-3.5 text-[#9ea4b0]" aria-hidden="true" />
+              </a>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#b4bac4]">
+                Basismodell der 10 klassischen Sinus-Milieus in Deutschland (je ca. 8–12 % Bevölkerungsanteil) sowie deren Grundachsen zu sozialer Lage und Werteorientierung.
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4 sm:p-5">
+              <a
+                href="https://www.iab.de"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#f7f8f8] hover:text-[#7BE0B8] transition-colors"
+              >
+                <span>IAB &amp; OECD · Arbeitsmarkt &amp; KI-Wandel</span>
+                <ExternalLink className="h-3.5 w-3.5 text-[#9ea4b0]" aria-hidden="true" />
+              </a>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#b4bac4]">
+                Forschungen des Instituts für Arbeitsmarkt- und Berufsforschung (IAB) und der OECD zum Wandel von Routine- und Büroberufen durch KI sowie wachsender Nachfrage nach digitalen Fachkräften.
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4 sm:p-5">
+              <a
+                href="https://www.diw.de/de/diw_01.c.883398.de/themen_nachrichten/energie_und_klima.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#f7f8f8] hover:text-[#7BE0B8] transition-colors"
+              >
+                <span>DIW Berlin · Wohn-, Energie- &amp; Klimakosten</span>
+                <ExternalLink className="h-3.5 w-3.5 text-[#9ea4b0]" aria-hidden="true" />
+              </a>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#b4bac4]">
+                Analysen des Deutschen Instituts für Wirtschaftsforschung zur ungleichen Belastung durch Mieten, Heizkosten und CO₂-Preise bei Haushalten ohne eigene Rücklagen oder Eigentum.
+              </p>
+            </div>
+          </div>
+
+          <p className="mt-4 border-t border-white/[0.07] pt-4 text-xs sm:text-sm leading-relaxed text-[#9ea4b0]">
+            Hinweis zur Einordnung: Die Prozentwerte für 2035 (6 Gruppen, Summe 100 %) sind ein anschauliches Prognose- und Unterrichtsmodell auf Basis dieser Realdaten – keine offizielle amtliche Vorausberechnung des SINUS-Instituts.
+          </p>
         </motion.div>
       </div>
     </section>

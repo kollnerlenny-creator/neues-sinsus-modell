@@ -1,10 +1,8 @@
 import {
   ArrowUpRight,
-  Briefcase,
   ChevronDown,
   GitBranch,
   ShieldCheck,
-  Swords,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
@@ -63,7 +61,7 @@ export function MilieusGridSection({
   return (
     <section
       id="milieus-detail"
-      className="section-anchor border-t border-white/[0.07] py-20 sm:py-28"
+      className="section-anchor border-t border-white/[0.07] py-8 sm:py-12"
     >
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
         <motion.div
@@ -114,7 +112,7 @@ export function MilieusGridSection({
             data-testid="toggle-all-milieus-btn"
             className="self-start lg:self-auto rounded-full border border-white/[0.14] bg-white/[0.04] px-4.5 py-2.5 text-sm font-medium text-[#e2e8f0] hover:bg-white/[0.09] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
           >
-            {allExpanded ? 'Kompaktansicht' : 'Alle Vertiefungen öffnen'}
+            {allExpanded ? 'Details ausblenden' : 'Alle Details öffnen'}
           </button>
         </motion.div>
 
@@ -362,46 +360,6 @@ export function MilieusGridSection({
                             </p>
                           </div>
 
-                          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 border-t border-white/[0.07] pt-4">
-                            <div>
-                              <div className="flex items-center gap-2 text-sm font-semibold text-[#f7f8f8]">
-                                <Briefcase
-                                  className="h-4 w-4 text-[#8a8f98]"
-                                  aria-hidden="true"
-                                />
-                                <span>Typische Lebensrealität</span>
-                              </div>
-                              <p className="mt-1.5 text-sm leading-relaxed text-[#9ea4b0]">
-                                <EditableText
-                                  value={m.everydayExamples}
-                                  multiline
-                                  onCommit={(val) =>
-                                    updateMilieu(m.id, {
-                                      everydayExamples: val,
-                                    })
-                                  }
-                                />
-                              </p>
-                            </div>
-                            <div>
-                              <div className="flex items-center gap-2 text-sm font-semibold text-[#f7f8f8]">
-                                <Swords
-                                  className="h-4 w-4 text-[#8a8f98]"
-                                  aria-hidden="true"
-                                />
-                                <span>Gesellschaftliche Konfliktlinie</span>
-                              </div>
-                              <p className="mt-1.5 text-sm leading-relaxed text-[#9ea4b0]">
-                                <EditableText
-                                  value={m.conflictLine}
-                                  multiline
-                                  onCommit={(val) =>
-                                    updateMilieu(m.id, { conflictLine: val })
-                                  }
-                                />
-                              </p>
-                            </div>
-                          </div>
                         </div>
                       </motion.div>
                     )}
@@ -418,8 +376,8 @@ export function MilieusGridSection({
                   >
                     <span>
                       {isExpanded
-                        ? 'Vertiefung einklappen'
-                        : 'Resilienz & Alltag einblenden'}
+                        ? 'Weniger anzeigen'
+                        : 'Details einblenden'}
                     </span>
                     <ChevronDown
                       className={`h-4 w-4 transition-transform duration-200 ${

@@ -25,6 +25,7 @@ import {
   repairCorruptedSiteContent,
   updateMilieu2026Globally,
   updateMilieu2035Globally,
+  upgradeLegacySiteContentDefaults,
 } from '../utils/siteGlobalSync';
 import { auth } from '../firebase';
 import {
@@ -130,7 +131,10 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   const repairNoticeShownRef = useRef(false);
 
   const repairResult = useMemo(
-    () => repairCorruptedSiteContent(rawPublishedContent),
+    () =>
+      repairCorruptedSiteContent(
+        upgradeLegacySiteContentDefaults(rawPublishedContent),
+      ),
     [rawPublishedContent],
   );
   const publishedContent = repairResult.nextState;

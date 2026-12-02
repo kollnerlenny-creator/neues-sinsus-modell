@@ -2,13 +2,23 @@ import { Menu, Share2, X } from 'lucide-react';
 import { motion, useScroll } from 'motion/react';
 import { useState } from 'react';
 import { useSiteContent } from '../context/ContentContext';
+import {
+  resolveWorkspaceViewFromHref,
+  type WorkspaceView,
+} from '../types/workspace';
 import { EditableText } from './EditableText';
 
 interface NavbarProps {
+  activeView: WorkspaceView;
+  onSelectView: (view: WorkspaceView) => void;
   onOpenShare: () => void;
 }
 
-export function Navbar({ onOpenShare }: NavbarProps) {
+export function Navbar({
+  activeView,
+  onSelectView,
+  onOpenShare,
+}: NavbarProps) {
   const { content, isAdminEditMode, updateSectionDraft } = useSiteContent();
   const { meta } = content;
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -31,6 +41,11 @@ export function Navbar({ onOpenShare }: NavbarProps) {
         {/* Zone 1: Single-line Brand Wordmark */}
         <a
           href="#einstieg"
+          onClick={(e) => {
+            e.preventDefault();
+            onSelectView('3d');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
           className="font-display text-[15px] font-semibold tracking-tight text-[#f7f8f8] whitespace-nowrap shrink-0 pl-1 hover:text-white transition-colors"
         >
           <EditableText
@@ -44,27 +59,40 @@ export function Navbar({ onOpenShare }: NavbarProps) {
         {/* Zone 2: Clean single-line navigation links */}
         <nav
           aria-label="Hauptnavigation"
-          className="hidden md:flex items-center gap-7 text-sm font-medium text-[#9ea4b0]"
+          className="hidden md:flex items-center gap-6 lg:gap-7 text-sm font-medium text-[#9ea4b0]"
         >
-          {meta.navLinks.map((link, idx) => (
-            <a
-              key={`${link.href}-${idx}`}
-              href={link.href}
-              className="whitespace-nowrap shrink-0 py-1 hover:text-[#f7f8f8] transition-colors duration-150"
-            >
-              <EditableText
-                value={link.label}
-                onCommit={(val) =>
-                  updateSectionDraft('meta', (p) => ({
-                    ...p,
-                    navLinks: p.navLinks.map((l, i) =>
-                      i === idx ? { ...l, label: val } : l,
-                    ),
-                  }))
-                }
-              />
-            </a>
-          ))}
+          {meta.navLinks.map((link, idx) => {
+            const targetView = resolveWorkspaceViewFromHref(link.href);
+            const isActive = activeView === targetView;
+            return (
+              <a
+                key={`${link.href}-${idx}`}
+                href={link.href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onSelectView(targetView);
+                }}
+                aria-current={isActive ? 'page' : undefined}
+                className={`whitespace-nowrap shrink-0 py-1 transition-colors duration-150 ${
+                  isActive
+                    ? 'text-[#f7f8f8] font-semibold'
+                    : 'text-[#9ea4b0] hover:text-[#f7f8f8]'
+                }`}
+              >
+                <EditableText
+                  value={link.label}
+                  onCommit={(val) =>
+                    updateSectionDraft('meta', (p) => ({
+                      ...p,
+                      navLinks: p.navLinks.map((l, i) =>
+                        i === idx ? { ...l, label: val } : l,
+                      ),
+                    }))
+                  }
+                />
+              </a>
+            );
+          })}
         </nav>
 
         {/* Zone 3: Share + 1 primary CTA + mobile menu toggle */}
@@ -81,6 +109,10 @@ export function Navbar({ onOpenShare }: NavbarProps) {
 
           <a
             href="#selbsttest"
+            onClick={(e) => {
+              e.preventDefault();
+              onSelectView('selftest');
+            }}
             className="inline-flex items-center justify-center rounded-full bg-[#f7f8f8] px-4 sm:px-5 py-2 text-[13px] font-semibold text-[#040406] hover:bg-white transition-colors whitespace-nowrap shrink-0 shadow-sm"
           >
             <EditableText
@@ -109,26 +141,39 @@ export function Navbar({ onOpenShare }: NavbarProps) {
           className="pointer-events-auto mx-auto mt-2 max-w-[1220px] rounded-2xl border border-white/[0.1] bg-[#0a0b0e]/98 p-2.5 shadow-2xl md:hidden"
         >
           <div className="flex flex-col gap-1">
-            {meta.navLinks.map((link, idx) => (
-              <a
-                key={`${link.href}-${idx}`}
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                className="rounded-xl px-4 py-3 text-[15px] font-medium text-[#cbd5e1] hover:bg-white/[0.06] hover:text-[#f7f8f8]"
-              >
-                <EditableText
-                  value={link.label}
-                  onCommit={(val) =>
-                    updateSectionDraft('meta', (p) => ({
-                      ...p,
-                      navLinks: p.navLinks.map((l, i) =>
-                        i === idx ? { ...l, label: val } : l,
-                      ),
-                    }))
-                  }
-                />
-              </a>
-            ))}
+            {meta.navLinks.map((link, idx) => {
+              const targetView = resolveWorkspaceViewFromHref(link.href);
+              const isActive = activeView === targetView;
+              return (
+                <a
+                  key={`${link.href}-${idx}`}
+                  href={link.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setMobileOpen(false);
+                    onSelectView(targetView);
+                  }}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`rounded-xl px-4 py-3 text-[15px] font-medium transition-colors ${
+                    isActive
+                      ? 'bg-white/[0.08] text-[#f7f8f8] font-semibold'
+                      : 'text-[#cbd5e1] hover:bg-white/[0.06] hover:text-[#f7f8f8]'
+                  }`}
+                >
+                  <EditableText
+                    value={link.label}
+                    onCommit={(val) =>
+                      updateSectionDraft('meta', (p) => ({
+                        ...p,
+                        navLinks: p.navLinks.map((l, i) =>
+                          i === idx ? { ...l, label: val } : l,
+                        ),
+                      }))
+                    }
+                  />
+                </a>
+              );
+            })}
             <button
               type="button"
               onClick={() => {

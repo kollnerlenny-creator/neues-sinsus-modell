@@ -352,6 +352,7 @@ const MILIEU_2026_DEFAULT_ALIASES: Record<
   ],
   c2026_performer: [
     { from: 'Milieus der Performer', target: 'name' },
+    { from: 'Performern', target: 'shortName' },
   ],
   c2026_expeditiv: [
     { from: 'Expeditiven Milieus', target: 'name' },
@@ -1071,6 +1072,7 @@ function hasMirroredArtifact(token: string): boolean {
 export function isCorruptedText(
   value: string,
   knownCustomLabels: Set<string> = new Set(),
+  defaultWords: Set<string> = new Set(),
 ): boolean {
   if (!value || typeof value !== 'string') return false;
   const tokens = value.split(/[\s"',.;:!?()[\]{}]+/).filter(Boolean);
@@ -1093,7 +1095,15 @@ export function isCorruptedText(
       const gluedLeft = charBefore !== '' && /\p{L}/u.test(charBefore);
       const gluedRight = charAfter !== '' && /\p{L}/u.test(charAfter);
       if (gluedLeft || gluedRight) {
-        return true;
+        // Extract full surrounding token; if it's a verbatim default German word (e.g. "Vermögensaufbau"), it's not corruption
+        let start = idx;
+        while (start > 0 && /[\p{L}\p{N}-]/u.test(value[start - 1])) start--;
+        let end = idx + custom.length;
+        while (end < value.length && /[\p{L}\p{N}-]/u.test(value[end])) end++;
+        const surroundingToken = value.slice(start, end).toLowerCase();
+        if (!defaultWords.has(surroundingToken)) {
+          return true;
+        }
       }
       searchFrom = idx + custom.length;
     }
@@ -1199,17 +1209,20 @@ function isCorruptedMilieuLabel(
 function collectCustomSubWords(
   state: SiteContentState,
   defaults: SiteContentState,
+  defaultWords: Set<string> = collectDefaultWords(defaults),
 ): Set<string> {
-  const defaultWords = collectDefaultWords(defaults);
+  const defaultWordList = Array.from(defaultWords);
   const subWords = new Set<string>();
   const scan = (s: string) => {
     if (!s) return;
     for (const part of s.split(/[\s"',.;:!?()[\]{}-]+/)) {
+      const lower = part.toLowerCase();
       if (
         part.length >= 6 &&
         !hasMirroredArtifact(part) &&
         !/\p{Ll}{2,}\p{Lu}/u.test(part) &&
-        !defaultWords.has(part.toLowerCase())
+        !defaultWords.has(lower) &&
+        !defaultWordList.some((dw) => dw.startsWith(lower))
       ) {
         subWords.add(part);
       }
@@ -1267,6 +1280,7 @@ function repairNodeAgainstDefault<T>(
   current: T,
   fallback: T,
   knownCustomTokens: Set<string>,
+  defaultWords: Set<string>,
   activeRenamePairs: Array<{ from: string; to: string }>,
   corruptedCleanupPairs: Array<{ from: string; to: string }>,
   currentKey?: string,
@@ -1279,7 +1293,7 @@ function repairNodeAgainstDefault<T>(
       corruptedCleanupPairs.length > 0
         ? replacePairInString(current, corruptedCleanupPairs)
         : current;
-    if (isCorruptedText(cleaned, knownCustomTokens)) {
+    if (isCorruptedText(cleaned, knownCustomTokens, defaultWords)) {
       const cleanFallback =
         typeof fallback === 'string' && fallback.length > 0 ? fallback : cleaned;
       const reApplied =
@@ -1302,6 +1316,7 @@ function repairNodeAgainstDefault<T>(
         item,
         fbArr[idx] ?? fbArr[0],
         knownCustomTokens,
+        defaultWords,
         activeRenamePairs,
         corruptedCleanupPairs,
       );
@@ -1326,6 +1341,7 @@ function repairNodeAgainstDefault<T>(
         v,
         fbObj[k],
         knownCustomTokens,
+        defaultWords,
         activeRenamePairs,
         corruptedCleanupPairs,
         k,
@@ -1359,7 +1375,8 @@ export function repairCorruptedSiteContent(
   const nextState = structuredClone(state);
   const repairedSet = new Set<ContentSectionId>();
   let repairedCount = 0;
-  const customSubWords = collectCustomSubWords(nextState, defaults);
+  const defaultWords = collectDefaultWords(defaults);
+  const customSubWords = collectCustomSubWords(nextState, defaults, defaultWords);
   const corruptedCleanupPairs: Array<{ from: string; to: string }> = [];
 
   // 1. Heal milieu names/shortNames themselves if they contain mirrored gibberish, camelCase splices, or broken stems
@@ -1447,6 +1464,7 @@ export function repairCorruptedSiteContent(
       nextState[sec],
       defaults[sec],
       knownCustomTokens,
+      defaultWords,
       activeRenamePairs,
       corruptedCleanupPairs,
     );
@@ -1465,7 +1483,7 @@ export function repairCorruptedSiteContent(
         corruptedCleanupPairs.length > 0
           ? replacePairInString(m.splitSummary, corruptedCleanupPairs)
           : m.splitSummary;
-      if (isCorruptedText(cleaned, knownCustomTokens)) {
+      if (isCorruptedText(cleaned, knownCustomTokens, defaultWords)) {
         const fallback = MILIEU_2026_SPLIT_SUMMARY[m.id as ClassicMilieu2026Id];
         if (fallback) {
           m.splitSummary = replacePairInString(fallback, activeRenamePairs);
@@ -1485,7 +1503,7 @@ export function repairCorruptedSiteContent(
         corruptedCleanupPairs.length > 0
           ? replacePairInString(m.mergeSummary, corruptedCleanupPairs)
           : m.mergeSummary;
-      if (isCorruptedText(cleaned, knownCustomTokens)) {
+      if (isCorruptedText(cleaned, knownCustomTokens, defaultWords)) {
         const fallback = MILIEU_2035_MERGE_SUMMARY[m.id];
         if (fallback) {
           m.mergeSummary = replacePairInString(fallback, activeRenamePairs);
@@ -1509,7 +1527,7 @@ export function repairCorruptedSiteContent(
           corruptedCleanupPairs.length > 0
             ? replacePairInString(cur.splitReason, corruptedCleanupPairs)
             : cur.splitReason;
-        if (isCorruptedText(cleaned, knownCustomTokens)) {
+        if (isCorruptedText(cleaned, knownCustomTokens, defaultWords)) {
           cur.splitReason = replacePairInString(tr.splitReason, activeRenamePairs);
           repairedSet.add('distribution');
           repairedCount++;
@@ -1524,7 +1542,7 @@ export function repairCorruptedSiteContent(
           corruptedCleanupPairs.length > 0
             ? replacePairInString(cur.mergeReason, corruptedCleanupPairs)
             : cur.mergeReason;
-        if (isCorruptedText(cleaned, knownCustomTokens)) {
+        if (isCorruptedText(cleaned, knownCustomTokens, defaultWords)) {
           cur.mergeReason = replacePairInString(tr.mergeReason, activeRenamePairs);
           repairedSet.add('distribution');
           repairedCount++;
@@ -1549,4 +1567,242 @@ export function repairCorruptedSiteContent(
     repairedSections: Array.from(repairedSet),
     repairedCount,
   };
+}
+
+const LEGACY_META_EXACT: Partial<
+  Record<
+    | 'heroLead'
+    | 'stageEyebrow'
+    | 'stageDescription'
+    | 'gridEyebrow'
+    | 'gridDescription'
+    | 'flowHeadline'
+    | 'flowDescription',
+    string
+  >
+> = {
+  heroLead:
+    'Zehn vertraute Lebenswelten lösen sich auf. KI-Automatisierung, Klimakosten und der Renteneintritt der Babyboomer spalten das Land in sechs schwebende Ebenen der Zukunftsfähigkeit.',
+  stageEyebrow: '01 · Interaktives Raummodell · 2026 vs. 2035',
+  stageDescription:
+    'Drehe den sozialen Raum frei um alle Achsen und vergleiche die 10 klassischen Lebenswelten 2026 mit 6 Zukunfts-Blöcken 2035.',
+  gridEyebrow: '02 · Strukturprofil 2035 · Sechs verdichtete Lebenswelten',
+  gridDescription:
+    'Kompakte Übersicht aller sechs Zukunfts-Blöcke nach Bevölkerungsanteil und Krisenresilienz – vertiefende Profile lassen sich gezielt einblenden.',
+  flowHeadline:
+    'Aufspaltung & Verschmelzung: Wie aus 10 Milieus (2026) 6 Blöcke (2035) werden',
+  flowDescription:
+    'Fahre über ein Milieu oder klicke es an, um zu verfolgen, wohin sich Lebenswelten aufspalten und woraus die sechs Zukunftsblöcke entstehen.',
+};
+
+const LEGACY_TRANSFORMATION_EXACT = {
+  eyebrow: '03 · Soziologische Analyse · Strukturwandel 2026 → 2035',
+  headline: 'Vom 2D-Überlappungsmodell zur schwebenden 3D-Polarisierung',
+  description:
+    'Warum sich die zehn Lebenswelten der Gegenwart bis 2035 durch KI, Klimakosten und Demografie zu sechs scharf getrennten Strukturblöcken verdichten.',
+  arg0Title: 'Verdichtung statt Vielfalt: Aus 10 werden 6 Strukturblöcke',
+  arg1Title: 'Die neue Z-Achse: Resilienz wird zur Überlebensfrage',
+  arg2Title: 'Polarisierung der Kräfte: Auseinanderdriften der Mitte',
+};
+
+const LEGACY_HERO_SHIFT_TITLES = [
+  'Verdichtung der Lebenswelten',
+  'Neue Höhe: Krisenresilienz',
+  'Demografischer Kipp-Punkt',
+];
+
+const LEGACY_MILIEU_PROSE_MARKERS = [
+  'Hochgebildete Akademiker und Unternehmer',
+  'Hier versammelt sich die klassische',
+  'verkörpert die pragmatischen Gewinner',
+  'Die einstige Stabilitätsachse',
+  'Mit dem vollständigen Renteneintritt',
+  'Am unteren Ende des sozialen Raums',
+  'Durch KI-Automatisierung in klassischen Büro-',
+  'Immobilien- und Vermögensbesitzer',
+  'Fachkräfte, die KI-Tools souverän',
+  'Demografisch die größte Wählergruppe',
+  'Beschäftigte in schlecht bezahlten',
+  'Obwohl erhebliches Privat- und Immobilienvermögen',
+  'Mit einer Resilienz von 80/100 schwebt',
+  'Die niedrige Flughöhe (32/100)',
+  'Trotz hoher politischer Sichtbarkeit',
+  'Mit nur 12/100 Resilienz ruht',
+  'Zusammenschluss des Postmateriellen',
+  'Verschmelzung aus dem Postmateriellen',
+  'Fortführung des Konservativ-Gehobenen',
+  'Zusammenschluss aus dem Milieu der Performer',
+  'Rest der ehemaligen Adaptiv-Pragmatischen',
+  'Starkes Wachstum des Traditionellen Milieus',
+  'Prekäres Milieu plus Absteiger',
+];
+
+function containsLegacyMarker(text: string): boolean {
+  return LEGACY_MILIEU_PROSE_MARKERS.some((marker) => text.includes(marker));
+}
+
+const LEGACY_SHARE2026_MAP: Record<MilieuId, number> = {
+  avantgarde: 13,
+  konservativ: 15,
+  digital_adaptiv: 12,
+  erodierte_mitte: 25,
+  senioren: 18,
+  prekariat: 17,
+};
+
+const LEGACY_DISTRIBUTION_EXACT = {
+  eyebrow: '04 · Mathematische & Soziologische Logik · Kausalketten 2026 → 2035',
+  headline: 'Wie kommt die Prozentverteilung 2035 zustande?',
+  description:
+    'Im SINUS-Modell 2026 verteilen sich 10 Milieus relativ gleichmäßig (8–12 %). Bis 2035 verschieben Demografie, KI-Automatisierung und Klimakosten die Gewichte zu sechs klar abgegrenzten Blöcken.',
+  shiftTransitions: ['16 % → 24 %', '20 % → 15 %', '13 % → 16 %'],
+};
+
+/**
+ * Upgrades exact legacy v1/v2 default boilerplate & inconsistent baseline shares
+ * on loaded CMS documents while leaving custom milieu names and user-edited
+ * texts untouched.
+ */
+export function upgradeLegacySiteContentDefaults(
+  state: SiteContentState,
+): SiteContentState {
+  const defaults = createDefaultSiteContent();
+  const next = structuredClone(state);
+  let touched = false;
+
+  // 1. Upgrade legacy 5-item navLinks including #transformation/#verteilung to new top-tab set
+  if (
+    next.meta.navLinks.length === 5 &&
+    next.meta.navLinks[0]?.href === '#modell-3d' &&
+    next.meta.navLinks[1]?.href === '#milieus-detail' &&
+    next.meta.navLinks[2]?.href === '#transformation' &&
+    next.meta.navLinks[3]?.href === '#verteilung' &&
+    next.meta.navLinks[4]?.href === '#selbsttest'
+  ) {
+    next.meta.navLinks = structuredClone(defaults.meta.navLinks);
+    touched = true;
+  }
+
+  for (const [key, oldVal] of Object.entries(LEGACY_META_EXACT)) {
+    const k = key as keyof typeof LEGACY_META_EXACT;
+    if (next.meta[k] === oldVal) {
+      next.meta[k] = defaults.meta[k] as never;
+      touched = true;
+    }
+  }
+
+  if (
+    next.meta.heroShifts.length === 3 &&
+    next.meta.heroShifts.every((s, idx) => s.title === LEGACY_HERO_SHIFT_TITLES[idx])
+  ) {
+    next.meta.heroShifts = structuredClone(defaults.meta.heroShifts);
+    touched = true;
+  }
+
+  // 2. Align legacy inconsistent 2026 baseline shares ([13,15,12,25,18,17]) to exact flow math ([19,14,12,24,17,14])
+  const allLegacyShares = next.milieus_2035.milieus.every(
+    (m) => m.share2026 === LEGACY_SHARE2026_MAP[m.id],
+  );
+  if (allLegacyShares) {
+    for (const m of next.milieus_2035.milieus) {
+      const def = defaults.milieus_2035.milieus.find((d) => d.id === m.id);
+      if (def) {
+        m.share2026 = def.share2026;
+      }
+    }
+    touched = true;
+  }
+
+  // 2b. Upgrade legacy academic 2035 milieu prose fields while keeping custom names, colors & metrics intact
+  for (const m of next.milieus_2035.milieus) {
+    const def = defaults.milieus_2035.milieus.find((d) => d.id === m.id);
+    if (!def) continue;
+    if (containsLegacyMarker(m.causalChainSummary)) {
+      m.causalChainSummary = def.causalChainSummary;
+      touched = true;
+    }
+    if (containsLegacyMarker(m.detailedProfile)) {
+      m.detailedProfile = def.detailedProfile;
+      touched = true;
+    }
+    if (containsLegacyMarker(m.resilienceMechanism)) {
+      m.resilienceMechanism = def.resilienceMechanism;
+      touched = true;
+    }
+    if (containsLegacyMarker(m.originFrom2026)) {
+      m.originFrom2026 = def.originFrom2026;
+      touched = true;
+    }
+  }
+
+  // 3. Upgrade legacy Transformation header & unedited v1/v2 academic argument cards
+  if (next.transformation.eyebrow === LEGACY_TRANSFORMATION_EXACT.eyebrow) {
+    next.transformation.eyebrow = defaults.transformation.eyebrow;
+    touched = true;
+  }
+  if (next.transformation.headline === LEGACY_TRANSFORMATION_EXACT.headline) {
+    next.transformation.headline = defaults.transformation.headline;
+    touched = true;
+  }
+  if (next.transformation.description === LEGACY_TRANSFORMATION_EXACT.description) {
+    next.transformation.description = defaults.transformation.description;
+    touched = true;
+  }
+  const hasLegacyArgsV1 =
+    next.transformation.arguments.length === 3 &&
+    next.transformation.arguments[0].title === LEGACY_TRANSFORMATION_EXACT.arg0Title &&
+    next.transformation.arguments[1].title === LEGACY_TRANSFORMATION_EXACT.arg1Title &&
+    next.transformation.arguments[2].title === LEGACY_TRANSFORMATION_EXACT.arg2Title;
+  const hasLegacyArgsV2 =
+    next.transformation.arguments.length === 3 &&
+    next.transformation.arguments[0].body.includes('fein ausdifferenzierte Lebenswelten') &&
+    next.transformation.arguments[1].body.includes('zweidimensionale Darstellung') &&
+    next.transformation.arguments[2].body.includes('algorithmische Echokammern');
+  if (hasLegacyArgsV1 || hasLegacyArgsV2) {
+    next.transformation.arguments = structuredClone(defaults.transformation.arguments);
+    touched = true;
+  }
+
+  // 4. Upgrade legacy Distribution copy & old inconsistent shift numbers (16->24, 20->15, 13->16)
+  if (next.distribution.eyebrow === LEGACY_DISTRIBUTION_EXACT.eyebrow) {
+    next.distribution.eyebrow = defaults.distribution.eyebrow;
+    touched = true;
+  }
+  if (next.distribution.headline === LEGACY_DISTRIBUTION_EXACT.headline) {
+    next.distribution.headline = defaults.distribution.headline;
+    touched = true;
+  }
+  if (next.distribution.description === LEGACY_DISTRIBUTION_EXACT.description) {
+    next.distribution.description = defaults.distribution.description;
+    touched = true;
+  }
+  if (
+    next.distribution.causalShifts.length >= 4 &&
+    next.distribution.causalShifts[0].transition === LEGACY_DISTRIBUTION_EXACT.shiftTransitions[0] &&
+    next.distribution.causalShifts[1].transition === LEGACY_DISTRIBUTION_EXACT.shiftTransitions[1] &&
+    next.distribution.causalShifts[2].transition === LEGACY_DISTRIBUTION_EXACT.shiftTransitions[2]
+  ) {
+    next.distribution.causalShifts = structuredClone(defaults.distribution.causalShifts);
+    touched = true;
+  } else if (next.distribution.causalShifts.length >= 3) {
+    // Fix awkward article phrasing ("die „...", "das „Abgehängte ...") so custom milieu names sound natural
+    if (next.distribution.causalShifts[0].question.startsWith('Warum wächst die „')) {
+      next.distribution.causalShifts[0].question = defaults.distribution.causalShifts[0].question;
+      touched = true;
+    }
+    if (next.distribution.causalShifts[1].question.startsWith('Warum schrumpft die „')) {
+      next.distribution.causalShifts[1].question = defaults.distribution.causalShifts[1].question;
+      touched = true;
+    }
+    if (
+      next.distribution.causalShifts[2].question.startsWith('Warum wächst das „Abgehängte ') ||
+      next.distribution.causalShifts[2].question.startsWith('Warum wächst das „')
+    ) {
+      next.distribution.causalShifts[2].question = defaults.distribution.causalShifts[2].question;
+      touched = true;
+    }
+  }
+
+  if (!touched) return next;
+  return syncAllMilieuNamesAcrossSite(next).nextState;
 }

@@ -1,19 +1,24 @@
-import { ArrowDown, Compass, Layers, MoveVertical, Users } from 'lucide-react';
+import { ArrowRight, Compass, Layers, MoveVertical, Users } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useSiteContent } from '../context/ContentContext';
+import type { WorkspaceView } from '../types/workspace';
 import { PASTEL_MINT, hexToRgba, toPastelHex } from '../utils/pastelColor';
 import { EditableText } from './EditableText';
 
 const SHIFT_ICONS = [Layers, MoveVertical, Users];
 
-export function HeroHookSection() {
+interface HeroHookSectionProps {
+  onSelectView: (view: WorkspaceView) => void;
+}
+
+export function HeroHookSection({ onSelectView }: HeroHookSectionProps) {
   const { content, updateSectionDraft } = useSiteContent();
   const { meta } = content;
 
   return (
     <section
       id="einstieg"
-      className="section-anchor relative flex flex-col justify-center overflow-hidden pt-12 pb-14 sm:pt-18 sm:pb-18"
+      className="section-anchor relative flex flex-col justify-center overflow-hidden pt-6 pb-5 sm:pt-10 sm:pb-8"
     >
       {/* Subtle fading architectural grid backdrop */}
       <div
@@ -31,14 +36,14 @@ export function HeroHookSection() {
       />
 
       <div className="relative z-10 mx-auto w-full max-w-[1260px] px-4 sm:px-6 lg:px-8">
-        {/* Editorial Hero Thesis Hook */}
+        {/* Compact Editorial Hero Header */}
         <motion.div
-          initial={{ opacity: 0, y: 22 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
           className="mx-auto max-w-4xl text-center"
         >
-          <p className="text-sm font-medium tracking-wide text-[#9ea4b0]">
+          <p className="text-xs sm:text-sm font-medium tracking-wide text-[#9ea4b0]">
             <EditableText
               value={meta.heroEyebrow}
               onCommit={(val) =>
@@ -47,7 +52,7 @@ export function HeroHookSection() {
             />
           </p>
 
-          <h1 className="mt-4 font-display text-4xl sm:text-6xl lg:text-[64px] font-semibold tracking-tight text-[#f7f8f8] leading-[1.05] text-balance">
+          <h1 className="mt-3 font-display text-3xl sm:text-4xl lg:text-[44px] font-semibold tracking-tight text-[#f7f8f8] leading-[1.08] text-balance">
             <EditableText
               value={meta.heroHeadline}
               multiline
@@ -57,7 +62,7 @@ export function HeroHookSection() {
             />
           </h1>
 
-          <p className="mx-auto mt-5 max-w-2xl text-base sm:text-xl leading-relaxed text-[#b4bac4]">
+          <p className="mx-auto mt-4 max-w-2xl text-sm sm:text-base leading-relaxed text-[#b4bac4]">
             <EditableText
               value={meta.heroLead}
               multiline
@@ -67,11 +72,12 @@ export function HeroHookSection() {
             />
           </p>
 
-          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
-            <a
-              href="#modell-3d"
+          <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => onSelectView('3d')}
               data-testid="hook-explore-3d-btn"
-              className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[#f7f8f8] px-7 py-3.5 text-sm sm:text-[15px] font-semibold text-[#040406] hover:bg-white transition-all shadow-[0_0_32px_rgba(255,255,255,0.16)] whitespace-nowrap"
+              className="inline-flex min-h-[40px] w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[#f7f8f8] px-5 py-2 text-sm font-semibold text-[#040406] hover:bg-white transition-all shadow-[0_0_28px_rgba(255,255,255,0.14)] cursor-pointer whitespace-nowrap"
             >
               <EditableText
                 value={meta.heroExploreBtn}
@@ -82,16 +88,17 @@ export function HeroHookSection() {
                   }))
                 }
               />
-              <ArrowDown className="h-4 w-4" aria-hidden="true" />
-            </a>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
 
-            <a
-              href="#selbsttest"
+            <button
+              type="button"
+              onClick={() => onSelectView('selftest')}
               data-testid="hook-selftest-btn"
-              className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-white/[0.14] bg-white/[0.03] px-7 py-3.5 text-sm sm:text-[15px] font-medium text-[#e2e8f0] hover:border-white/[0.26] hover:bg-white/[0.07] hover:text-white transition-colors whitespace-nowrap"
+              className="inline-flex min-h-[40px] w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-white/[0.14] bg-white/[0.03] px-5 py-2 text-sm font-medium text-[#e2e8f0] hover:border-white/[0.26] hover:bg-white/[0.07] hover:text-white cursor-pointer transition-colors whitespace-nowrap"
             >
               <Compass
-                className="h-4.5 w-4.5"
+                className="h-4 w-4"
                 style={{ color: PASTEL_MINT }}
                 aria-hidden="true"
               />
@@ -104,16 +111,16 @@ export function HeroHookSection() {
                   }))
                 }
               />
-            </a>
+            </button>
           </div>
         </motion.div>
 
-        {/* Compact Single-Row Key Metrics Strip (avoids duplicating full thesis cards) */}
+        {/* Compact Single-Row Key Metrics Strip */}
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-12 grid grid-cols-1 divide-y md:grid-cols-3 md:divide-y-0 md:divide-x divide-white/[0.08] border-y border-white/[0.08]"
+          transition={{ duration: 0.5, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-4 grid grid-cols-1 divide-y md:grid-cols-3 md:divide-y-0 md:divide-x divide-white/[0.08] border-y border-white/[0.08]"
         >
           {meta.heroShifts.map((item, idx) => {
             const Icon = SHIFT_ICONS[idx % SHIFT_ICONS.length];
@@ -121,24 +128,24 @@ export function HeroHookSection() {
             return (
               <div
                 key={`shift-${idx}`}
-                className="flex items-center gap-3.5 px-4 py-4 sm:px-6 sm:py-5"
+                className="flex items-center gap-3 px-4 py-2 sm:px-5 sm:py-2.5"
               >
                 <div
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border"
                   style={{
                     borderColor: hexToRgba(accent, 0.3),
                     backgroundColor: hexToRgba(accent, 0.1),
                   }}
                 >
                   <Icon
-                    className="h-4.5 w-4.5"
+                    className="h-4 w-4"
                     style={{ color: accent }}
                     aria-hidden="true"
                   />
                 </div>
                 <div className="min-w-0">
                   <div
-                    className="tabular-nums text-xs sm:text-sm font-semibold"
+                    className="tabular-nums text-xs font-semibold"
                     style={{ color: accent }}
                   >
                     <EditableText
@@ -153,7 +160,7 @@ export function HeroHookSection() {
                       }
                     />
                   </div>
-                  <div className="font-display text-sm sm:text-base font-semibold text-[#f7f8f8] truncate">
+                  <div className="font-display text-sm font-semibold text-[#f7f8f8] truncate">
                     <EditableText
                       value={item.title}
                       onCommit={(val) =>
@@ -170,27 +177,6 @@ export function HeroHookSection() {
               </div>
             );
           })}
-        </motion.div>
-
-        {/* Scroll Down Cue */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="mt-6 flex justify-center"
-        >
-          <a
-            href="#aufspaltung"
-            className="inline-flex items-center gap-2 text-sm font-medium text-[#8a8f98] hover:text-[#f7f8f8] transition-colors"
-          >
-            <EditableText
-              value={meta.heroScrollCue}
-              onCommit={(val) =>
-                updateSectionDraft('meta', (p) => ({ ...p, heroScrollCue: val }))
-              }
-            />
-            <ArrowDown className="h-4 w-4" aria-hidden="true" />
-          </a>
         </motion.div>
       </div>
     </section>

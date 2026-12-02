@@ -34,7 +34,7 @@ const SECTION_LABELS: Record<ContentSectionId, string> = {
   milieus_2035: '6 Strukturblöcke (2035)',
   milieus_2026: '10 Klassische Milieus (2026)',
   axes_rifts: '3D-Achsen & Bruchlinien',
-  transformation: 'Transformation & Systemvergleich',
+  transformation: '2D → 3D Erklärung',
   distribution: 'Verteilung, Diagramm & Kausalketten',
   self_test: 'Milieu-Selbsttest & Fragen',
 };

@@ -1,3 +1,10 @@
+import {
+  BarChart3,
+  Box,
+  Compass,
+  GitBranch,
+  LayoutGrid,
+} from 'lucide-react';
 import { MotionConfig } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AdminAuthGate, AdminOverlayBar } from './components/AdminOverlayBar';
@@ -21,6 +28,19 @@ import {
   type SelectionPayload,
   type SurveyCrowdPoint,
 } from './three/SinusSceneManager';
+import type { WorkspaceView } from './types/workspace';
+
+const WORKSPACE_TABS: Array<{
+  id: WorkspaceView;
+  label: string;
+  Icon: typeof Box;
+}> = [
+  { id: '3d', label: '3D-Modell', Icon: Box },
+  { id: 'flow', label: 'Aufspaltung (10 → 6)', Icon: GitBranch },
+  { id: 'milieus', label: 'Die 6 Milieus', Icon: LayoutGrid },
+  { id: 'analysis', label: 'Erklärung & Zahlen', Icon: BarChart3 },
+  { id: 'selftest', label: 'Selbsttest & Umfrage', Icon: Compass },
+];
 
 function getInitialSurveyCode(): string | null {
   if (typeof window === 'undefined') return null;
@@ -28,6 +48,13 @@ function getInitialSurveyCode(): string | null {
   if (!raw) return null;
   const cleaned = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
   return cleaned.length === 6 ? cleaned : null;
+}
+
+function getInitialWorkspaceView(): WorkspaceView {
+  if (typeof window === 'undefined') return '3d';
+  const params = new URLSearchParams(window.location.search);
+  if (params.has('umfrage')) return 'selftest';
+  return '3d';
 }
 
 function isAdminPath(
@@ -57,8 +84,12 @@ export default function App() {
   const canvasMountRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<SinusSceneManager | null>(null);
   const userMarkerLabelRef = useRef<HTMLDivElement | null>(null);
+  const workspaceTopRef = useRef<HTMLDivElement | null>(null);
 
   const [initialSurveyCode] = useState<string | null>(() => getInitialSurveyCode());
+  const [activeView, setActiveView] = useState<WorkspaceView>(() =>
+    getInitialWorkspaceView(),
+  );
   const [isAdminRoute, setIsAdminRoute] = useState<boolean>(() => isAdminPath());
   const [dataDrawerOpen, setDataDrawerOpen] = useState(false);
   const [showIntro, setShowIntro] = useState<boolean>(() => !shouldSkipIntroOnLoad());
@@ -78,6 +109,17 @@ export default function App() {
   } | null>(null);
 
   const smoothedUserRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+
+  const selectWorkspaceView = useCallback((nextView: WorkspaceView) => {
+    setActiveView(nextView);
+    if (typeof window !== 'undefined' && workspaceTopRef.current) {
+      const rect = workspaceTopRef.current.getBoundingClientRect();
+      if (rect.top < 72 || rect.top > window.innerHeight * 0.72) {
+        const targetY = Math.max(0, window.scrollY + rect.top - 78);
+        window.scrollTo({ top: targetY, behavior: 'smooth' });
+      }
+    }
+  }, []);
 
   const handleLabelsFrame = useCallback(
     (
@@ -204,6 +246,7 @@ export default function App() {
     }
 
     if (paramMilieu) {
+      setActiveView('3d');
       if (
         (paramKind === '2026' || paramMode === '2026') &&
         initContent.milieus_2026.classicMilieus.some((c) => c.id === paramMilieu)
@@ -225,17 +268,10 @@ export default function App() {
         setSelection(sel);
         manager.applySelection(sel, true);
       }
-      window.requestAnimationFrame(() => {
-        document.getElementById('modell-3d')?.scrollIntoView({ behavior: 'auto' });
-      });
     } else if (paramMode === '2026') {
-      window.requestAnimationFrame(() => {
-        document.getElementById('modell-3d')?.scrollIntoView({ behavior: 'auto' });
-      });
+      setActiveView('3d');
     } else if (params.has('umfrage')) {
-      window.requestAnimationFrame(() => {
-        document.getElementById('selbsttest')?.scrollIntoView({ behavior: 'auto' });
-      });
+      setActiveView('selftest');
     }
 
     return () => {
@@ -243,6 +279,21 @@ export default function App() {
       sceneRef.current = null;
     };
   }, [handleLabelsFrame, isAdminRoute, isAdmin, showIntro]);
+
+  // Trigger WebGL resize whenever returning to the 3D view from another workspace tab
+  useEffect(() => {
+    if (activeView !== '3d') return;
+    const raf = window.requestAnimationFrame(() => {
+      sceneRef.current?.handleResize();
+    });
+    const t = window.setTimeout(() => {
+      sceneRef.current?.handleResize();
+    }, 60);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(t);
+    };
+  }, [activeView]);
 
   // Live-sync Firestore CMS / inline draft edits into the mounted Three.js scene
   useEffect(() => {
@@ -345,36 +396,45 @@ export default function App() {
     [mode, selection, content.milieus_2035.milieus, content.milieus_2026.classicMilieus],
   );
 
-  const handleFocusMilieuFromGrid = useCallback((id: MilieuId) => {
-    setMode('2035');
-    setTimelineProgress(1);
-    sceneRef.current?.setMode('2035');
-    const nextSel: SelectionPayload = { kind: '2035', id };
-    setSelection(nextSel);
-    sceneRef.current?.applySelection(nextSel, true);
-    document.getElementById('modell-3d')?.scrollIntoView({ behavior: 'smooth' });
-  }, []);
+  const handleFocusMilieuFromGrid = useCallback(
+    (id: MilieuId) => {
+      selectWorkspaceView('3d');
+      setMode('2035');
+      setTimelineProgress(1);
+      sceneRef.current?.setMode('2035');
+      const nextSel: SelectionPayload = { kind: '2035', id };
+      setSelection(nextSel);
+      window.requestAnimationFrame(() => {
+        sceneRef.current?.handleResize();
+        sceneRef.current?.applySelection(nextSel, true);
+      });
+    },
+    [selectWorkspaceView],
+  );
 
   const handleFocusMilieuIn3D = useCallback(
     (target: { side: '2026' | '2035'; id: string }) => {
+      selectWorkspaceView('3d');
       const nextMode: ModelMode = target.side;
       setMode(nextMode);
       setTimelineProgress(nextMode === '2035' ? 1 : 0);
       sceneRef.current?.setMode(nextMode);
       const nextSel: SelectionPayload = { kind: target.side, id: target.id };
       setSelection(nextSel);
-      sceneRef.current?.applySelection(nextSel, true);
-      document.getElementById('modell-3d')?.scrollIntoView({ behavior: 'smooth' });
+      window.requestAnimationFrame(() => {
+        sceneRef.current?.handleResize();
+        sceneRef.current?.applySelection(nextSel, true);
+      });
     },
-    [],
+    [selectWorkspaceView],
   );
 
   const handleFocusMilieuInFlow = useCallback(
     (target: { side: '2026' | '2035'; id: string }) => {
       setFlowPinRequest({ side: target.side, id: target.id, nonce: Date.now() });
-      document.getElementById('aufspaltung')?.scrollIntoView({ behavior: 'smooth' });
+      selectWorkspaceView('flow');
     },
-    [],
+    [selectWorkspaceView],
   );
 
   const handleExport3DPng = useCallback(() => {
@@ -391,16 +451,19 @@ export default function App() {
   const handleViewSelfTestResultIn3D = useCallback(
     (milieuId: MilieuId, coords: { uX: number; uY: number; uZ: number }) => {
       setUserResultCoords(coords);
+      selectWorkspaceView('3d');
       setMode('2035');
       setTimelineProgress(1);
       sceneRef.current?.setMode('2035');
       sceneRef.current?.setUserSelfTestMarker(coords);
       const nextSel: SelectionPayload = { kind: '2035', id: milieuId };
       setSelection(nextSel);
-      sceneRef.current?.applySelection(nextSel, true);
-      document.getElementById('modell-3d')?.scrollIntoView({ behavior: 'smooth' });
+      window.requestAnimationFrame(() => {
+        sceneRef.current?.handleResize();
+        sceneRef.current?.applySelection(nextSel, true);
+      });
     },
-    [],
+    [selectWorkspaceView],
   );
 
   const handleIntroComplete = useCallback(() => {
@@ -441,60 +504,114 @@ export default function App() {
           }}
         />
 
-        <div className="relative z-10">
-          <Navbar onOpenShare={() => setShareOpen(true)} />
+        <div className="relative z-10 flex min-h-screen flex-col">
+          <Navbar
+            activeView={activeView}
+            onSelectView={selectWorkspaceView}
+            onOpenShare={() => setShareOpen(true)}
+          />
 
-          <main>
-            <HeroHookSection />
+          <main className="flex-1">
+            <HeroHookSection onSelectView={selectWorkspaceView} />
 
-            <MilieuFlowDiagram
-              externalPinRequest={flowPinRequest}
-              onFocusIn3D={handleFocusMilieuIn3D}
-            />
+            {/* Top Interactive View Switcher Bar — click directly instead of scrolling */}
+            <div
+              ref={workspaceTopRef}
+              className="mx-auto max-w-[1360px] px-3.5 pt-4 pb-6 sm:px-6 sm:pt-6 sm:pb-8 lg:px-8"
+            >
+              <nav
+                aria-label="Bereichsauswahl"
+                data-testid="workspace-tabs"
+                className="flex flex-wrap items-center justify-center gap-2"
+              >
+                {WORKSPACE_TABS.map(({ id, label, Icon }) => {
+                  const active = activeView === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => selectWorkspaceView(id)}
+                      aria-current={active ? 'page' : undefined}
+                      data-testid={`workspace-tab-${id}`}
+                      className={`inline-flex min-h-[42px] items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-all cursor-pointer whitespace-nowrap ${
+                        active
+                          ? 'border-[#f7f8f8] bg-[#f7f8f8] text-[#040406] font-semibold shadow-[0_0_24px_rgba(255,255,255,0.14)]'
+                          : 'border-white/[0.12] bg-[#0b0d13] text-[#cbd5e1] hover:border-white/[0.26] hover:bg-white/[0.06] hover:text-white'
+                      }`}
+                    >
+                      <Icon
+                        className={`h-4 w-4 shrink-0 ${
+                          active ? 'text-[#040406]' : 'text-[#7BE0B8]'
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span>{label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
 
-            <Hero3DStage
-              mode={mode}
-              onChangeMode={handleChangeMode}
-              timelineProgress={timelineProgress}
-              onTransitionProgressChange={handleTransitionProgressChange}
-              canvasMountRef={canvasMountRef}
-              userMarkerLabelRef={userMarkerLabelRef}
-              selection={selection}
-              onStep2035={handleStep2035}
-              onResetOverview={handleResetOverview}
-              onStageResize={handleStageResize}
-              onOpenShare={() => setShareOpen(true)}
-              onExportPng={handleExport3DPng}
-              onFocusInFlow={handleFocusMilieuInFlow}
-              crowdCount={surveyCrowdPoints.length}
-              contextLost={contextLost}
-              userResultCoords={userResultCoords}
-              onSelectMilieu={(sel) => {
-                setSelection(sel);
-                sceneRef.current?.applySelection(sel, true);
-              }}
-              onZoomStep={handleZoomStep}
-              onFullscreenChange={handleFullscreenChange}
-            />
+            {/* Keep 3D WebGL stage mounted so camera, selection, and crowd markers persist across tab switches */}
+            <div className={activeView === '3d' ? 'block' : 'hidden'}>
+              <Hero3DStage
+                mode={mode}
+                onChangeMode={handleChangeMode}
+                timelineProgress={timelineProgress}
+                onTransitionProgressChange={handleTransitionProgressChange}
+                canvasMountRef={canvasMountRef}
+                userMarkerLabelRef={userMarkerLabelRef}
+                selection={selection}
+                onStep2035={handleStep2035}
+                onResetOverview={handleResetOverview}
+                onStageResize={handleStageResize}
+                onOpenShare={() => setShareOpen(true)}
+                onExportPng={handleExport3DPng}
+                onFocusInFlow={handleFocusMilieuInFlow}
+                crowdCount={surveyCrowdPoints.length}
+                contextLost={contextLost}
+                userResultCoords={userResultCoords}
+                onSelectMilieu={(sel) => {
+                  setSelection(sel);
+                  sceneRef.current?.applySelection(sel, true);
+                }}
+                onZoomStep={handleZoomStep}
+                onFullscreenChange={handleFullscreenChange}
+              />
+            </div>
 
-            <MilieusGridSection
-              onFocusIn3D={handleFocusMilieuFromGrid}
-              onFocusInFlow={handleFocusMilieuInFlow}
-            />
+            {activeView === 'flow' && (
+              <MilieuFlowDiagram
+                externalPinRequest={flowPinRequest}
+                onFocusIn3D={handleFocusMilieuIn3D}
+              />
+            )}
 
-            <TransformationSection />
+            {activeView === 'milieus' && (
+              <MilieusGridSection
+                onFocusIn3D={handleFocusMilieuFromGrid}
+                onFocusInFlow={handleFocusMilieuInFlow}
+              />
+            )}
 
-            <DistributionSection />
+            {activeView === 'analysis' && (
+              <>
+                <TransformationSection />
+                <DistributionSection />
+              </>
+            )}
 
-            <SelfTestSection
-              onViewResultIn3D={handleViewSelfTestResultIn3D}
-              onSurveyCrowdChange={setSurveyCrowdPoints}
-              onFocusOriginInFlow={handleFocusMilieuInFlow}
-              initialSurveyCode={initialSurveyCode}
-            />
+            <div className={activeView === 'selftest' ? 'block' : 'hidden'}>
+              <SelfTestSection
+                onViewResultIn3D={handleViewSelfTestResultIn3D}
+                onSurveyCrowdChange={setSurveyCrowdPoints}
+                onFocusOriginInFlow={handleFocusMilieuInFlow}
+                initialSurveyCode={initialSurveyCode}
+              />
+            </div>
           </main>
 
-          <footer className="border-t border-white/[0.06] py-10">
+          <footer className="border-t border-white/[0.06] py-8">
             <div className="mx-auto flex max-w-[1280px] flex-col sm:flex-row items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 text-sm text-[#8a8f98] text-center sm:text-left">
               <span>
                 <EditableText

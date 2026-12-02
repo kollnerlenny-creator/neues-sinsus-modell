@@ -36,44 +36,44 @@ export const ORDERED_2035_IDS: readonly MilieuId[] = [
   'prekariat',
 ] as const;
 
-/** Overall "Wieso jetzt so?" causal explanation when viewing a 2026 milieu splitting into 2035 */
+/** Overall "Warum passiert das?" causal explanation when viewing a 2026 milieu splitting into 2035 */
 export const MILIEU_2026_SPLIT_SUMMARY: Record<ClassicMilieu2026Id, string> = {
   c2026_konservativ_gehoben:
-    'Hohes Immobilien- und Erbvermögen wirkt bis 2035 als starker Schutzschirm. Deshalb bleibt diese Gruppe geschlossen zusammen – nur ihr kultureller Konflikt mit der ökologisch-digitalen Avantgarde verschärft sich.',
+    'Viel Erspartes und eigene Immobilien wirken bis 2035 wie ein starkes Sicherheitsnetz. Darum bleibt diese Gruppe fast komplett zusammen – nur die Meinungsverschiedenheiten mit der ökologisch-digitalen Avantgarde nehmen zu.',
   c2026_performer:
-    'Die bisherige Leistungselite teilt sich entlang ihrer Haltung zum Wandel: Wer KI aktiv als Produktivitätshebel nutzt, bildet das Digital-Adaptive Milieu; wer vor allem Besitzstände bewahren will, rückt zu den Konservativ-Etablierten.',
+    'Die bisherige Leistungselite teilt sich je nachdem, wie sie mit KI und Technik umgeht: Wer KI aktiv im Job nutzt, bildet das Digital-Adaptive Milieu; wer vor allem seinen Wohlstand sichern will, rückt zu den Konservativ-Etablierten.',
   c2026_expeditiv:
-    'Die kreative Avantgarde spaltet sich nach wirtschaftlicher Absicherung: Tech-Unternehmer und erfolgreiche Klima-Pioniere steigen auf, während ungesicherte Projekt- und Medienjobs durch KI-Konkurrenz unter Druck geraten.',
+    'Die kreative Szene teilt sich nach finanzieller Sicherheit: Tech-Gründer und gefragte Spezialisten steigen auf, während unsichere Medien- oder Textjobs durch KI-Programme unter Druck geraten.',
   c2026_postmateriell:
-    'Akademischer Wohlstand und Öko-Kompetenz machen den Großteil zum Kern der Tech-Öko Avantgarde. Ältere Jahrgänge ziehen sich dagegen stärker auf Sicherheits- und Rententhemen zurück.',
+    'Gute Bildung, Klimawissen und sichere Einkommen bringen den Großteil an die Spitze der Tech-Öko Avantgarde. Ältere Jahrgänge gehen bis 2035 in Rente und schauen stärker auf Sicherheit.',
   c2026_neo_oekologisch:
-    'Während gut abgesicherte Treiber mit den Postmateriellen verschmelzen, werden weniger vermögende Teile von steigenden Wohn-, Energie- und Transformationskosten ausgebremst und rutschen in die erodierte Mitte.',
+    'Wer beruflich auf grüne Technik setzt und gut verdient, verschmilzt mit den Postmateriellen nach oben. Wer wenig Rücklagen hat, wird von hohen Mieten und Energiepreisen ausgebremst und rutscht in die Erodierte Mitte.',
   c2026_adaptiv_pragmatisch:
-    'Die klassische Mitte zerbricht an drei Kräften gleichzeitig: KI-Weiterbildung ermöglicht Aufstieg, Automatisierung drückt Büroberufe nach unten, Babyboomer gehen in Rente und hohe Mieten prekarisieren die Untergrenze.',
+    'Die klassische Mitte wird in alle Richtungen auseinandergezogen: Weiterbildung ermöglicht Aufstieg, Software ersetzt einfache Bürojobs, Babyboomer gehen in Rente und hohe Mieten drücken Haushalte ohne Polster nach unten.',
   c2026_nostalgisch_buergerlich:
-    'Der Altersschnitt entscheidet über die Richtung: Ältere Jahrgänge wechseln geschlossen in die neue Senioren-Mehrheit, während jüngere Berufstätige zwischen Statusangst und Teuerung in der erodierten Mitte landen.',
+    'Hier entscheidet vor allem das Alter: Ältere wechseln in den Ruhestand zur Senioren-Mehrheit, während Jüngere zwischen steigenden Preisen und Unsicherheit in der Erodierten Mitte landen.',
   c2026_traditionell:
-    'Durch Beständigkeit, Sparsamkeit und gewohnte Lebensmuster bildet diese Gruppe ohne Aufspaltung das stabile Fundament der stark wachsenden Senioren-Mehrheit von 2035.',
+    'Bescheidenheit, Sparsamkeit und ein fester Wunsch nach Sicherheit sorgen dafür, dass diese Gruppe geschlossen in die wachsende Senioren-Mehrheit von 2035 übergeht.',
   c2026_konsum_hedonistisch:
-    'Ohne eigenes Wohneigentum schlagen CO₂-Preise, Energie- und Mietsteigerungen voll durch: Ein kleinerer Teil hält sich noch in der verunsicherten Mitte, die Mehrheit rutscht ins Prekariat ab.',
+    'Ohne eigenes Wohneigentum treffen steigende Mieten, Heizkosten und CO₂-Preise diese Gruppe hart: Ein kleinerer Teil hält sich in der Erodierten Mitte, die Mehrheit rutscht ins Prekariat.',
   c2026_prekaer:
-    'Fehlende Rücklagen, unsanierte Mietwohnungen und digitale Hürden lassen kaum Aufstiegschancen zu – die bestehende Prekarität verfestigt sich bis 2035 direkt im unteren Segment.',
+    'Ohne Erspartes, mit unsanierten Mietwohnungen und fehlenden Weiterbildungs-Chancen bleibt diese Gruppe auch 2035 ganz unten in der Gesellschaft.',
 };
 
-/** Overall "Wieso entsteht dieser Block so?" explanation when viewing a 2035 milieu merging from 2026 */
+/** Overall "Wie entsteht diese Gruppe?" explanation when viewing a 2035 milieu merging from 2026 */
 export const MILIEU_2035_MERGE_SUMMARY: Record<MilieuId, string> = {
   konservativ:
-    'Hier bündeln sich bis 2035 die vermögenden Bewahrer: Das klassische konservative Großbürgertum nimmt jenen Teil der Performer auf, der Erreichtes schützen will, statt auf schnellen Umbau zu setzen.',
+    'Hier sammeln sich bis 2035 alle wohlhabenden Menschen, die ihren Besitz schützen wollen: Das klassische konservative Bürgertum nimmt jenen Teil der Performer auf, der lieber auf Bewährtes setzt.',
   digital_adaptiv:
-    'Leistungsbereitschaft und KI-Kompetenz schweißen Aufsteiger aus drei Milieus zusammen – entscheidend sind nicht Erbe oder Ideologie, sondern gefragte digitale und technische Spezialfähigkeiten.',
+    'Leistung und sicherer Umgang mit KI verbinden Aufsteiger aus drei Gruppen – hier zählen nicht Erbe oder Herkunft, sondern gefragtes technisches und digitales Können.',
   avantgarde:
-    'Bildungskapital, Klimaschutz und Technologie verschmelzen zu einer neuen Leitkultur: Postmaterielle, Neo-Ökologen und erfolgreiche Kreative profitieren gemeinsam von KI-Wirtschaft und saniertem Eigentum.',
+    'Hohe Bildung, Klimaschutz und neue Technik kommen hier zusammen: Postmaterielle, Neo-Ökologen und erfolgreiche Kreative profitieren gemeinsam von KI-Wirtschaft und sanierten Wohnungen.',
   erodierte_mitte:
-    'Fünf frühere Milieus verlieren Anteile an dieses Spannungsfeld: Wo KI Routinearbeit ersetzt und Wohn- sowie Energiekosten Rücklagen aufzehren, entsteht eine tief verunsicherte neue Mitte.',
+    'Aus fünf Gruppen landen hier Menschen unter Druck: Wenn KI klassische Büroarbeit übernimmt und Mieten sowie Alltagskosten die Löhne auffressen, entsteht eine tief verunsicherte Mitte.',
   senioren:
-    'Durch den vollständigen Renteneintritt der geburtenstarken Babyboomer (1955–1969) wachsen ältere, sicherheitsorientierte Kohorten aus vier Milieus auf fast ein Viertel der Bevölkerung zusammen.',
+    'Weil bis 2035 alle Babyboomer (Jahrgänge 1955–1969) in Rente gehen, wachsen ältere, sicherheitsorientierte Menschen aus vier Gruppen auf fast ein Viertel der Bevölkerung an.',
   prekariat:
-    'Zu den bereits 2026 prekären Haushalten stoßen Absteiger aus Konsum-Hedonismus und unterer Mitte – weil unsanierte Wohnungen, CO₂-Preise und einfache Jobs keine Rücklagen mehr zulassen.',
+    'Zu den ohnehin schon wenig verdienenden Haushalten kommen Absteiger aus dem Konsum-Milieu und der unteren Mitte – weil alte Wohnungen, hohe Heizkosten und einfache Jobs keine Rücklagen mehr zulassen.',
 };
 
 export interface RawMilieuTransition {
@@ -96,9 +96,9 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 11,
     kind: 'continuity',
     splitReason:
-      'Immobilien, Erbe und Spitzenpositionen sichern den Lebensstandard fast komplett ab – das Milieu bleibt als geschlossener Vermögensblock erhalten.',
+      'Eigene Häuser, Erbe und gute Jobs sichern den Lebensstandard fast komplett ab – die Gruppe bleibt geschlossen zusammen.',
     mergeReason:
-      'Bildet mit 11 % das stabile Grundgerüst: klassisches Besitz- und Bildungsbürgertum mit starkem Fokus auf Ordnung, Status und Eigentumsschutz.',
+      'Bildet mit 11 % den festen Kern: wohlhabende Familien und Führungskräfte, denen Ordnung und Eigentum wichtig sind.',
   },
   // 2. Performer (10 %) -> spaltet sich auf
   {
@@ -107,9 +107,9 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 3,
     kind: 'split_up',
     splitReason:
-      'Der etablierte, vermögende Flügel setzt stärker auf Kapital- und Eigentumsschutz statt auf ständige Transformation und schließt sich den Bewahrern an.',
+      'Der wohlhabendere Teil setzt lieber auf den Schutz seines Vermögens als auf ständige Veränderung und schließt sich den Bewahrern an.',
     mergeReason:
-      'Bringt unternehmerischen Besitz, Kapitalrücklagen und Veränderungsskepsis aus den klassischen Wirtschafts- und Führungsetagen mit.',
+      'Bringt unternehmerischen Besitz, Rücklagen und Vorsicht vor zu schnellem Wandel aus der Wirtschaft mit.',
   },
   {
     sourceId: 'c2026_performer',
@@ -117,9 +117,9 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 7,
     kind: 'merge',
     splitReason:
-      'Der größte Teil verankert sich tief in KI-Workflows, Datenökonomie und Tech-Branchen – Effizienz und Aufstiegswille bleiben ihr Markenkern.',
+      'Die Mehrheit arbeitet sicher mit KI-Programmen und in Tech-Branchen – Leistung und Karriere bleiben ihr Antrieb.',
     mergeReason:
-      'Stellt mit 7 % den stärksten Antrieb dieses Blocks: leistungsorientierte Fach- und Führungskräfte, die KI aktiv für ihren Marktwert nutzen.',
+      'Stellt mit 7 % den größten Teil: ehrgeizige Fach- und Führungskräfte, die KI gezielt für ihren Erfolg nutzen.',
   },
   // 3. Expeditiv (10 %) -> spaltet sich in 3 Richtungen
   {
@@ -128,9 +128,9 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 5,
     kind: 'merge',
     splitReason:
-      'Die Hälfte professionalisiert ihre Experimentierfreude in Tech-Startups, Produktentwicklung und digitalen Beratungen mit hohen Gehältern.',
+      'Die Hälfte macht aus ihrer Experimentierfreude gut bezahlte Jobs in Startups, Software oder digitaler Beratung.',
     mergeReason:
-      'Liefert Agilität, Innovationslust und schnelles Umlernen – diese Gruppe verbindet Kreativität pragmatisch mit digitaler Karriere.',
+      'Bringt Tempo, neue Ideen und schnelles Lernen mit – hier treffen Kreativität und digitale Karriere zusammen.',
   },
   {
     sourceId: 'c2026_expeditiv',
@@ -138,9 +138,9 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 2,
     kind: 'merge',
     splitReason:
-      'Gründer und Systemdenker mit starkem Klimafokus sowie Kapitalbeteiligungen steigen direkt in die kulturelle Leitelite auf.',
+      'Gründerinnen und Profis mit Fokus auf Klimaschutz und Firmenanteilen steigen bis ganz an die Spitze auf.',
     mergeReason:
-      'Bringt unkonventionelle Startup-Impulse und globale Vernetzung in das grün-technologische Leitmilieu ein.',
+      'Bringt frische Startup-Ideen und internationale Kontakte in die grüne, digitale Spitzengruppe ein.',
   },
   {
     sourceId: 'c2026_expeditiv',
@@ -148,9 +148,9 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 3,
     kind: 'split_down',
     splitReason:
-      'Wer in klassischer Kreativ-, Text- oder Medienarbeit ohne Kapitalpuffer arbeitet, verliert durch generative KI Aufträge und gerät unter Kostendruck.',
+      'Wer ohne Rücklagen in klassischen Text-, Design- oder Medienjobs arbeitet, verliert durch KI Aufträge und spürt teure Mieten.',
     mergeReason:
-      'Ehemals flexible Projekt- und Kreativkräfte, deren Aufträge durch KI-Automatisierung und teure Großstadtmieten unsicher geworden sind.',
+      'Früher flexible Projekt- und Medienleute, deren Jobs durch KI-Tools und hohe Großstadtmieten unsicher geworden sind.',
   },
   // 4. Postmateriell (12 %)
   {
@@ -159,9 +159,9 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 9,
     kind: 'merge',
     splitReason:
-      'Akademische Bildung, Eigentum in sanierter Lage und hohe Gestaltungsmacht in Medien, Forschung und Tech bündeln drei Viertel an der Spitze.',
+      'Hohe Bildung, sanierte Wohnungen und Einfluss in Medien, Forschung und Tech führen drei Viertel an die Spitze.',
     mergeReason:
-      'Bildet mit 9 % das bildungsbürgerliche Rückgrat: Gemeinwohl, Nachhaltigkeit und kulturelle Standardsetzung treffen auf hohes Einkommen.',
+      'Bildet mit 9 % das Rückgrat: Nachhaltigkeit, Kultur und gute Gehälter treffen hier aufeinander.',
   },
   {
     sourceId: 'c2026_postmateriell',
@@ -169,9 +169,9 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 3,
     kind: 'demographic',
     splitReason:
-      'Ältere Babyboomer dieses Milieus wechseln in den Ruhestand und priorisieren angesichts von Pflege- und Inflationsfragen zunehmend Bestandssicherung.',
+      'Ältere Babyboomer dieser Gruppe gehen bis 2035 in Rente und achten stärker auf sichere Altersbezüge und Pflege.',
     mergeReason:
-      'Erweitert die Senioren-Mehrheit um ältere Bildungsbürger, deren Fokus im Ruhestand stärker auf Verlässlichkeit und Absicherung rückt.',
+      'Ergänzt die Senioren-Mehrheit um ältere Akademiker, denen im Ruhestand Verlässlichkeit besonders wichtig wird.',
   },
   // 5. Neo-Ökologisch (8 %)
   {
@@ -180,9 +180,9 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 5,
     kind: 'merge',
     splitReason:
-      'Fachkräfte und Innovatoren der grünen Wende (Energiewende, Klimatech) profitieren ökonomisch direkt vom ökologischen Umbau.',
+      'Fachleute aus der Energiewende und grünen Technik verdienen direkt am Umbau mit und steigen nach oben auf.',
     mergeReason:
-      'Steuert konsequenten Klimaschutz-Pragmatismus und hohe Akzeptanz grüner Spitzentechnologie bei.',
+      'Steuert klaren Klimaschutz-Pragmatismus und große Offenheit für grüne Technologien bei.',
   },
   {
     sourceId: 'c2026_neo_oekologisch',
@@ -190,9 +190,9 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 3,
     kind: 'split_down',
     splitReason:
-      'Idealisten mit mittlerem Einkommen ohne Eigentum werden durch steigende Mieten und Lebenshaltungskosten wirtschaftlich auf den Mittelplatz zurückgedrückt.',
+      'Menschen mit mittlerem Einkommen ohne eigene Wohnung werden durch hohe Mieten und Alltagskosten stark gebremst.',
     mergeReason:
-      'Wertebewusste Angestellte aus der unteren Mittelschicht, deren Reallöhne trotz hoher Motivation von Wohn- und Alltagskosten aufgezehrt werden.',
+      'Umweltbewusste Angestellte, deren Gehalt trotz Engagement von Wohn- und Lebenshaltungskosten aufgezehrt wird.',
   },
   // 6. Adaptiv-Pragmatische Mitte (12 %) -> stärkste 4-fach-Aufspaltung
   {
@@ -201,9 +201,9 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 3,
     kind: 'split_up',
     splitReason:
-      'Ein Viertel bildet sich frühzeitig in KI-Steuerung, Robotik oder Klimatechnik weiter und klettert beruflich in das neue Aufstiegsmilieu.',
+      'Ein Viertel bildet sich früh in KI, Robotik oder Klimatechnik weiter und steigt aus der Mitte beruflich auf.',
     mergeReason:
-      'Bodenständige Fachkräfte, denen durch aktive Weiterbildung in digitalen und technischen Zukunftsberufen der Aufstieg aus der Mitte gelingt.',
+      'Praktische Fachkräfte, die durch Weiterbildung in Zukunftsberufen den Sprung nach oben schaffen.',
   },
   {
     sourceId: 'c2026_adaptiv_pragmatisch',
@@ -211,9 +211,9 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 3,
     kind: 'split_down',
     splitReason:
-      'Sachbearbeiter und klassische Büroangestellte spüren direkten Rationalisierungsdruck durch KI sowie steigende Fixkosten.',
+      'Büroangestellte und Sachbearbeiter spüren, dass Software Aufgaben übernimmt, während Fixkosten weiter steigen.',
     mergeReason:
-      'Der einstige Stabilitätskern in Verwaltung und Dienstleistung, der zwischen KI-Wandel und hohen Mieten massiv an Planungssicherheit verliert.',
+      'Klassische Angestellte in Büro und Service, die zwischen KI-Wandel und teuren Mieten an Sicherheit verlieren.',
   },
   {
     sourceId: 'c2026_adaptiv_pragmatisch',
@@ -221,9 +221,9 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 4,
     kind: 'demographic',
     splitReason:
-      'Ein Drittel gehört den geburtenstarken Jahrgängen (1955–1969) an, die bis 2035 komplett aus dem Erwerbsleben in die Rente wechseln.',
+      'Ein Drittel gehört zu den Babyboomern (1955–1969) und geht bis 2035 komplett in Rente.',
     mergeReason:
-      'Großer demografischer Zustrom von 4 %: verrentete Fachkräfte und Angestellte der Babyboomer-Generation, die auf Rentenstabilität angewiesen sind.',
+      'Starker Zuwachs von 4 %: verrentete Fachkräfte und Angestellte der Babyboomer-Generation.',
   },
   {
     sourceId: 'c2026_adaptiv_pragmatisch',
@@ -231,9 +231,9 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 2,
     kind: 'split_down',
     splitReason:
-      'Haushalte ohne Vermögenspolster verlieren durch Jobwegfall, Inflation und fehlende Sanierungsfähigkeit den Anschluss an die Mitte.',
+      'Haushalte ohne Erspartes verlieren bei Jobwegfall und steigenden Wohn- und Energiepreisen den Anschluss.',
     mergeReason:
-      'Soziale Absteiger aus stabilen Verhältnissen, bei denen Einkommensverlust und teure Bestandsmieten alle früheren Rücklagen aufbrauchen.',
+      'Absteiger aus der Mitte, bei denen Jobverlust und hohe Mieten alle früheren Rücklagen aufbrauchen.',
   },
   // 7. Nostalgisch-Bürgerlich (11 %)
   {
@@ -242,9 +242,9 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 3,
     kind: 'split_down',
     splitReason:
-      'Die jüngeren Erwerbstätigen erleben den Verlust gewohnter Aufstiegsversprechen (Eigenheim, sicherer Job) als akute soziale Verunsicherung.',
+      'Jüngere Berufstätige merken, dass ein Eigenheim oder ein sicherer Standard-Job viel schwerer erreichbar sind als früher.',
     mergeReason:
-      'Harmonieorientierte Arbeitnehmer, deren Sehnsucht nach stabilen Verhältnissen durch rasanten Technologiewandel und Teuerung enttäuscht wird.',
+      'Bodenständige Arbeitnehmer, die unter schnellem Wandel und steigenden Preisen verunsichert sind.',
   },
   {
     sourceId: 'c2026_nostalgisch_buergerlich',
@@ -252,9 +252,9 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 8,
     kind: 'demographic',
     splitReason:
-      'Fast drei Viertel erreichen bis 2035 das Rentenalter und verstärken das Lager, das Wandel skeptisch sieht und soziale Bewahrung einfordert.',
+      'Fast drei Viertel erreichen bis 2035 das Rentenalter und stärken die Gruppe, die Bewährtes schützen möchte.',
     mergeReason:
-      'Mit 8 % der größte Zuwachsblock: ältere Jahrgänge, die mit starkem Wunsch nach Sicherheit und Bestandsschutz in den Ruhestand wechseln.',
+      'Mit 8 % der größte Zuwachs: ältere Jahrgänge, die mit starkem Wunsch nach Sicherheit in Rente gehen.',
   },
   // 8. Traditionell (9 %)
   {
@@ -263,9 +263,9 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 9,
     kind: 'continuity',
     splitReason:
-      'Dieses bereits stark auf Bestand und Sicherheit geprägte Milieu geht geschlossen und unverändert in die Senioren-Mehrheit von 2035 über.',
+      'Dieses ohnehin schon ältere, auf Sicherheit bedachte Milieu geht geschlossen in die Senioren-Mehrheit von 2035 über.',
     mergeReason:
-      'Das 9-%-Kernfundament: sparsame, ordnungsliebende Senioren mit festen Renten, aber hoher Verwundbarkeit gegenüber Pflege- und Digitalhürden.',
+      'Das 9-%-Fundament: sparsame, ordnungsliebende Senioren mit festen Renten und gewohntem Alltag.',
   },
   // 9. Konsum-Hedonistisch (8 %)
   {
@@ -274,9 +274,9 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 3,
     kind: 'split_down',
     splitReason:
-      'Wer einen stabileren Tarif- oder Servicejob hält, rutscht zwar nicht ins Prekariat, verliert aber durch Preissteigerungen massiv Kaufkraft.',
+      'Wer einen festen Tarif- oder Servicejob behält, rutscht nicht ganz ab, verliert durch höhere Preise aber deutlich Kaufkraft.',
     mergeReason:
-      'Gegenwartsorientierte Beschäftigte der unteren Mitte, deren Alltagsspielraum durch hohe Lebensmittel-, Energie- und Mietpreise schrumpft.',
+      'Beschäftigte im unteren Mittelfeld, deren Geld im Alltag wegen hoher Mieten und Preise knapper wird.',
   },
   {
     sourceId: 'c2026_konsum_hedonistisch',
@@ -284,9 +284,9 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 5,
     kind: 'split_down',
     splitReason:
-      'Da Erspartes für Konsum im Hier und Jetzt fehlte, treffen CO₂-Abgaben, Heizkosten und einfache Servicejobs diese Mehrheit ungebremst.',
+      'Weil kaum Erspartes da ist, treffen steigende Heiz-, CO₂- und Mietkosten die Mehrheit dieser Gruppe mit voller Wucht.',
     mergeReason:
-      'Über 5 % wechseln durch fehlende finanzielle Puffer und steigende Energie- sowie Wohnkosten aus dem Konsum-Milieu ins Prekariat.',
+      'Über 5 % wechseln wegen fehlender Rücklagen und steigender Energie- und Wohnkosten aus dem Konsum-Milieu ins Prekariat.',
   },
   // 10. Prekär (9 %)
   {
@@ -295,9 +295,9 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 9,
     kind: 'continuity',
     splitReason:
-      'Ohne Weiterbildungszugang, Kapital oder sanierte Wohnungen verfestigt sich die schwierige soziale Lage direkt im Prekariat 2035.',
+      'Ohne Weiterbildung, Erspartes oder sanierte Wohnungen verfestigt sich die schwierige Lage direkt im Prekariat 2035.',
     mergeReason:
-      'Mit 9 % der dauerhafte Kern am unteren Rand: Schicht-, Liefer- und Minijob-Haushalte mit maximaler Belastung durch Miete und CO₂-Preise.',
+      'Mit 9 % der harte Kern ganz unten: Schicht-, Liefer- und Minijobs mit maximalem Kostendruck bei Miete und Energie.',
   },
 ] as const;
 
