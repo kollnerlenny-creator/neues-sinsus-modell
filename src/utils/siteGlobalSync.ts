@@ -1780,7 +1780,8 @@ export function upgradeLegacySiteContentDefaults(
 
   if (
     next.meta.heroScrollCue === 'Direkt per Klick zwischen den Bereichen wechseln' ||
-    next.meta.heroScrollCue === 'Nach unten scrollen für 3D-Modell, Aufspaltung, Statistik & Selbsttest'
+    next.meta.heroScrollCue === 'Nach unten scrollen für 3D-Modell, Aufspaltung, Statistik & Selbsttest' ||
+    next.meta.heroScrollCue === 'Nach unten scrollen für das interaktive 3D-Modell'
   ) {
     next.meta.heroScrollCue = defaults.meta.heroScrollCue;
     touched = true;
