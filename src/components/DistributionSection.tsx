@@ -172,6 +172,37 @@ export function DistributionSection() {
             </div>
           </div>
 
+          {/* Compact 100% Stacked Overview Bar */}
+          <div className="mt-5">
+            <div
+              className="flex h-8 sm:h-9 w-full overflow-hidden rounded-xl border border-white/[0.12] bg-white/[0.04] p-1 gap-1"
+              aria-label="Prozentverteilung der 6 Zukunfts-Milieus 2035 (Summe 100 %)"
+            >
+              {sorted2035.map((m) => {
+                const pastel = toPastelHex(m.colorHex);
+                const segPct =
+                  totalShare2035 > 0 ? (m.share2035 / totalShare2035) * 100 : 16.6;
+                return (
+                  <div
+                    key={`stack-${m.id}`}
+                    title={`${m.shortName}: ${m.share2035} %`}
+                    className="flex h-full items-center justify-center first:rounded-l-lg last:rounded-r-lg rounded-sm transition-opacity hover:opacity-90 overflow-hidden px-1.5"
+                    style={{
+                      width: `${segPct}%`,
+                      backgroundColor: pastel,
+                    }}
+                  >
+                    {segPct >= 9 && (
+                      <span className="tabular-nums text-xs font-semibold text-[#07090c] truncate">
+                        {m.shortName.split(' ')[0]} · {m.share2035} %
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="mt-6 space-y-5">
             {sorted2035.map((m) => {
               const Icon = getMilieuIcon(m.id);

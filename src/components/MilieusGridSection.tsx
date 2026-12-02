@@ -16,11 +16,15 @@ import { EditableNumber, EditableText } from './EditableText';
 
 interface MilieusGridSectionProps {
   onFocusIn3D: (id: MilieuId) => void;
+  onFocusInFlow?: (target: { side: '2026' | '2035'; id: string }) => void;
 }
 
 type MilieuFilter = 'all' | 'high' | 'pressure';
 
-export function MilieusGridSection({ onFocusIn3D }: MilieusGridSectionProps) {
+export function MilieusGridSection({
+  onFocusIn3D,
+  onFocusInFlow,
+}: MilieusGridSectionProps) {
   const { content, updateSectionDraft, updateMilieu2035Field } = useSiteContent();
   const { meta } = content;
   const milieus = content.milieus_2035.milieus;
@@ -270,27 +274,6 @@ export function MilieusGridSection({ onFocusIn3D }: MilieusGridSectionProps) {
                     />
                   </p>
 
-                  {/* Clean Origin Note */}
-                  <div className="mt-4 flex items-start gap-2.5 text-sm sm:text-[15px] leading-relaxed text-[#9ea4b0]">
-                    <GitBranch
-                      className="mt-1 h-4 w-4 shrink-0"
-                      style={{ color: hexToRgba(pastel, 0.85) }}
-                      aria-hidden="true"
-                    />
-                    <p>
-                      <span className="font-semibold text-[#e2e8f0]">
-                        Herkunft 2026:
-                      </span>{' '}
-                      <EditableText
-                        value={m.originFrom2026}
-                        multiline
-                        onCommit={(val) =>
-                          updateMilieu(m.id, { originFrom2026: val })
-                        }
-                      />
-                    </p>
-                  </div>
-
                   {/* Smooth on-demand deep-dive */}
                   <AnimatePresence initial={false}>
                     {isExpanded && (
@@ -302,6 +285,40 @@ export function MilieusGridSection({ onFocusIn3D }: MilieusGridSectionProps) {
                         className="overflow-hidden"
                       >
                         <div className="mt-5 space-y-4 border-t border-white/[0.08] pt-5">
+                          <div className="flex flex-wrap items-start justify-between gap-2 text-sm leading-relaxed text-[#9ea4b0]">
+                            <div className="flex items-start gap-2.5 flex-1 min-w-[200px]">
+                              <GitBranch
+                                className="mt-1 h-4 w-4 shrink-0"
+                                style={{ color: hexToRgba(pastel, 0.85) }}
+                                aria-hidden="true"
+                              />
+                              <p>
+                                <span className="font-semibold text-[#e2e8f0]">
+                                  Herkunft 2026:
+                                </span>{' '}
+                                <EditableText
+                                  value={m.originFrom2026}
+                                  multiline
+                                  onCommit={(val) =>
+                                    updateMilieu(m.id, { originFrom2026: val })
+                                  }
+                                />
+                              </p>
+                            </div>
+                            {onFocusInFlow && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onFocusInFlow({ side: '2035', id: m.id })
+                                }
+                                className="inline-flex items-center gap-1 text-xs font-medium text-[#cbd5e1] hover:text-white underline underline-offset-4 cursor-pointer shrink-0 whitespace-nowrap"
+                              >
+                                <span>Im Flussdiagramm zeigen</span>
+                                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                              </button>
+                            )}
+                          </div>
+
                           <p className="text-[15px] leading-relaxed text-[#cbd5e1]">
                             <EditableText
                               value={m.detailedProfile}

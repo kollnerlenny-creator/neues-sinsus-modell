@@ -477,7 +477,10 @@ export default function App() {
               onFullscreenChange={handleFullscreenChange}
             />
 
-            <MilieusGridSection onFocusIn3D={handleFocusMilieuFromGrid} />
+            <MilieusGridSection
+              onFocusIn3D={handleFocusMilieuFromGrid}
+              onFocusInFlow={handleFocusMilieuInFlow}
+            />
 
             <TransformationSection />
 
