@@ -330,7 +330,7 @@ export function TransformationSection() {
                           style={{ color: pastel }}
                           aria-hidden="true"
                         />
-                        <span className="truncate text-sm font-medium text-[#e2e8f0]">
+                        <span className="text-sm font-medium leading-snug break-words text-[#e2e8f0]">
                           <EditableText
                             value={m.shortName}
                             onCommit={(val) =>

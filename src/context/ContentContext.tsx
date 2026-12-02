@@ -5,6 +5,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -21,6 +22,7 @@ import type {
 } from '../data/milieus';
 import {
   type GlobalTransformResult,
+  repairCorruptedSiteContent,
   updateMilieu2026Globally,
   updateMilieu2035Globally,
 } from '../utils/siteGlobalSync';
@@ -105,13 +107,12 @@ interface ContentContextValue {
 const ContentContext = createContext<ContentContextValue | null>(null);
 
 export function ContentProvider({ children }: { children: ReactNode }) {
-  const [publishedContent, setPublishedContent] = useState<SiteContentState>(() =>
-    createDefaultSiteContent(),
-  );
+  const [rawPublishedContent, setRawPublishedContent] =
+    useState<SiteContentState>(() => createDefaultSiteContent());
   const [draft, setDraft] = useState<SiteContentState>(() =>
     createDefaultSiteContent(),
   );
-  const [dirtyMap, setDirtyMap] =
+  const [manualDirtyMap, setManualDirtyMap] =
     useState<Record<ContentSectionId, boolean>>(EMPTY_DIRTY_MAP);
 
   const [user, setUser] = useState<User | null>(null);
@@ -126,6 +127,22 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   const [adminTestInteraction, setAdminTestInteraction] = useState(false);
   const [saveBusy, setSaveBusy] = useState(false);
   const [saveStatus, setSaveStatus] = useState<AdminSaveStatus | null>(null);
+  const repairNoticeShownRef = useRef(false);
+
+  const repairResult = useMemo(
+    () => repairCorruptedSiteContent(rawPublishedContent),
+    [rawPublishedContent],
+  );
+  const publishedContent = repairResult.nextState;
+
+  const dirtyMap = useMemo(() => {
+    if (repairResult.repairedSections.length === 0) return manualDirtyMap;
+    const next = { ...manualDirtyMap };
+    for (const secId of repairResult.repairedSections) {
+      next[secId] = true;
+    }
+    return next;
+  }, [manualDirtyMap, repairResult.repairedSections]);
 
   // 1. Track Firebase Auth state and verify admin authorization
   useEffect(() => {
@@ -164,33 +181,25 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const unsubscribe = subscribeToSiteContent(
       (sectionId, data) => {
-        setPublishedContent((prev) => ({
+        setRawPublishedContent((prev) => ({
           ...prev,
           [sectionId]: data,
         }));
-        setDraft((prev) => {
-          if (dirtyMap[sectionId]) return prev;
-          return {
-            ...prev,
-            [sectionId]: structuredClone(data),
-          };
-        });
       },
       (missing) => {
         setRulesMissingWarning(missing);
       },
     );
     return () => unsubscribe();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [subVersion]);
 
-  // Keep clean sections in draft synced whenever publishedContent updates
+  // Keep clean sections in draft synced whenever healed publishedContent updates
   useEffect(() => {
     setDraft((prev) => {
       let changed = false;
       const next = { ...prev };
       for (const id of CONTENT_SECTION_IDS) {
-        if (!dirtyMap[id]) {
+        if (!manualDirtyMap[id]) {
           (next as unknown as Record<ContentSectionId, unknown>)[id] =
             structuredClone(publishedContent[id]);
           changed = true;
@@ -198,7 +207,24 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       }
       return changed ? next : prev;
     });
-  }, [publishedContent, dirtyMap]);
+  }, [publishedContent, manualDirtyMap]);
+
+  // Prompt admin once if corrupted DB texts were auto-repaired so they can save clean text back
+  useEffect(() => {
+    if (
+      isAdmin &&
+      repairResult.repairedCount > 0 &&
+      !repairNoticeShownRef.current
+    ) {
+      repairNoticeShownRef.current = true;
+      setSaveStatus((prev) =>
+        prev ?? {
+          type: 'success',
+          text: 'Beschädigte Wörter wurden automatisch bereinigt – bitte „Speichern“ klicken, um die Korrektur zu sichern.',
+        },
+      );
+    }
+  }, [isAdmin, repairResult.repairedCount]);
 
   const refreshRulesStatus = useCallback(() => {
     setSubVersion((v) => v + 1);
@@ -251,7 +277,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
         ...prev,
         [sectionId]: updater(prev[sectionId]),
       }));
-      setDirtyMap((prev) => ({ ...prev, [sectionId]: true }));
+      setManualDirtyMap((prev) => ({ ...prev, [sectionId]: true }));
       setSaveStatus(null);
     },
     [],
@@ -265,7 +291,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
         modifiedSections = res.changedSections;
         return res.nextState;
       });
-      setDirtyMap((prev) => {
+      setManualDirtyMap((prev) => {
         if (modifiedSections.length === 0) return prev;
         const next = { ...prev };
         for (const id of modifiedSections) {
@@ -302,7 +328,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       data: SiteContentState[K],
     ) => {
       const saved = await saveSiteContentSection(sectionId, data);
-      setPublishedContent((prev) => ({
+      setRawPublishedContent((prev) => ({
         ...prev,
         [sectionId]: saved,
       }));
@@ -310,7 +336,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
         ...prev,
         [sectionId]: structuredClone(saved),
       }));
-      setDirtyMap((prev) => ({ ...prev, [sectionId]: false }));
+      setManualDirtyMap((prev) => ({ ...prev, [sectionId]: false }));
       setRulesMissingWarning(false);
     },
     [],
@@ -345,7 +371,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
 
   const discardDraftChanges = useCallback(() => {
     setDraft(structuredClone(publishedContent));
-    setDirtyMap({ ...EMPTY_DIRTY_MAP });
+    setManualDirtyMap({ ...EMPTY_DIRTY_MAP });
     setSaveStatus({
       type: 'success',
       text: 'Ungespeicherte Änderungen verworfen.',
@@ -355,7 +381,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   const resetSection = useCallback(async (sectionId: ContentSectionId) => {
     await resetSiteContentSection(sectionId);
     const defaults = createDefaultSiteContent();
-    setPublishedContent((prev) => ({
+    setRawPublishedContent((prev) => ({
       ...prev,
       [sectionId]: defaults[sectionId],
     }));
@@ -363,7 +389,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       ...prev,
       [sectionId]: structuredClone(defaults[sectionId]),
     }));
-    setDirtyMap((prev) => ({ ...prev, [sectionId]: false }));
+    setManualDirtyMap((prev) => ({ ...prev, [sectionId]: false }));
   }, []);
 
   const resetAllSections = useCallback(async () => {
@@ -371,9 +397,9 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       await resetSiteContentSection(sectionId);
     }
     const defaults = createDefaultSiteContent();
-    setPublishedContent(defaults);
+    setRawPublishedContent(defaults);
     setDraft(structuredClone(defaults));
-    setDirtyMap({ ...EMPTY_DIRTY_MAP });
+    setManualDirtyMap({ ...EMPTY_DIRTY_MAP });
     setSaveStatus({
       type: 'success',
       text: 'Alle Website-Inhalte wurden auf den Standard zurückgesetzt.',

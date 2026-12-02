@@ -17,6 +17,7 @@ import type { ContentSectionId } from '../data/siteContentDefaults';
 import { hexToRgba, toPastelHex } from '../utils/pastelColor';
 import {
   countGlobalTextMatches,
+  repairCorruptedSiteContent,
   replaceTextGlobally,
 } from '../utils/siteGlobalSync';
 
@@ -37,6 +38,66 @@ const SECTION_LABELS: Record<ContentSectionId, string> = {
   distribution: 'Verteilung, Diagramm & Kausalketten',
   self_test: 'Milieu-Selbsttest & Fragen',
 };
+
+interface CommittedTextInputProps {
+  id?: string;
+  value: string;
+  onCommit: (nextValue: string) => void;
+  className?: string;
+  'data-testid'?: string;
+  'aria-label'?: string;
+}
+
+function CommittedTextInput({
+  id,
+  value,
+  onCommit,
+  className,
+  'data-testid': dataTestId,
+  'aria-label': ariaLabel,
+}: CommittedTextInputProps) {
+  const [localValue, setLocalValue] = useState(value);
+
+  useEffect(() => {
+    setLocalValue(value);
+  }, [value]);
+
+  const commitIfChanged = () => {
+    const trimmed = localValue.trim();
+    if (!trimmed) {
+      setLocalValue(value);
+      return;
+    }
+    if (trimmed !== value) {
+      onCommit(trimmed);
+    } else if (localValue !== value) {
+      setLocalValue(value);
+    }
+  };
+
+  return (
+    <input
+      id={id}
+      type="text"
+      value={localValue}
+      data-testid={dataTestId}
+      aria-label={ariaLabel}
+      onChange={(e) => setLocalValue(e.target.value)}
+      onBlur={commitIfChanged}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          e.currentTarget.blur();
+        } else if (e.key === 'Escape' && localValue !== value) {
+          e.stopPropagation();
+          setLocalValue(value);
+          e.currentTarget.blur();
+        }
+      }}
+      className={className}
+    />
+  );
+}
 
 export function AdminSettingsModal({ open, onClose }: AdminSettingsModalProps) {
   const {
@@ -65,6 +126,7 @@ export function AdminSettingsModal({ open, onClose }: AdminSettingsModalProps) {
   const [replaceTerm, setReplaceTerm] = useState('');
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [replaceFeedback, setReplaceFeedback] = useState<string | null>(null);
+  const [repairFeedback, setRepairFeedback] = useState<string | null>(null);
 
   // Two-step confirmation states (no window.confirm / window.alert)
   const [confirmResetAll, setConfirmResetAll] = useState(false);
@@ -126,6 +188,25 @@ export function AdminSettingsModal({ open, onClose }: AdminSettingsModalProps) {
     });
     setReplaceFeedback(
       `${replaced} Treffer in ${sectionCount} Bereich${sectionCount === 1 ? '' : 'en'} ersetzt.`,
+    );
+  };
+
+  const handleRepairCorruptedWords = () => {
+    let fixedCount = 0;
+    let sectionCount = 0;
+    applyGlobalDraftTransform((prev) => {
+      const res = repairCorruptedSiteContent(prev);
+      fixedCount = res.repairedCount;
+      sectionCount = res.repairedSections.length;
+      return {
+        nextState: res.nextState,
+        changedSections: res.repairedSections,
+      };
+    });
+    setRepairFeedback(
+      fixedCount > 0
+        ? `${fixedCount} beschädigte Textstelle${fixedCount === 1 ? '' : 'n'} in ${sectionCount} Bereich${sectionCount === 1 ? '' : 'en'} bereinigt. Jetzt unten auf „Speichern“ klicken.`
+        : 'Keine beschädigten Wortfragmente gefunden – alle Texte sind sauber.',
     );
   };
 
@@ -298,7 +379,7 @@ export function AdminSettingsModal({ open, onClose }: AdminSettingsModalProps) {
                     Milieu-Namen, Kurznamen, Farben &amp; Anteile überall anpassen
                   </h3>
                   <p className="mt-1 text-sm text-[#9ea4b0]">
-                    Wenn du hier einen Namen oder eine Farbe änderst, wird das automatisch im 3D-Modell, im Aufspaltungsdiagramm, in allen Karten, Balken und Texten synchronisiert.
+                    Wenn du hier einen Namen oder eine Farbe änderst, wird das nach Eingabe (Enter oder Feld verlassen) automatisch im 3D-Modell, im Aufspaltungsdiagramm, in allen Karten, Balken und Texten synchronisiert.
                   </p>
                 </div>
 
@@ -389,14 +470,13 @@ export function AdminSettingsModal({ open, onClose }: AdminSettingsModalProps) {
                               >
                                 Vollständiger Name ({m.badge2035})
                               </label>
-                              <input
+                              <CommittedTextInput
                                 id={`m35-name-${m.id}`}
-                                type="text"
                                 value={m.name}
                                 data-testid={`global-name-input-${m.id}`}
-                                onChange={(e) =>
+                                onCommit={(nextName) =>
                                   updateMilieu2035Field(m.id as MilieuId, {
-                                    name: e.target.value,
+                                    name: nextName,
                                   })
                                 }
                                 className="mt-1 w-full rounded-xl border border-white/[0.12] bg-[#06080c] px-3.5 py-2 text-sm font-medium text-[#f7f8f8] focus:border-[#7BE0B8] focus:outline-none"
@@ -412,14 +492,13 @@ export function AdminSettingsModal({ open, onClose }: AdminSettingsModalProps) {
                             >
                               Kurzname (3D-Modell &amp; Diagramm)
                             </label>
-                            <input
+                            <CommittedTextInput
                               id={`m35-short-${m.id}`}
-                              type="text"
                               value={m.shortName}
                               data-testid={`global-shortname-input-${m.id}`}
-                              onChange={(e) =>
+                              onCommit={(nextShort) =>
                                 updateMilieu2035Field(m.id as MilieuId, {
-                                  shortName: e.target.value,
+                                  shortName: nextShort,
                                 })
                               }
                               className="mt-1 w-full rounded-xl border border-white/[0.12] bg-[#06080c] px-3.5 py-2 text-sm text-[#f7f8f8] focus:border-[#7BE0B8] focus:outline-none"
@@ -556,13 +635,12 @@ export function AdminSettingsModal({ open, onClose }: AdminSettingsModalProps) {
                               >
                                 Name (2026) · {m.socialLayer}
                               </label>
-                              <input
+                              <CommittedTextInput
                                 id={`m26-name-${m.id}`}
-                                type="text"
                                 value={m.name}
-                                onChange={(e) =>
+                                onCommit={(nextName) =>
                                   updateMilieu2026Field(m.id, {
-                                    name: e.target.value,
+                                    name: nextName,
                                   })
                                 }
                                 className="mt-1 w-full rounded-xl border border-white/[0.12] bg-[#06080c] px-3.5 py-2 text-sm font-medium text-[#f7f8f8] focus:border-[#7BE0B8] focus:outline-none"
@@ -577,13 +655,12 @@ export function AdminSettingsModal({ open, onClose }: AdminSettingsModalProps) {
                             >
                               Kurzname (Diagramm &amp; 3D)
                             </label>
-                            <input
+                            <CommittedTextInput
                               id={`m26-short-${m.id}`}
-                              type="text"
                               value={m.shortName}
-                              onChange={(e) =>
+                              onCommit={(nextShort) =>
                                 updateMilieu2026Field(m.id, {
-                                  shortName: e.target.value,
+                                  shortName: nextShort,
                                 })
                               }
                               className="mt-1 w-full rounded-xl border border-white/[0.12] bg-[#06080c] px-3.5 py-2 text-sm text-[#f7f8f8] focus:border-[#7BE0B8] focus:outline-none"
@@ -978,6 +1055,39 @@ export function AdminSettingsModal({ open, onClose }: AdminSettingsModalProps) {
                   >
                     <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{replaceFeedback}</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="border-t border-white/[0.08] pt-6">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <h3 className="font-display text-lg font-semibold text-[#f7f8f8]">
+                      Beschädigte Wörter bereinigen
+                    </h3>
+                    <p className="mt-1 text-sm text-[#9ea4b0]">
+                      Repariert automatisch verdrehte oder zusammengezogene Wörter aus früheren Live-Umbenennungen, während deine eigenen Milieu-Namen erhalten bleiben.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleRepairCorruptedWords}
+                    data-testid="repair-corrupted-words-btn"
+                    className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl border border-[#7BE0B8]/40 bg-[#7BE0B8]/12 px-4 py-2 text-sm font-semibold text-[#7BE0B8] hover:bg-[#7BE0B8]/20 cursor-pointer transition-colors"
+                  >
+                    <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                    <span>Wörter prüfen &amp; bereinigen</span>
+                  </button>
+                </div>
+
+                {repairFeedback && (
+                  <div
+                    data-testid="repair-corrupted-feedback"
+                    className="mt-3 flex items-center gap-2 rounded-xl border border-[#7BE0B8]/35 bg-[#7BE0B8]/10 px-4 py-2.5 text-sm font-medium text-[#7BE0B8]"
+                  >
+                    <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{repairFeedback}</span>
                   </div>
                 )}
               </div>

@@ -146,48 +146,151 @@ function getSoftGroundShadowTexture(): THREE.CanvasTexture {
   return tex;
 }
 
+function splitTitleIntoTwoLines(title: string): [string, string] | null {
+  const trimmed = title.trim();
+  if (trimmed.length < 14) return null;
+
+  const mid = trimmed.length / 2;
+  let bestIdx = -1;
+  let bestDist = Infinity;
+  let keepHyphenOnFirstLine = false;
+
+  for (let i = 3; i < trimmed.length - 3; i++) {
+    const ch = trimmed[i];
+    if (ch === ' ' || ch === '-') {
+      const dist = Math.abs(i - mid);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = i;
+        keepHyphenOnFirstLine = ch === '-';
+      }
+    }
+  }
+
+  if (bestIdx === -1) return null;
+
+  const line1 = keepHyphenOnFirstLine
+    ? trimmed.slice(0, bestIdx + 1).trim()
+    : trimmed.slice(0, bestIdx).trim();
+  const line2 = trimmed.slice(bestIdx + 1).trim();
+  if (!line1 || !line2) return null;
+  return [line1, line2];
+}
+
 function createIslandBadgeTexture(
   title: string,
   subtitle: string | undefined,
   accentHex: string,
   maxAnisotropy: number,
-): { texture: THREE.CanvasTexture; aspect: number } {
-  const logicalWidth = 460;
-  const logicalHeight = subtitle ? 112 : 78;
+): { texture: THREE.CanvasTexture; width: number; height: number; aspect: number } {
+  const BASE_WIDTH = 460;
+  const MAX_SINGLE_LINE_WIDTH = 660;
+  const MAX_MULTI_LINE_WIDTH = 700;
+  const PADDING_X = 72;
   const dpr = 2;
+
   const canvas = document.createElement('canvas');
-  canvas.width = logicalWidth * dpr;
-  canvas.height = logicalHeight * dpr;
   const ctx = canvas.getContext('2d');
+
+  let logicalWidth = BASE_WIDTH;
+  let logicalHeight = subtitle ? 112 : 78;
+  let titleLines: string[] = [title];
+  let titleFontSize = 32;
+  let subtitleFontSize = 24;
+
   if (ctx) {
-    ctx.scale(dpr, dpr);
-    ctx.clearRect(0, 0, logicalWidth, logicalHeight);
+    ctx.font = `700 ${titleFontSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
+    const singleWidth = ctx.measureText(title).width;
 
-    ctx.fillStyle = 'rgba(10, 12, 16, 0.94)';
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.roundRect(6, 6, logicalWidth - 12, logicalHeight - 12, 20);
-    ctx.fill();
-    ctx.stroke();
+    ctx.font = `600 ${subtitleFontSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
+    const subWidth = subtitle ? ctx.measureText(subtitle).width : 0;
 
-    ctx.fillStyle = accentHex;
-    ctx.beginPath();
-    ctx.roundRect(24, 14, logicalWidth - 48, 4.5, 2.5);
-    ctx.fill();
+    if (singleWidth + PADDING_X <= MAX_SINGLE_LINE_WIDTH) {
+      logicalWidth = Math.max(BASE_WIDTH, Math.ceil(Math.max(singleWidth, subWidth) + PADDING_X));
+    } else {
+      const wrapped = splitTitleIntoTwoLines(title);
+      if (wrapped) {
+        titleLines = wrapped;
+        titleFontSize = 29;
+        logicalHeight = subtitle ? 142 : 106;
+        ctx.font = `700 ${titleFontSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
+        let maxLineW = Math.max(
+          ctx.measureText(titleLines[0]).width,
+          ctx.measureText(titleLines[1]).width,
+        );
+        const maxAvail = MAX_MULTI_LINE_WIDTH - PADDING_X;
+        if (maxLineW > maxAvail) {
+          titleFontSize = Math.max(20, Math.floor(titleFontSize * (maxAvail / maxLineW)));
+          ctx.font = `700 ${titleFontSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
+          maxLineW = Math.max(
+            ctx.measureText(titleLines[0]).width,
+            ctx.measureText(titleLines[1]).width,
+          );
+        }
+        logicalWidth = Math.max(
+          BASE_WIDTH,
+          Math.min(MAX_MULTI_LINE_WIDTH, Math.ceil(Math.max(maxLineW, subWidth) + PADDING_X)),
+        );
+      } else {
+        const maxAvail = MAX_MULTI_LINE_WIDTH - PADDING_X;
+        titleFontSize = Math.max(19, Math.floor(32 * (maxAvail / Math.max(1, singleWidth))));
+        ctx.font = `700 ${titleFontSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
+        const fittedW = ctx.measureText(title).width;
+        logicalWidth = Math.max(
+          BASE_WIDTH,
+          Math.min(MAX_MULTI_LINE_WIDTH, Math.ceil(Math.max(fittedW, subWidth) + PADDING_X)),
+        );
+      }
+    }
 
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = '700 32px "Plus Jakarta Sans", system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(title, logicalWidth / 2, subtitle ? 47 : logicalHeight / 2 + 2);
-
-    if (subtitle) {
-      ctx.fillStyle = accentHex;
-      ctx.font = '600 24px "Plus Jakarta Sans", system-ui, sans-serif';
-      ctx.fillText(subtitle, logicalWidth / 2, 83);
+    if (subtitle && subWidth + PADDING_X > logicalWidth) {
+      const maxSubAvail = logicalWidth - PADDING_X;
+      subtitleFontSize = Math.max(17, Math.floor(24 * (maxSubAvail / Math.max(1, subWidth))));
     }
   }
+
+  canvas.width = logicalWidth * dpr;
+  canvas.height = logicalHeight * dpr;
+
+  const drawCtx = canvas.getContext('2d');
+  if (drawCtx) {
+    drawCtx.scale(dpr, dpr);
+    drawCtx.clearRect(0, 0, logicalWidth, logicalHeight);
+
+    drawCtx.fillStyle = 'rgba(10, 12, 16, 0.94)';
+    drawCtx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+    drawCtx.lineWidth = 2.5;
+    drawCtx.beginPath();
+    drawCtx.roundRect(6, 6, logicalWidth - 12, logicalHeight - 12, 20);
+    drawCtx.fill();
+    drawCtx.stroke();
+
+    drawCtx.fillStyle = accentHex;
+    drawCtx.beginPath();
+    drawCtx.roundRect(24, 14, logicalWidth - 48, 4.5, 2.5);
+    drawCtx.fill();
+
+    drawCtx.fillStyle = '#f8fafc';
+    drawCtx.font = `700 ${titleFontSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
+    drawCtx.textAlign = 'center';
+    drawCtx.textBaseline = 'middle';
+
+    if (titleLines.length === 1) {
+      drawCtx.fillText(titleLines[0], logicalWidth / 2, subtitle ? 47 : logicalHeight / 2 + 2);
+    } else {
+      const y1 = subtitle ? 42 : 40;
+      const y2 = subtitle ? 76 : 74;
+      drawCtx.fillText(titleLines[0], logicalWidth / 2, y1);
+      drawCtx.fillText(titleLines[1], logicalWidth / 2, y2);
+    }
+
+    if (subtitle) {
+      drawCtx.fillStyle = accentHex;
+      drawCtx.font = `600 ${subtitleFontSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
+      drawCtx.fillText(subtitle, logicalWidth / 2, titleLines.length > 1 ? 114 : 83);
+    }
+  }
+
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.generateMipmaps = false;
@@ -195,7 +298,12 @@ function createIslandBadgeTexture(
   texture.magFilter = THREE.LinearFilter;
   texture.anisotropy = maxAnisotropy;
   texture.needsUpdate = true;
-  return { texture, aspect: logicalWidth / logicalHeight };
+  return {
+    texture,
+    width: logicalWidth,
+    height: logicalHeight,
+    aspect: logicalWidth / logicalHeight,
+  };
 }
 
 /**
@@ -340,21 +448,22 @@ export function buildFloatingIslandRig(
   }
 
   // 6. Sharp 2x HiDPI floating 3D title placard directly above the slab
-  const { texture: badgeTex, aspect: badgeAspect } = createIslandBadgeTexture(
+  const badge = createIslandBadgeTexture(
     spec.shortName,
     `${spec.share2035} % · Resilienz ${spec.resilienceScore}`,
     vividHex,
     maxAnisotropy,
   );
   const labelMat = new THREE.SpriteMaterial({
-    map: badgeTex,
+    map: badge.texture,
     transparent: true,
     opacity: 0.96,
     depthWrite: false,
   });
   const labelSprite = new THREE.Sprite(labelMat);
-  labelSprite.position.set(0, spec.elevation2035 + 0.85, 0);
-  labelSprite.scale.set(3.2, 3.2 / badgeAspect, 1);
+  const badgeWorldPerPx = 3.2 / 460;
+  labelSprite.position.set(0, spec.elevation2035 + (badge.height > 120 ? 0.96 : 0.85), 0);
+  labelSprite.scale.set(badge.width * badgeWorldPerPx, badge.height * badgeWorldPerPx, 1);
   rootGroup.add(labelSprite);
 
   // 7. Simplified invisible raycast hit proxy enveloping the floating island (generous for smartphone touch)
@@ -452,21 +561,22 @@ export function buildClassic2026Rig(
   rootGroup.add(outline);
 
   // Sharp 2x HiDPI title placard above the 2026 ellipse
-  const { texture: cBadgeTex, aspect: cBadgeAspect } = createIslandBadgeTexture(
+  const cBadge = createIslandBadgeTexture(
     spec.shortName,
     undefined,
     vividClassicHex,
     maxAnisotropy,
   );
   const labelMat = new THREE.SpriteMaterial({
-    map: cBadgeTex,
+    map: cBadge.texture,
     transparent: true,
     opacity: 0.92,
     depthWrite: false,
   });
   const labelSprite = new THREE.Sprite(labelMat);
-  labelSprite.position.set(0, 0.34, 0);
-  labelSprite.scale.set(2.15, 2.15 / cBadgeAspect, 1);
+  const classicWorldPerPx = 2.15 / 460;
+  labelSprite.position.set(0, cBadge.height > 90 ? 0.40 : 0.34, 0);
+  labelSprite.scale.set(cBadge.width * classicWorldPerPx, cBadge.height * classicWorldPerPx, 1);
   rootGroup.add(labelSprite);
 
   // Invisible raycast proxy on layer 1 (generous height for mobile touch)

@@ -3,6 +3,8 @@ import test from 'node:test';
 import { createDefaultSiteContent } from '../data/siteContentDefaults.ts';
 import {
   countGlobalTextMatches,
+  isCorruptedText,
+  repairCorruptedSiteContent,
   replaceTextGlobally,
   updateMilieu2026Globally,
   updateMilieu2035Globally,
@@ -65,10 +67,10 @@ test('updateMilieu2026Globally cascades classic milieu renames into 2035 origins
   const base = createDefaultSiteContent();
   const { nextState, changedSections } = updateMilieu2026Globally(
     base,
-    'c2026_expeditiv',
+    'c2026_performer',
     {
-      name: 'Digitale Avantgarde 2026',
-      shortName: 'Digi-Avantgarde',
+      name: 'Leistungs-Elite 2026',
+      shortName: 'Leistungs-Elite',
     },
   );
 
@@ -76,17 +78,144 @@ test('updateMilieu2026Globally cascades classic milieu renames into 2035 origins
   assert.ok(changedSections.includes('milieus_2035'));
 
   const updated2026 = nextState.milieus_2026.classicMilieus.find(
-    (m) => m.id === 'c2026_expeditiv',
+    (m) => m.id === 'c2026_performer',
   );
   assert.ok(updated2026);
-  assert.equal(updated2026.name, 'Digitale Avantgarde 2026');
-  assert.equal(updated2026.shortName, 'Digi-Avantgarde');
+  assert.equal(updated2026.name, 'Leistungs-Elite 2026');
+  assert.equal(updated2026.shortName, 'Leistungs-Elite');
 
-  const avantgarde2035 = nextState.milieus_2035.milieus.find(
-    (m) => m.id === 'avantgarde',
+  const digitalAdaptiv2035 = nextState.milieus_2035.milieus.find(
+    (m) => m.id === 'digital_adaptiv',
   );
-  assert.ok(avantgarde2035);
-  assert.ok(avantgarde2035.originFrom2026.includes('Digi-Avantgarde'));
+  assert.ok(digitalAdaptiv2035);
+  assert.ok(digitalAdaptiv2035.originFrom2026.includes('Leistungs-Elite'));
+});
+
+test('short names (<4 chars) and word boundaries never corrupt prose words or inflected neighbors', () => {
+  const base = createDefaultSiteContent();
+  // Simulate a milieu temporarily having a short 1-2 char name and then being renamed
+  base.milieus_2035.milieus[4].shortName = 'ü';
+  const step1 = updateMilieu2035Globally(base, 'prekariat', {
+    shortName: 'überfordertes Milieu',
+  });
+  const serialized = JSON.stringify(step1.nextState);
+  assert.equal(serialized.includes('Büberfordertes'), false);
+  assert.equal(serialized.includes('drüberfordertes'), false);
+
+  // Renaming 2026 "Traditionell" must NOT corrupt 2035 "Traditionelle Senioren"
+  const step2 = updateMilieu2026Globally(createDefaultSiteContent(), 'c2026_traditionell', {
+    name: 'Klassik-Stamm',
+    shortName: 'Klassik',
+  });
+  const senioren = step2.nextState.milieus_2035.milieus.find(
+    (m) => m.id === 'senioren',
+  );
+  assert.equal(senioren?.name, 'Traditionelle Senioren-Mehrheit');
+});
+
+test('repairCorruptedSiteContent heals keystroke-cascade gibberish while keeping valid custom names', () => {
+  const corrupted = createDefaultSiteContent();
+
+  // Set user's valid custom names
+  const avantgarde = corrupted.milieus_2035.milieus.find((m) => m.id === 'avantgarde')!;
+  avantgarde.name = 'ökologisches-zukunftsorientiertes';
+  avantgarde.shortName = 'Digital-Angepasstes-Leistungs-Milieu';
+
+  const mitte = corrupted.milieus_2035.milieus.find((m) => m.id === 'erodierte_mitte')!;
+  mitte.shortName = 'gespaltenes Arbeitnehmermilieu';
+
+  const prekariat = corrupted.milieus_2035.milieus.find((m) => m.id === 'prekariat')!;
+  prekariat.shortName = 'überfordertes Milieu';
+
+  // Inject exact corruption examples from the screenshot
+  const adaptiv = corrupted.milieus_2026.classicMilieus.find(
+    (m) => m.id === 'c2026_adaptiv_pragmatisch',
+  )!;
+  adaptiv.splitSummary =
+    'Die klassische Mitte zerbricht an drei Kräften gleichzeitig: KI-Weiterbildung ermökologisches-zukunftsorientiertessetreitneirotfnukuz-sehcsigologlicht Aufstieg, Automatisierung drüberfordertessetredrofrebckt Büroverwaltung.';
+
+  corrupted.distribution.flowTransitions = {
+    'c2026_adaptiv_pragmatisch->erodierte_mitte': {
+      splitReason:
+        'Sachbearbeiter und klassische Büberfordertessetredrofreroangestellte spüberfordertessetredrofreren direkten Rationalisierungsdruck.',
+      mergeReason: 'Direkter Druck durch KI.',
+    },
+    'c2026_adaptiv_pragmatisch->prekariat': {
+      splitReason:
+        'Haushalte ohne Vermökologisches-zukunftsorientiertessetreitneirotfnukuz-sehcsigologenspolster verlieren den Anschluss.',
+      mergeReason: 'Ohne Polster droht Abstieg.',
+    },
+  };
+
+  // Inject corrupted 2026 shortNames from screenshot
+  const konservativ26 = corrupted.milieus_2026.classicMilieus.find(
+    (m) => m.id === 'c2026_konservativ_gehoben',
+  )!;
+  konservativ26.shortName = 'KonservativeGehoben';
+
+  const neoOeko26 = corrupted.milieus_2026.classicMilieus.find(
+    (m) => m.id === 'c2026_neo_oekologisch',
+  )!;
+  neoOeko26.shortName = 'Neo-Öko-Zukunftsmilieukologisch';
+
+  const nostalgisch26 = corrupted.milieus_2026.classicMilieus.find(
+    (m) => m.id === 'c2026_nostalgisch_buergerlich',
+  )!;
+  nostalgisch26.shortName = 'Nostalgisch-Büberfordertesrgerlich';
+
+  // Custom milieu names remain intact
+  assert.equal(isCorruptedText('ermökologisches-zukunftsorientiertessetreitneirotfnukuz-sehcsigologlicht'), true);
+  assert.equal(isCorruptedText('Digital-Angepasstes-Leistungs-Milieu', new Set(['Digital-Angepasstes-Leistungs-Milieu'])), false);
+
+  const cleanCheck = repairCorruptedSiteContent(createDefaultSiteContent());
+  assert.equal(cleanCheck.repairedCount, 0);
+
+  const repaired = repairCorruptedSiteContent(corrupted);
+  assert.ok(repaired.repairedCount >= 6);
+  assert.ok(repaired.repairedSections.includes('milieus_2026'));
+  assert.ok(repaired.repairedSections.includes('distribution'));
+
+  assert.equal(
+    repaired.nextState.milieus_2026.classicMilieus.find(
+      (m) => m.id === 'c2026_konservativ_gehoben',
+    )?.shortName,
+    'Konservativ-Gehoben',
+  );
+  assert.equal(
+    repaired.nextState.milieus_2026.classicMilieus.find(
+      (m) => m.id === 'c2026_neo_oekologisch',
+    )?.shortName,
+    'Neo-Ökologisch',
+  );
+  assert.equal(
+    repaired.nextState.milieus_2026.classicMilieus.find(
+      (m) => m.id === 'c2026_nostalgisch_buergerlich',
+    )?.shortName,
+    'Nostalgisch-Bürgerlich',
+  );
+
+  const healedAdaptiv = repaired.nextState.milieus_2026.classicMilieus.find(
+    (m) => m.id === 'c2026_adaptiv_pragmatisch',
+  )!;
+  assert.ok(healedAdaptiv.splitSummary?.includes('ermöglicht'));
+  assert.equal(healedAdaptiv.splitSummary?.includes('setreitneirotfnukuz'), false);
+
+  const healedTr1 = repaired.nextState.distribution.flowTransitions?.['c2026_adaptiv_pragmatisch->erodierte_mitte'];
+  assert.ok(healedTr1?.splitReason.includes('Büroangestellte'));
+  assert.ok(healedTr1?.splitReason.includes('spüren'));
+
+  const healedTr2 = repaired.nextState.distribution.flowTransitions?.['c2026_adaptiv_pragmatisch->prekariat'];
+  assert.ok(healedTr2?.splitReason.includes('Vermögenspolster'));
+
+  // Custom milieu names remain intact
+  assert.equal(
+    repaired.nextState.milieus_2035.milieus.find((m) => m.id === 'avantgarde')?.shortName,
+    'Digital-Angepasstes-Leistungs-Milieu',
+  );
+  assert.equal(
+    repaired.nextState.milieus_2035.milieus.find((m) => m.id === 'prekariat')?.shortName,
+    'überfordertes Milieu',
+  );
 });
 
 test('countGlobalTextMatches and replaceTextGlobally cover sections and flow fallbacks while keeping protected keys intact', () => {

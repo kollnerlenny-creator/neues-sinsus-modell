@@ -823,7 +823,7 @@ export function Hero3DStage({
                 {selected2035 ? selected2035.badge2035 : 'SINUS 2026'}
               </span>
             </div>
-            <h3 className="mt-0.5 truncate font-display text-base font-semibold text-white">
+            <h3 className="mt-0.5 font-display text-base font-semibold leading-tight break-words text-white">
               {selected2035 ? (
                 <EditableText
                   value={selected2035.shortName}

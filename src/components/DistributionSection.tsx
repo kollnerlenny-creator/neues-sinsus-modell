@@ -210,7 +210,7 @@ export function DistributionSection() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <div className="truncate text-base font-semibold text-[#f7f8f8]">
+                        <div className="text-base font-semibold leading-snug break-words text-[#f7f8f8]">
                           <EditableText
                             value={m.shortName}
                             onCommit={(val) =>

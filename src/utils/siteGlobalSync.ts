@@ -3,9 +3,10 @@ import type {
   MilieuId,
   MilieuSpec,
 } from '../data/milieus';
-import type {
-  ContentSectionId,
-  SiteContentState,
+import {
+  type ContentSectionId,
+  createDefaultSiteContent,
+  type SiteContentState,
 } from '../data/siteContentDefaults';
 import {
   CANONICAL_MILIEU_TRANSITIONS,
@@ -43,16 +44,42 @@ function escapeRegExp(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+const MIN_CASCADE_TERM_LENGTH = 4;
+
+function buildSafeTermRegex(from: string): RegExp {
+  const escaped = escapeRegExp(from);
+  const startsWithWord = /^[\p{L}\p{N}]/u.test(from);
+  const endsWithWord = /[\p{L}\p{N}]$/u.test(from);
+  const prefix = startsWithWord ? '(?<![\\p{L}\\p{N}])' : '';
+  const suffix = endsWithWord ? '(?![\\p{L}\\p{N}])' : '';
+  return new RegExp(`${prefix}${escaped}${suffix}`, 'u');
+}
+
 function replacePairInString(
   input: string,
   pairs: Array<{ from: string; to: string }>,
 ): string {
-  let out = input;
-  for (const { from, to } of pairs) {
-    if (!from || from === to) continue;
-    out = out.split(from).join(to);
+  const validPairs = pairs.filter(
+    ({ from, to }) =>
+      from.trim().length >= MIN_CASCADE_TERM_LENGTH && from !== to,
+  );
+  if (validPairs.length === 0) return input;
+
+  // Single-pass alternation prevents sequential pairs from corrupting each other's output
+  const sorted = [...validPairs].sort((a, b) => b.from.length - a.from.length);
+  const map = new Map<string, string>();
+  const parts: string[] = [];
+  for (const { from, to } of sorted) {
+    if (!map.has(from)) {
+      map.set(from, to);
+      const regex = buildSafeTermRegex(from);
+      parts.push(regex.source);
+    }
   }
-  return out;
+  if (parts.length === 0) return input;
+
+  const combined = new RegExp(parts.join('|'), 'gu');
+  return input.replace(combined, (matched) => map.get(matched) ?? matched);
 }
 
 function cascadePairsIntoFlowFallbacks(
@@ -207,12 +234,13 @@ export function updateMilieu2035Globally(
   const nextState = structuredClone(state);
   const changed = new Set<ContentSectionId>();
 
-  // 1. Build rename pairs (longer string first so substring collisions don't double-replace)
+  // 1. Build rename pairs (min length >= 4, longer string first so substring collisions don't double-replace)
   const renamePairs: Array<{ from: string; to: string }> = [];
   if (
     typeof patch.name === 'string' &&
     patch.name.trim().length > 0 &&
-    patch.name.trim() !== prevMilieu.name
+    patch.name.trim() !== prevMilieu.name &&
+    prevMilieu.name.trim().length >= MIN_CASCADE_TERM_LENGTH
   ) {
     renamePairs.push({ from: prevMilieu.name, to: patch.name.trim() });
   }
@@ -220,7 +248,8 @@ export function updateMilieu2035Globally(
     typeof patch.shortName === 'string' &&
     patch.shortName.trim().length > 0 &&
     patch.shortName.trim() !== prevMilieu.shortName &&
-    patch.shortName.trim() !== prevMilieu.name
+    patch.shortName.trim() !== prevMilieu.name &&
+    prevMilieu.shortName.trim().length >= MIN_CASCADE_TERM_LENGTH
   ) {
     renamePairs.push({ from: prevMilieu.shortName, to: patch.shortName.trim() });
   }
@@ -375,7 +404,8 @@ export function updateMilieu2026Globally(
   if (
     typeof patch.name === 'string' &&
     patch.name.trim().length > 0 &&
-    patch.name.trim() !== prevMilieu.name
+    patch.name.trim() !== prevMilieu.name &&
+    prevMilieu.name.trim().length >= MIN_CASCADE_TERM_LENGTH
   ) {
     renamePairs.push({ from: prevMilieu.name, to: patch.name.trim() });
   }
@@ -383,7 +413,8 @@ export function updateMilieu2026Globally(
     typeof patch.shortName === 'string' &&
     patch.shortName.trim().length > 0 &&
     patch.shortName.trim() !== prevMilieu.shortName &&
-    patch.shortName.trim() !== prevMilieu.name
+    patch.shortName.trim() !== prevMilieu.name &&
+    prevMilieu.shortName.trim().length >= MIN_CASCADE_TERM_LENGTH
   ) {
     renamePairs.push({ from: prevMilieu.shortName, to: patch.shortName.trim() });
   }
@@ -676,5 +707,497 @@ export function replaceTextGlobally(
     nextState,
     changedSections: Array.from(changedSet),
     occurrenceCount,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Corruption Detection & Self-Healing (recovers keystroke-cascade artifacts)
+// ---------------------------------------------------------------------------
+
+function hasMirroredArtifact(token: string): boolean {
+  const lettersOnly = token.toLowerCase().replace(/[^a-zäöüß]/g, '');
+  if (lettersOnly.length < 18) return false;
+  for (let i = 0; i <= lettersOnly.length - 8; i++) {
+    const sub = lettersOnly.slice(i, i + 8);
+    const rev = [...sub].reverse().join('');
+    if (sub !== rev && lettersOnly.includes(rev)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function isCorruptedText(
+  value: string,
+  knownCustomLabels: Set<string> = new Set(),
+): boolean {
+  if (!value || typeof value !== 'string') return false;
+  const tokens = value.split(/[\s"',.;:!?()[\]{}]+/).filter(Boolean);
+  for (const tok of tokens) {
+    if (tok.startsWith('http://') || tok.startsWith('https://')) continue;
+    if (hasMirroredArtifact(tok)) return true;
+    if (tok.length >= 48 && !knownCustomLabels.has(tok)) {
+      return true;
+    }
+  }
+  // Catch custom milieu labels glued directly into the interior of another word without spaces/hyphens
+  for (const custom of knownCustomLabels) {
+    if (custom.length < 6) continue;
+    let searchFrom = 0;
+    while (searchFrom < value.length) {
+      const idx = value.indexOf(custom, searchFrom);
+      if (idx === -1) break;
+      const charBefore = idx > 0 ? value.slice(idx - 1, idx) : '';
+      const charAfter = value.slice(idx + custom.length, idx + custom.length + 1);
+      const gluedLeft = charBefore !== '' && /\p{L}/u.test(charBefore);
+      const gluedRight = charAfter !== '' && /\p{L}/u.test(charAfter);
+      if (gluedLeft || gluedRight) {
+        return true;
+      }
+      searchFrom = idx + custom.length;
+    }
+  }
+  return false;
+}
+
+function collectDefaultWords(defaults: SiteContentState): Set<string> {
+  const words = new Set<string>();
+  const walk = (v: unknown) => {
+    if (typeof v === 'string') {
+      for (const w of v.split(/[\s"',.;:!?()[\]{}-]+/)) {
+        if (w.length >= 4) words.add(w.toLowerCase());
+      }
+    } else if (Array.isArray(v)) {
+      v.forEach(walk);
+    } else if (v && typeof v === 'object') {
+      Object.values(v).forEach(walk);
+    }
+  };
+  walk(defaults);
+  return words;
+}
+
+function hasBrokenStemSplice(value: string, defValue: string): boolean {
+  if (!value || !defValue || value === defValue) return false;
+  const defSubWords = defValue.split(/[\s-]+/).filter((w) => w.length >= 6);
+  const tokens = value.split(/[\s"',.;:!?()[\]{}]+/).filter(Boolean);
+  for (const tok of tokens) {
+    const subParts = tok.split('-').filter(Boolean);
+    for (const part of subParts) {
+      for (const defWord of defSubWords) {
+        if (
+          part === defWord ||
+          part.toLowerCase().endsWith(defWord.toLowerCase())
+        ) {
+          continue;
+        }
+        const maxTail = Math.min(defWord.length - 1, part.length - 1);
+        for (let tailLen = 5; tailLen <= maxTail; tailLen++) {
+          const tail = defWord.slice(defWord.length - tailLen);
+          if (
+            part.endsWith(tail) &&
+            part.slice(0, part.length - tailLen) !==
+              defWord.slice(0, defWord.length - tailLen)
+          ) {
+            const lowerTok = tok.toLowerCase();
+            const lowerDef = defValue.toLowerCase();
+            if (
+              lowerTok.slice(0, 4) === lowerDef.slice(0, 4) ||
+              lowerTok.includes(defWord.slice(0, 2).toLowerCase())
+            ) {
+              return true;
+            }
+          }
+        }
+      }
+    }
+  }
+  return false;
+}
+
+function isCorruptedMilieuLabel(
+  value: string,
+  defValue = '',
+  customSubWords: Set<string> = new Set(),
+): boolean {
+  if (!value || typeof value !== 'string') return false;
+  const tokens = value.split(/[\s"',.;:!?()[\]{}]+/).filter(Boolean);
+  for (const tok of tokens) {
+    if (hasMirroredArtifact(tok) || tok.length >= 60) {
+      return true;
+    }
+    // Catch mid-word camelCase splices such as "KonservativeGehoben"
+    if (/\p{Ll}{2,}\p{Lu}/u.test(tok)) {
+      return true;
+    }
+  }
+  if (defValue && hasBrokenStemSplice(value, defValue)) {
+    return true;
+  }
+  for (const cw of customSubWords) {
+    if (cw.length < 6) continue;
+    let searchFrom = 0;
+    while (searchFrom < value.length) {
+      const idx = value.indexOf(cw, searchFrom);
+      if (idx === -1) break;
+      const charBefore = idx > 0 ? value.slice(idx - 1, idx) : '';
+      const charAfter = value.slice(idx + cw.length, idx + cw.length + 1);
+      if (
+        (charBefore !== '' && /\p{L}/u.test(charBefore)) ||
+        (charAfter !== '' && /\p{L}/u.test(charAfter))
+      ) {
+        return true;
+      }
+      searchFrom = idx + cw.length;
+    }
+  }
+  return false;
+}
+
+function collectCustomSubWords(
+  state: SiteContentState,
+  defaults: SiteContentState,
+): Set<string> {
+  const defaultWords = collectDefaultWords(defaults);
+  const subWords = new Set<string>();
+  const scan = (s: string) => {
+    if (!s) return;
+    for (const part of s.split(/[\s"',.;:!?()[\]{}-]+/)) {
+      if (
+        part.length >= 6 &&
+        !hasMirroredArtifact(part) &&
+        !/\p{Ll}{2,}\p{Lu}/u.test(part) &&
+        !defaultWords.has(part.toLowerCase())
+      ) {
+        subWords.add(part);
+      }
+    }
+  };
+  for (const m of state.milieus_2035.milieus) {
+    scan(m.name);
+    scan(m.shortName);
+  }
+  for (const m of state.milieus_2026.classicMilieus) {
+    scan(m.name);
+    scan(m.shortName);
+  }
+  return subWords;
+}
+
+function collectKnownCustomMilieuLabels(
+  state: SiteContentState,
+  defaults: SiteContentState,
+): Set<string> {
+  const defaultLabels = new Set<string>();
+  for (const m of defaults.milieus_2035.milieus) {
+    defaultLabels.add(m.name);
+    defaultLabels.add(m.shortName);
+  }
+  for (const m of defaults.milieus_2026.classicMilieus) {
+    defaultLabels.add(m.name);
+    defaultLabels.add(m.shortName);
+  }
+
+  const labels = new Set<string>();
+  const addCustom = (s: string) => {
+    const trimmed = s.trim();
+    if (!trimmed || isCorruptedMilieuLabel(trimmed)) return;
+    if (!defaultLabels.has(trimmed)) {
+      labels.add(trimmed);
+    }
+  };
+  for (const m of state.milieus_2035.milieus) {
+    addCustom(m.name);
+    addCustom(m.shortName);
+  }
+  for (const m of state.milieus_2026.classicMilieus) {
+    addCustom(m.name);
+    addCustom(m.shortName);
+  }
+  // Also include custom single non-default words >= 6 chars (e.g. "überfordertes")
+  for (const sw of collectCustomSubWords(state, defaults)) {
+    labels.add(sw);
+  }
+  return labels;
+}
+
+function repairNodeAgainstDefault<T>(
+  current: T,
+  fallback: T,
+  knownCustomTokens: Set<string>,
+  activeRenamePairs: Array<{ from: string; to: string }>,
+  corruptedCleanupPairs: Array<{ from: string; to: string }>,
+  currentKey?: string,
+): { value: T; count: number } {
+  if (typeof current === 'string') {
+    if (currentKey && PROTECTED_TEXT_KEYS.has(currentKey)) {
+      return { value: current, count: 0 };
+    }
+    const cleaned =
+      corruptedCleanupPairs.length > 0
+        ? replacePairInString(current, corruptedCleanupPairs)
+        : current;
+    if (isCorruptedText(cleaned, knownCustomTokens)) {
+      const cleanFallback =
+        typeof fallback === 'string' && fallback.length > 0 ? fallback : cleaned;
+      const reApplied =
+        activeRenamePairs.length > 0
+          ? replacePairInString(cleanFallback, activeRenamePairs)
+          : cleanFallback;
+      return { value: reApplied as unknown as T, count: 1 };
+    }
+    if (cleaned !== current) {
+      return { value: cleaned as unknown as T, count: 1 };
+    }
+    return { value: current, count: 0 };
+  }
+
+  if (Array.isArray(current)) {
+    const fbArr = Array.isArray(fallback) ? fallback : [];
+    let count = 0;
+    const nextArr = current.map((item, idx) => {
+      const res = repairNodeAgainstDefault(
+        item,
+        fbArr[idx] ?? fbArr[0],
+        knownCustomTokens,
+        activeRenamePairs,
+        corruptedCleanupPairs,
+      );
+      count += res.count;
+      return res.value;
+    });
+    return {
+      value: (count > 0 ? nextArr : current) as unknown as T,
+      count,
+    };
+  }
+
+  if (current && typeof current === 'object') {
+    const fbObj =
+      fallback && typeof fallback === 'object'
+        ? (fallback as Record<string, unknown>)
+        : {};
+    let count = 0;
+    const nextObj: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(current as Record<string, unknown>)) {
+      const res = repairNodeAgainstDefault(
+        v,
+        fbObj[k],
+        knownCustomTokens,
+        activeRenamePairs,
+        corruptedCleanupPairs,
+        k,
+      );
+      count += res.count;
+      nextObj[k] = res.value;
+    }
+    return {
+      value: (count > 0 ? nextObj : current) as T,
+      count,
+    };
+  }
+
+  return { value: current, count: 0 };
+}
+
+export interface SiteRepairResult {
+  nextState: SiteContentState;
+  repairedSections: ContentSectionId[];
+  repairedCount: number;
+}
+
+/**
+ * Detects and heals corrupted keystroke-cascade artifacts in loaded CMS content
+ * while preserving the user's valid custom milieu names, colors, and percentages.
+ */
+export function repairCorruptedSiteContent(
+  state: SiteContentState,
+): SiteRepairResult {
+  const defaults = createDefaultSiteContent();
+  const nextState = structuredClone(state);
+  const repairedSet = new Set<ContentSectionId>();
+  let repairedCount = 0;
+  const customSubWords = collectCustomSubWords(nextState, defaults);
+  const corruptedCleanupPairs: Array<{ from: string; to: string }> = [];
+
+  // 1. Heal milieu names/shortNames themselves if they contain mirrored gibberish, camelCase splices, or broken stems
+  for (let i = 0; i < nextState.milieus_2035.milieus.length; i++) {
+    const cur = nextState.milieus_2035.milieus[i];
+    const def = defaults.milieus_2035.milieus.find((m) => m.id === cur.id);
+    if (!def) continue;
+    if (isCorruptedMilieuLabel(cur.name, def.name, customSubWords)) {
+      corruptedCleanupPairs.push({ from: cur.name, to: def.name });
+      cur.name = def.name;
+      repairedSet.add('milieus_2035');
+      repairedCount++;
+    }
+    if (isCorruptedMilieuLabel(cur.shortName, def.shortName, customSubWords)) {
+      corruptedCleanupPairs.push({ from: cur.shortName, to: def.shortName });
+      cur.shortName = def.shortName;
+      repairedSet.add('milieus_2035');
+      repairedCount++;
+    }
+  }
+  for (let i = 0; i < nextState.milieus_2026.classicMilieus.length; i++) {
+    const cur = nextState.milieus_2026.classicMilieus[i];
+    const def = defaults.milieus_2026.classicMilieus.find((m) => m.id === cur.id);
+    if (!def) continue;
+    if (isCorruptedMilieuLabel(cur.name, def.name, customSubWords)) {
+      corruptedCleanupPairs.push({ from: cur.name, to: def.name });
+      cur.name = def.name;
+      repairedSet.add('milieus_2026');
+      repairedCount++;
+    }
+    if (isCorruptedMilieuLabel(cur.shortName, def.shortName, customSubWords)) {
+      corruptedCleanupPairs.push({ from: cur.shortName, to: def.shortName });
+      cur.shortName = def.shortName;
+      repairedSet.add('milieus_2026');
+      repairedCount++;
+    }
+  }
+
+  const knownCustomTokens = collectKnownCustomMilieuLabels(nextState, defaults);
+
+  // 2. Collect valid custom rename pairs so restored defaults reflect current milieu names
+  const activeRenamePairs: Array<{ from: string; to: string }> = [];
+  for (const cur of nextState.milieus_2035.milieus) {
+    const def = defaults.milieus_2035.milieus.find((m) => m.id === cur.id);
+    if (!def) continue;
+    if (cur.name !== def.name && def.name.length >= MIN_CASCADE_TERM_LENGTH) {
+      activeRenamePairs.push({ from: def.name, to: cur.name });
+    }
+    if (
+      cur.shortName !== def.shortName &&
+      cur.shortName !== cur.name &&
+      def.shortName.length >= MIN_CASCADE_TERM_LENGTH
+    ) {
+      activeRenamePairs.push({ from: def.shortName, to: cur.shortName });
+    }
+  }
+  for (const cur of nextState.milieus_2026.classicMilieus) {
+    const def = defaults.milieus_2026.classicMilieus.find((m) => m.id === cur.id);
+    if (!def) continue;
+    if (cur.name !== def.name && def.name.length >= MIN_CASCADE_TERM_LENGTH) {
+      activeRenamePairs.push({ from: def.name, to: cur.name });
+    }
+    if (
+      cur.shortName !== def.shortName &&
+      cur.shortName !== cur.name &&
+      def.shortName.length >= MIN_CASCADE_TERM_LENGTH
+    ) {
+      activeRenamePairs.push({ from: def.shortName, to: cur.shortName });
+    }
+  }
+
+  // 3. Repair all 7 sections against clean defaults
+  const sections: ContentSectionId[] = [
+    'meta',
+    'milieus_2035',
+    'milieus_2026',
+    'axes_rifts',
+    'transformation',
+    'distribution',
+    'self_test',
+  ];
+
+  for (const sec of sections) {
+    const res = repairNodeAgainstDefault(
+      nextState[sec],
+      defaults[sec],
+      knownCustomTokens,
+      activeRenamePairs,
+      corruptedCleanupPairs,
+    );
+    if (res.count > 0) {
+      (nextState as unknown as Record<ContentSectionId, unknown>)[sec] =
+        res.value;
+      repairedSet.add(sec);
+      repairedCount += res.count;
+    }
+  }
+
+  // 4. Repair optional Flow Diagram overrides (splitSummary, mergeSummary, flowTransitions)
+  for (const m of nextState.milieus_2026.classicMilieus) {
+    if (m.splitSummary) {
+      const cleaned =
+        corruptedCleanupPairs.length > 0
+          ? replacePairInString(m.splitSummary, corruptedCleanupPairs)
+          : m.splitSummary;
+      if (isCorruptedText(cleaned, knownCustomTokens)) {
+        const fallback = MILIEU_2026_SPLIT_SUMMARY[m.id as ClassicMilieu2026Id];
+        if (fallback) {
+          m.splitSummary = replacePairInString(fallback, activeRenamePairs);
+          repairedSet.add('milieus_2026');
+          repairedCount++;
+        }
+      } else if (cleaned !== m.splitSummary) {
+        m.splitSummary = cleaned;
+        repairedSet.add('milieus_2026');
+        repairedCount++;
+      }
+    }
+  }
+  for (const m of nextState.milieus_2035.milieus) {
+    if (m.mergeSummary) {
+      const cleaned =
+        corruptedCleanupPairs.length > 0
+          ? replacePairInString(m.mergeSummary, corruptedCleanupPairs)
+          : m.mergeSummary;
+      if (isCorruptedText(cleaned, knownCustomTokens)) {
+        const fallback = MILIEU_2035_MERGE_SUMMARY[m.id];
+        if (fallback) {
+          m.mergeSummary = replacePairInString(fallback, activeRenamePairs);
+          repairedSet.add('milieus_2035');
+          repairedCount++;
+        }
+      } else if (cleaned !== m.mergeSummary) {
+        m.mergeSummary = cleaned;
+        repairedSet.add('milieus_2035');
+        repairedCount++;
+      }
+    }
+  }
+  if (nextState.distribution.flowTransitions) {
+    for (const tr of CANONICAL_MILIEU_TRANSITIONS) {
+      const key = `${tr.sourceId}->${tr.targetId}`;
+      const cur = nextState.distribution.flowTransitions[key];
+      if (!cur) continue;
+      if (cur.splitReason) {
+        const cleaned =
+          corruptedCleanupPairs.length > 0
+            ? replacePairInString(cur.splitReason, corruptedCleanupPairs)
+            : cur.splitReason;
+        if (isCorruptedText(cleaned, knownCustomTokens)) {
+          cur.splitReason = replacePairInString(tr.splitReason, activeRenamePairs);
+          repairedSet.add('distribution');
+          repairedCount++;
+        } else if (cleaned !== cur.splitReason) {
+          cur.splitReason = cleaned;
+          repairedSet.add('distribution');
+          repairedCount++;
+        }
+      }
+      if (cur.mergeReason) {
+        const cleaned =
+          corruptedCleanupPairs.length > 0
+            ? replacePairInString(cur.mergeReason, corruptedCleanupPairs)
+            : cur.mergeReason;
+        if (isCorruptedText(cleaned, knownCustomTokens)) {
+          cur.mergeReason = replacePairInString(tr.mergeReason, activeRenamePairs);
+          repairedSet.add('distribution');
+          repairedCount++;
+        } else if (cleaned !== cur.mergeReason) {
+          cur.mergeReason = cleaned;
+          repairedSet.add('distribution');
+          repairedCount++;
+        }
+      }
+    }
+  }
+
+  return {
+    nextState,
+    repairedSections: Array.from(repairedSet),
+    repairedCount,
   };
 }

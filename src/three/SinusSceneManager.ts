@@ -87,11 +87,40 @@ function createAxisSpriteTexture(
   subtitle: string | undefined,
   accentColor: string,
   maxAnisotropy = 4,
-): { texture: THREE.CanvasTexture; aspect: number } {
-  const canvas = document.createElement('canvas');
+): { texture: THREE.CanvasTexture; width: number; height: number; aspect: number } {
+  const BASE_WIDTH = 560;
+  const MAX_WIDTH = 780;
+  const PADDING_X = 72;
   const dpr = 2;
-  const width = 560;
   const height = subtitle ? 148 : 92;
+
+  const canvas = document.createElement('canvas');
+  const measureCtx = canvas.getContext('2d');
+  let width = BASE_WIDTH;
+  let titleFontSize = 34;
+  let subFontSize = 24;
+
+  if (measureCtx) {
+    measureCtx.font = `700 ${titleFontSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
+    const titleW = measureCtx.measureText(title).width;
+    measureCtx.font = `600 ${subFontSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
+    const subW = subtitle ? measureCtx.measureText(subtitle).width : 0;
+    const needed = Math.ceil(Math.max(titleW, subW) + PADDING_X);
+
+    if (needed <= MAX_WIDTH) {
+      width = Math.max(BASE_WIDTH, needed);
+    } else {
+      width = MAX_WIDTH;
+      const maxAvail = MAX_WIDTH - PADDING_X;
+      if (titleW > maxAvail) {
+        titleFontSize = Math.max(20, Math.floor(titleFontSize * (maxAvail / titleW)));
+      }
+      if (subtitle && subW > maxAvail) {
+        subFontSize = Math.max(16, Math.floor(subFontSize * (maxAvail / subW)));
+      }
+    }
+  }
+
   canvas.width = width * dpr;
   canvas.height = height * dpr;
   const ctx = canvas.getContext('2d');
@@ -114,14 +143,14 @@ function createAxisSpriteTexture(
     ctx.fill();
 
     ctx.fillStyle = '#f8fafc';
-    ctx.font = '700 34px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.font = `700 ${titleFontSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(title, width / 2, subtitle ? 58 : height / 2 + 2);
 
     if (subtitle) {
       ctx.fillStyle = accentColor === '#f8fafc' ? '#cbd5e1' : accentColor;
-      ctx.font = '600 24px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.font = `600 ${subFontSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
       ctx.fillText(subtitle, width / 2, 106);
     }
   }
@@ -132,7 +161,7 @@ function createAxisSpriteTexture(
   texture.magFilter = THREE.LinearFilter;
   texture.anisotropy = maxAnisotropy;
   texture.needsUpdate = true;
-  return { texture, aspect: width / height };
+  return { texture, width, height, aspect: width / height };
 }
 
 function detectSoftwareGl(): boolean {
@@ -533,22 +562,23 @@ export class SinusSceneManager {
 
     for (const label of axisLabels) {
       const vividAccent = toVivid3DHex(label.accentColor);
-      const { texture, aspect } = createAxisSpriteTexture(
+      const axisBadge = createAxisSpriteTexture(
         label.text,
         label.subtext,
         vividAccent,
         this.maxAnisotropy,
       );
       const spriteMat = new THREE.SpriteMaterial({
-        map: texture,
+        map: axisBadge.texture,
         transparent: true,
         depthWrite: false,
       });
       const sprite = new THREE.Sprite(spriteMat);
 
       if (label.axis === 'Z' && this.zAxisGroup) {
+        const worldPerPx = 3.45 / 560;
         sprite.position.set(label.worldPos.x, Math.max(8.2, label.worldPos.y), label.worldPos.z);
-        sprite.scale.set(3.45, 3.45 / aspect, 1);
+        sprite.scale.set(axisBadge.width * worldPerPx, axisBadge.height * worldPerPx, 1);
         this.zAxisGroup.add(sprite);
         this.zTopSprite = sprite;
       } else {
@@ -567,8 +597,9 @@ export class SinusSceneManager {
         this.axisSignsGroup.add(dot);
 
         const spriteScale = label.axis === 'X' ? 4.0 : 3.65;
+        const worldPerPx = spriteScale / 560;
         sprite.position.set(label.worldPos.x, Math.max(1.15, label.worldPos.y), label.worldPos.z);
-        sprite.scale.set(spriteScale, spriteScale / aspect, 1);
+        sprite.scale.set(axisBadge.width * worldPerPx, axisBadge.height * worldPerPx, 1);
         this.axisSignsGroup.add(sprite);
       }
     }

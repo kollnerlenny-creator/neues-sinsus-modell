@@ -97,6 +97,12 @@ function buildVerticalCenterPath(link: ComputedFlowLink): string {
 }
 
 
+function fitSvgTextSize(text: string, baseSize: number, maxWidth: number): number {
+  const estWidth = text.length * baseSize * 0.56;
+  if (estWidth <= maxWidth) return baseSize;
+  return Math.max(9.5, Math.floor(baseSize * (maxWidth / estWidth) * 10) / 10);
+}
+
 function deOverlapY(
   items: Array<{ id: string; desiredY: number }>,
   minGap = 28,
@@ -1205,7 +1211,7 @@ export function MilieuFlowDiagram({
                     y={midY - (node.isSplit ? 2 : -4)}
                     textAnchor="end"
                     fill={isSelfSelected ? '#ffffff' : '#e2e8f0'}
-                    fontSize="13"
+                    fontSize={fitSvgTextSize(`${node.shortName} ${node.share2026} %`, 13, 216)}
                     fontWeight={isSelfSelected ? '700' : '600'}
                     fontFamily="var(--font-sans)"
                   >
@@ -1322,7 +1328,7 @@ export function MilieuFlowDiagram({
                     y={midY - 3}
                     textAnchor="start"
                     fill={isSelfSelected ? '#ffffff' : '#f7f8f8'}
-                    fontSize="14"
+                    fontSize={fitSvgTextSize(`${node.shortName} ${node.share2035} %`, 14, 232)}
                     fontWeight="600"
                     fontFamily="var(--font-sans)"
                   >
@@ -1719,15 +1725,15 @@ export function MilieuFlowDiagram({
                             setMobile2026Id(link.sourceId);
                           }
                         }}
-                        className="flex w-full items-center justify-between gap-2 text-left cursor-pointer"
+                        className="flex w-full items-start justify-between gap-2 text-left cursor-pointer"
                       >
-                        <div className="flex items-center gap-2 min-w-0">
+                        <div className="flex items-start gap-2 min-w-0">
                           <span
-                            className="h-2.5 w-2.5 shrink-0 rounded-full"
+                            className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full"
                             style={{ backgroundColor: otherColor }}
                             aria-hidden="true"
                           />
-                          <span className="truncate text-[15px] font-semibold text-[#f7f8f8]">
+                          <span className="text-[15px] font-semibold leading-snug break-words text-[#f7f8f8]">
                             {otherNode?.shortName}
                           </span>
                         </div>
@@ -2031,14 +2037,14 @@ function DesktopInspector({
               }`}
             >
               <div>
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-start gap-2 min-w-0">
                     <span
-                      className="h-2.5 w-2.5 shrink-0 rounded-full"
+                      className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full"
                       style={{ backgroundColor: otherColor }}
                       aria-hidden="true"
                     />
-                    <span className="truncate text-sm sm:text-[15px] font-semibold text-[#f7f8f8]">
+                    <span className="text-sm sm:text-[15px] font-semibold leading-snug break-words text-[#f7f8f8]">
                       {other?.shortName}
                     </span>
                   </div>
