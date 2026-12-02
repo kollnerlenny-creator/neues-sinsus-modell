@@ -2,27 +2,27 @@ import { Menu, Share2, X } from 'lucide-react';
 import { motion, useScroll } from 'motion/react';
 import { useState } from 'react';
 import { useSiteContent } from '../context/ContentContext';
-import {
-  resolveWorkspaceViewFromHref,
-  type WorkspaceView,
-} from '../types/workspace';
 import { EditableText } from './EditableText';
 
 interface NavbarProps {
-  activeView: WorkspaceView;
-  onSelectView: (view: WorkspaceView) => void;
+  activeHref: string;
+  onNavigateHref: (href: string) => void;
   onOpenShare: () => void;
 }
 
 export function Navbar({
-  activeView,
-  onSelectView,
+  activeHref,
+  onNavigateHref,
   onOpenShare,
 }: NavbarProps) {
   const { content, isAdminEditMode, updateSectionDraft } = useSiteContent();
   const { meta } = content;
   const [mobileOpen, setMobileOpen] = useState(false);
   const { scrollYProgress } = useScroll();
+
+  const isLinkActive = (href: string) =>
+    activeHref === href ||
+    (href === '#transformation' && activeHref === '#verteilung');
 
   return (
     <header
@@ -43,7 +43,7 @@ export function Navbar({
           href="#einstieg"
           onClick={(e) => {
             e.preventDefault();
-            onSelectView('3d');
+            setMobileOpen(false);
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
           className="font-display text-[15px] font-semibold tracking-tight text-[#f7f8f8] whitespace-nowrap shrink-0 pl-1 hover:text-white transition-colors"
@@ -62,17 +62,16 @@ export function Navbar({
           className="hidden md:flex items-center gap-6 lg:gap-7 text-sm font-medium text-[#9ea4b0]"
         >
           {meta.navLinks.map((link, idx) => {
-            const targetView = resolveWorkspaceViewFromHref(link.href);
-            const isActive = activeView === targetView;
+            const isActive = isLinkActive(link.href);
             return (
               <a
                 key={`${link.href}-${idx}`}
                 href={link.href}
                 onClick={(e) => {
                   e.preventDefault();
-                  onSelectView(targetView);
+                  onNavigateHref(link.href);
                 }}
-                aria-current={isActive ? 'page' : undefined}
+                aria-current={isActive ? 'location' : undefined}
                 className={`whitespace-nowrap shrink-0 py-1 transition-colors duration-150 ${
                   isActive
                     ? 'text-[#f7f8f8] font-semibold'
@@ -111,7 +110,8 @@ export function Navbar({
             href="#selbsttest"
             onClick={(e) => {
               e.preventDefault();
-              onSelectView('selftest');
+              setMobileOpen(false);
+              onNavigateHref('#selbsttest');
             }}
             className="inline-flex items-center justify-center rounded-full bg-[#f7f8f8] px-4 sm:px-5 py-2 text-[13px] font-semibold text-[#040406] hover:bg-white transition-colors whitespace-nowrap shrink-0 shadow-sm"
           >
@@ -142,8 +142,7 @@ export function Navbar({
         >
           <div className="flex flex-col gap-1">
             {meta.navLinks.map((link, idx) => {
-              const targetView = resolveWorkspaceViewFromHref(link.href);
-              const isActive = activeView === targetView;
+              const isActive = isLinkActive(link.href);
               return (
                 <a
                   key={`${link.href}-${idx}`}
@@ -151,9 +150,9 @@ export function Navbar({
                   onClick={(e) => {
                     e.preventDefault();
                     setMobileOpen(false);
-                    onSelectView(targetView);
+                    onNavigateHref(link.href);
                   }}
-                  aria-current={isActive ? 'page' : undefined}
+                  aria-current={isActive ? 'location' : undefined}
                   className={`rounded-xl px-4 py-3 text-[15px] font-medium transition-colors ${
                     isActive
                       ? 'bg-white/[0.08] text-[#f7f8f8] font-semibold'

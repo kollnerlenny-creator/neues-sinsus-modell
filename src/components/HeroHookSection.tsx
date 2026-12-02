@@ -1,24 +1,23 @@
 import { ArrowRight, Compass, Layers, MoveVertical, Users } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useSiteContent } from '../context/ContentContext';
-import type { WorkspaceView } from '../types/workspace';
 import { PASTEL_MINT, hexToRgba, toPastelHex } from '../utils/pastelColor';
 import { EditableText } from './EditableText';
 
 const SHIFT_ICONS = [Layers, MoveVertical, Users];
 
 interface HeroHookSectionProps {
-  onSelectView: (view: WorkspaceView) => void;
+  onNavigateHref: (href: string) => void;
 }
 
-export function HeroHookSection({ onSelectView }: HeroHookSectionProps) {
+export function HeroHookSection({ onNavigateHref }: HeroHookSectionProps) {
   const { content, updateSectionDraft } = useSiteContent();
   const { meta } = content;
 
   return (
     <section
       id="einstieg"
-      className="section-anchor relative flex flex-col justify-center overflow-hidden pt-6 pb-5 sm:pt-10 sm:pb-8"
+      className="section-anchor relative flex flex-col justify-center overflow-hidden pt-8 pb-10 sm:pt-12 sm:pb-14"
     >
       {/* Subtle fading architectural grid backdrop */}
       <div
@@ -75,7 +74,7 @@ export function HeroHookSection({ onSelectView }: HeroHookSectionProps) {
           <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
             <button
               type="button"
-              onClick={() => onSelectView('3d')}
+              onClick={() => onNavigateHref('#modell-3d')}
               data-testid="hook-explore-3d-btn"
               className="inline-flex min-h-[40px] w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[#f7f8f8] px-5 py-2 text-sm font-semibold text-[#040406] hover:bg-white transition-all shadow-[0_0_28px_rgba(255,255,255,0.14)] cursor-pointer whitespace-nowrap"
             >
@@ -93,7 +92,7 @@ export function HeroHookSection({ onSelectView }: HeroHookSectionProps) {
 
             <button
               type="button"
-              onClick={() => onSelectView('selftest')}
+              onClick={() => onNavigateHref('#selbsttest')}
               data-testid="hook-selftest-btn"
               className="inline-flex min-h-[40px] w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-white/[0.14] bg-white/[0.03] px-5 py-2 text-sm font-medium text-[#e2e8f0] hover:border-white/[0.26] hover:bg-white/[0.07] hover:text-white cursor-pointer transition-colors whitespace-nowrap"
             >
@@ -120,7 +119,7 @@ export function HeroHookSection({ onSelectView }: HeroHookSectionProps) {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-4 grid grid-cols-1 divide-y md:grid-cols-3 md:divide-y-0 md:divide-x divide-white/[0.08] border-y border-white/[0.08]"
+          className="mt-7 sm:mt-8 grid grid-cols-1 divide-y md:grid-cols-3 md:divide-y-0 md:divide-x divide-white/[0.08] border-y border-white/[0.08]"
         >
           {meta.heroShifts.map((item, idx) => {
             const Icon = SHIFT_ICONS[idx % SHIFT_ICONS.length];

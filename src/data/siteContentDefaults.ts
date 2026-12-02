@@ -208,8 +208,8 @@ const DEFAULT_META: SiteMetaSection = {
   sectionId: 'meta',
   navBrand: 'SINUS 2035',
   navLinks: [
-    { href: '#modell-3d', label: '3D-Modell' },
     { href: '#aufspaltung', label: 'Aufspaltung' },
+    { href: '#modell-3d', label: '3D-Modell' },
     { href: '#milieus-detail', label: '6 Milieus' },
     { href: '#transformation', label: 'Erklärung & Zahlen' },
   ],
@@ -224,7 +224,7 @@ const DEFAULT_META: SiteMetaSection = {
   heroSelftestBtn: 'Eigenen Standort testen',
   heroShiftsBarTitle: 'Drei Strukturverschiebungen bis 2035',
   heroShiftsBarTag: 'SINUS-Raum · X × Y × Z',
-  heroScrollCue: 'Direkt per Klick zwischen den Bereichen wechseln',
+  heroScrollCue: 'Nach unten scrollen für Aufspaltung, 3D-Modell, Statistik & Selbsttest',
   heroShifts: [
     {
       metric: '10 → 6 Milieus',
@@ -248,7 +248,7 @@ const DEFAULT_META: SiteMetaSection = {
       accent: '#C4B0FC',
     },
   ],
-  stageEyebrow: '01 · Interaktives 3D-Modell · 2026 vs. 2035',
+  stageEyebrow: '02 · Interaktives 3D-Modell · 2026 vs. 2035',
   stageHeadline: 'Das schwebende 3D-SINUS-Modell',
   stageDescription:
     'Drehe den Raum um alle Achsen und vergleiche die 10 Gruppen von 2026 mit den 6 Zukunfts-Blöcken 2035.',
@@ -257,7 +257,7 @@ const DEFAULT_META: SiteMetaSection = {
   stageAxisKeyX: 'Tradition ↔ Neuorientierung (Öko/Tech)',
   stageAxisKeyY: 'Untere Schicht ↔ Oberschicht',
   stageAxisKeyZ: 'Krisenfestigkeit & Schutz (0–100)',
-  gridEyebrow: '02 · Die sechs Gruppen 2035 im Überblick',
+  gridEyebrow: '03 · Die sechs Gruppen 2035 im Überblick',
   gridHeadline: 'Die 6 Milieus im Detail',
   gridDescription:
     'Alle sechs Zukunfts-Gruppen nach Bevölkerungsanteil und Krisenfestigkeit – kurze Erklärungen lassen sich pro Karte aufklappen.',
@@ -318,45 +318,45 @@ DEFAULT_AXIS_LABELS[6] = {
 
 const DEFAULT_TRANSFORMATION: TransformationSectionData = {
   sectionId: 'transformation',
-  eyebrow: '03 · Kurz erklärt · Von 2D nach 3D',
+  eyebrow: '04 · Kurz erklärt · Von 2D nach 3D',
   headline: 'Warum aus der 2D-Karte ein schwebendes 3D-Modell wird',
   description:
     'Das alte 2D-Modell zeigt nur Geld und Werte. Die neue dritte Dimension (Höhe) zeigt zusätzlich, wie gut eine Gruppe gegen Krisen, KI-Wandel und steigende Kosten geschützt ist.',
   arguments: TRANSFORMATION_ARGUMENTS.map((a) => ({ ...a })),
-  calcEyebrow: 'Quantitative Herleitung · Bevölkerungsanteile',
+  calcEyebrow: 'Einfach nachgerechnet · Bevölkerungsanteile',
   calcHeadline: 'Rechenweg & Begründung: Wie entstehen die Prozentwerte 2035?',
   calcSteps: [
     {
       number: '01',
       color: '#C4B0FC',
-      title: 'Demografischer Faktor (Destatis)',
+      title: 'Generationenwechsel (Destatis 2025)',
       delta: '17 % → 24 %',
       summary:
-        'Senioren-Mehrheit wächst von 17 % auf 24 %, weil bis 2035 alle Babyboomer in Rente gehen.',
+        'Bis 2035 ist jede vierte Person (~25 %) 67+ Jahre alt, weil alle Babyboomer in Rente gehen. Deshalb wächst die Senioren-Gruppe auf 24 %.',
     },
     {
       number: '02',
       color: '#F8D07A',
-      title: 'KI-Wandel & Mitte (IAB / OECD)',
+      title: 'KI im Job & schrumpfende Mitte (IAB 5/2024)',
       delta: '24 % → 15 %',
       summary:
-        'Erodierte Mitte schrumpft von 24 % auf 15 %: Aufsteiger wechseln nach oben, Ältere in Rente, einige rutschen ab.',
+        '38 % der Jobs sind zu über 70 % automatisierbar. Wer KI steuert, steigt auf; Ältere gehen in Rente, einige rutschen ab → Mitte schrumpft auf 15 %.',
     },
     {
       number: '03',
       color: '#F99CA8',
-      title: 'Wohn- & Klimakosten (DIW)',
+      title: 'Teure Mieten & Fixkosten (Destatis / DIW)',
       delta: '14 % → 16 %',
       summary:
-        'Abgehängtes Prekariat wächst von 14 % auf 16 % wegen hoher Mieten, Energie- und CO₂-Kosten.',
+        '16,1 % gelten als armutsgefährdet, einkommensschwache Mieter zahlen im Schnitt 36 % fürs Wohnen. Das zieht weitere 2 % nach unten auf 16 %.',
     },
     {
       number: '04',
       color: '#7BE0B8',
-      title: 'Obere & digitale Gruppen',
+      title: 'Stabile Gruppen oben (Bundesbank / Mikrozensus)',
       delta: '16 % · 15 % · 14 %',
       summary:
-        'Tech-Öko Avantgarde 16 %, Digital-Adaptives Milieu 15 %, Konservativ-Etablierte 14 % – Gesamtsumme = 100 %.',
+        'Die reichsten 10 % halten über 54 % des Nettovermögens und bis zu 60 % der Jüngeren sind top qualifiziert. Zusammen ergibt alles exakt 100 %.',
     },
   ],
   compHeadline: 'Systemvergleich: SINUS 2026 vs. Transformation 2035',
@@ -367,62 +367,62 @@ const DEFAULT_TRANSFORMATION: TransformationSectionData = {
 
 const DEFAULT_DISTRIBUTION: DistributionSectionData = {
   sectionId: 'distribution',
-  eyebrow: '04 · Prozentverteilung & Quellen · 2026 → 2035',
-  headline: 'Wie sich die Prozente bis 2035 verschieben',
+  eyebrow: '05 · Prozentverteilung & Quellen · 2026 → 2035',
+  headline: 'Warum genau diese Prozente? Die 6 Gruppen verständlich erklärt',
   description:
-    'Im Modell 2026 sind alle 10 Gruppen ähnlich groß (8–12 %). Bis 2035 verschieben Demografie, KI-Wandel und Wohnkosten die Anteile zu sechs Gruppen – gestützt auf echte Studien.',
+    'Startpunkt sind die 10 SINUS-Milieus von 2026 (zusammen 100 %). Bis 2035 verschieben vor allem drei Trends die Anteile: Babyboomer-Rente, KI im Joballtag und hohe Wohnkosten. Hier siehst du genau, wieso welche Zahl entsteht.',
   distCompareHeadline: 'Prozentverteilung 2026 vs. 2035 im Direktvergleich',
   distCompareSubtitle:
-    'Gemeinsame Skala bis zum Höchstwert – weißer Strich zeigt den Stand 2026',
+    'Alle Balken nutzen dieselbe Skala bis zum Höchstwert – der weiße Strich zeigt den rechnerischen Startwert von 2026',
   ledgerFooterLabel: 'Gesamtrechnung aller 6 Gruppen 2035',
   causalShifts: [
     {
       number: '01',
-      tag: 'Statistisches Bundesamt (Destatis)',
-      question: 'Warum wächst die Gruppe „Traditionelle Senioren-Mehrheit“ auf 24 %?',
+      tag: 'Demografie · Destatis (Dez. 2025)',
+      question: 'Warum wächst die Gruppe „Traditionelle Senioren-Mehrheit“ auf genau 24 %?',
       transition: '17 % → 24 %',
       delta: '+7 %',
       trend: 'up',
       accentColor: '#C4B0FC',
       baseline2026:
-        'Traditionelles Milieu (9 %) + ältere Teile der Nostalgisch-Bürgerlichen (8 %) = 17 %.',
-      developmentLabel: 'Entwicklung bis 2035 (+7 %)',
+        'Startwert 2026: 9 % Traditionelles Milieu plus 8 % ältere Menschen aus dem Nostalgisch-Bürgerlichen Milieu = zusammen 17 %.',
+      developmentLabel: 'Warum bis 2035 noch 7 % dazukommen (17 % + 4 % + 3 % = 24 %)',
       development2035:
-        'Laut der 15. koordinierten Bevölkerungsvorausberechnung des Statistischen Bundesamtes (Destatis) gehen bis 2035 die geburtenstarken Babyboomer (Jahrgänge 1955–1969) komplett in Rente – rund 27 % der Bevölkerung sind dann 65 Jahre oder älter. Aus der Mitte (+4 %) und den Postmateriellen (+3 %) wechseln viele Ältere hierher.',
+        'Der Hauptgrund ist der große Generationenwechsel: Bis 2035 gehen die geburtenstarken Babyboomer (Jahrgänge 1955–1969) komplett in Rente. Laut Statistischem Bundesamt (Dez. 2025) ist dann etwa jede vierte Person in Deutschland (~25 %, also mindestens 20 Mio. Menschen) 67 Jahre oder älter – deutlich mehr als 2024 (~20 %), während weniger Junge nachrücken. Im Alltag wechseln dadurch auch viele Menschen aus der Mitte (4 %) und ältere Postmaterielle (3 %) in den Ruhestand und in ruhigere, sicherheitsorientierte Lebenswelten. Zusammengerechnet landet diese Gruppe so bei 24 %.',
     },
     {
       number: '02',
-      tag: 'IAB & OECD (Arbeitsmarkt)',
-      question: 'Warum schrumpft die Gruppe „Erodierte Mitte“ auf 15 %?',
+      tag: 'Arbeitsmarkt & KI · IAB-Kurzbericht (2024)',
+      question: 'Warum schrumpft die Gruppe „Erodierte Mitte“ von 24 % auf nur noch 15 %?',
       transition: '24 % → 15 %',
       delta: '−9 %',
       trend: 'down',
       accentColor: '#F8D07A',
       baseline2026:
-        'Adaptiv-Pragmatische Mitte (12 %) + jüngere Nostalgisch-Bürgerliche (3 %) + Teile von Neo-Öko (3 %), Expeditiven (3 %) und Konsum-Mitte (3 %) = 24 %.',
-      developmentLabel: 'Entwicklung bis 2035 (−9 %)',
+        'Start-Pool 2026: 12 % Adaptiv-Pragmatische Mitte plus je 3 % aus vier Nachbarmilieus (Nostalgisch-Bürgerlich, Neo-Ökologisch, Expeditiv, Konsum-Hedonistisch) = 24 %.',
+      developmentLabel: 'Warum die Mitte gleich von drei Seiten kleiner wird (−4 % − 3 % − 2 % = 15 %)',
       development2035:
-        'Studien des IAB und der OECD zeigen, dass KI besonders klassische Büro- und Routinejobs verändert. Wer sich technisch weiterbildet, steigt ins Digital-Adaptive Milieu auf (+3 %); Ältere wechseln in den Ruhestand (−4 %) und ein kleiner Teil rutscht durch hohe Mieten ab (−2 %). Übrig bleibt ein verunsicherter Kern von 15 %.',
+        'Früher war die Mitte der stabile Kern, doch bis 2035 zieht es sie auseinander. Eine IAB-Studie (2024) zeigt: 38 % aller Beschäftigten arbeiten in Berufen, bei denen sich über 70 % der Aufgaben technisch ersetzen lassen – vor allem bei Büro-, Verwaltungs- und Routinejobs verändert generative KI den Alltag massiv. Was heißt das für den 12-%-Kern der Mitte? 4 % gehen bis 2035 in Rente, 3 % nutzen KI-Tools gezielt für den beruflichen Aufstieg und 2 % rutschen ab, weil Lohn und Erspartes kaum gegen hohe Preise ankommen. Übrig bleiben 3 % plus je 3 % aus vier Nachbarmilieus unter Kostendruck – zusammen exakt 15 %.',
     },
     {
       number: '03',
-      tag: 'DIW Berlin & Mikrozensus',
-      question: 'Warum wächst die Gruppe „Digital- & Klima-Prekariat“ auf 16 %?',
+      tag: 'Armut, Miete & CO₂-Preise · Destatis / DIW / Böckler',
+      question: 'Warum steigt das „Digital- & Klima-Prekariat“ von 14 % auf 16 %?',
       transition: '14 % → 16 %',
       delta: '+2 %',
       trend: 'up',
       accentColor: '#F99CA8',
       baseline2026:
-        'Prekäres Milieu (9 %) + untere Teile der Konsum-Hedonisten (5 %) = 14 %.',
-      developmentLabel: 'Entwicklung bis 2035 (+2 %)',
+        'Startwert 2026: 9 % Prekäres Milieu plus 5 % aus dem Konsum-Hedonistischen Milieu, die kaum finanzielle Reserven haben = 14 %.',
+      developmentLabel: 'Warum hohe Fixkosten weitere 2 % nach unten ziehen (14 % + 2 % = 16 %)',
       development2035:
-        'Auswertungen von DIW Berlin und dem Mikrozensus zeigen: Steigende Mieten, Heizkosten und CO₂-Preise treffen Haushalte ohne Erspartes am stärksten. Zusammen mit Jobverlusten bei einfachen Tätigkeiten kommen 2 % Absteiger aus der Mitte dazu – so wächst diese Gruppe auf 16 %.',
+        'Am unteren Rand fressen die monatlichen Fixkosten den finanziellen Spielraum auf. Laut Destatis (Feb. 2026) gelten bereits 16,1 % der Bevölkerung als armutsgefährdet (13,3 Mio. Menschen), und 11,2 % zahlen über 40 % ihres Nettoeinkommens allein für die Wohnung. Das DIW (41/2024) zeigt: Die einkommensschwächsten 20 % geben im Schnitt 36 % ihres Nettoeinkommens für Miete aus (Gutverdiener nur ~22 %). Laut Hans-Böckler-Stiftung fallen 12,9 % der Mieter in Großstädten nach Warmmiete unter das Existenzminimum – und ab 2027 verteuern steigende CO₂-Preise (EU-ETS2) genau unsanierte Mietwohnungen ohne Klimageld-Puffer. Deshalb rutschen 2 % aus der unteren Mitte ab → 16 %.',
     },
     {
       number: '04',
-      tag: 'SINUS-Basisdaten & Bündelung',
+      tag: 'Bildung, KI-Kompetenz & Vermögen · Destatis / IAB / Bundesbank',
       question:
-        'Warum bündeln sich obere & digitale Gruppen auf 16 %, 15 % und 14 %?',
+        'Warum bleiben die drei oberen Gruppen stabil bei 16 %, 15 % und 14 % (45 %)?',
       transition: '16 % + 15 % + 14 %',
       delta: '45 % gesamt',
       trend: 'merge',
@@ -433,21 +433,21 @@ const DEFAULT_DISTRIBUTION: DistributionSectionData = {
           name: 'Tech-Ökologische Avantgarde',
           share: '16 %',
           color: '#7BE0B8',
-          text: 'Entsteht aus Postmateriellen (9 %), Neo-Ökologen (5 %) und Teilen des Expeditiven Milieus (2 %). Weil 3 % ältere Postmaterielle in Rente gehen, sinkt der Anteil leicht von 19 % auf 16 %, bleibt aber extrem krisenfest.',
+          text: 'So rechnet sich’s: 9 % Postmaterielle + 5 % Neo-Ökologen + 2 % Tech-Gründer (Expeditive) = 16 % (3 % der älteren Postmateriellen wechseln in die Rentengruppe). Warum bleibt diese Gruppe so stark? Laut Destatis haben inzwischen 56–60 % der 30- bis 34-Jährigen einen Hochschul- oder höheren Berufsabschluss (527.600 Abschlüsse allein 2025). Top-Bildung plus sanierte Immobilien sorgen dafür, dass diese 16 % vom Wandel profitieren.',
         },
         {
           milieuId: 'digital_adaptiv',
           name: 'Digital-Adaptives Leistungs-Milieu',
           share: '15 %',
           color: '#7CE2F2',
-          text: 'Wächst von 12 % auf 15 %: Performer (7 %) und erfolgreiche Expeditive (5 %) bekommen Zuwachs durch 3 % KI-Aufsteiger aus der früheren Mitte.',
+          text: 'So rechnet sich’s: 7 % leistungsstarke Performer + 5 % digitale Expeditive + 3 % Aufsteiger aus der Mitte = 15 % (+3 Prozentpunkte gegenüber der 12-%-Basis). Warum wächst die Gruppe? Laut IAB verdrängt KI zwar einfache Routinearbeit, schafft aber gleichzeitig gute Chancen und höhere Gehälter für Fachleute, die digitale Tools im Job souverän steuern.',
         },
         {
           milieuId: 'konservativ',
           name: 'Konservativ-Etablierte Besitzstandswahrer',
           share: '14 %',
           color: '#93C0FC',
-          text: 'Bleibt stabil bei 14 %: Das Konservativ-Gehobene Milieu (11 %) und der wohlhabende Teil der Performer (3 %) schützen ihren Lebensstandard über Eigentum und Erspartes.',
+          text: 'So rechnet sich’s: 11 % Konservativ-Gehobene + 3 % vermögensstarke Performer = 14 % (unterm Strich gleich groß). Warum ändert sich hier kaum etwas? Die Bundesbank-Vermögensstudie (2025) zeigt, wie stark Eigentum schützt: Das mittlere Nettovermögen liegt bei 103.200 €, aber die reichsten 10 % halten über 54 % des gesamten Vermögens. Immobilien und Rücklagen federn Krisen fast komplett ab.',
         },
       ],
     },
@@ -456,7 +456,7 @@ const DEFAULT_DISTRIBUTION: DistributionSectionData = {
 
 const DEFAULT_SELF_TEST: SelfTestSectionData = {
   sectionId: 'self_test',
-  eyebrow: '05 · Interaktive Standortbestimmung & Klassen-Umfrage',
+  eyebrow: '06 · Interaktive Standortbestimmung & Klassen-Umfrage',
   headline: 'Milieu-Selbsttest 2035: Wo stehst du in 10 Jahren?',
   description:
     'Bestimme deinen eigenen Standort im 3D-Raum oder starte eine Live-Umfrage per QR-Code für den ganzen Kurs.',

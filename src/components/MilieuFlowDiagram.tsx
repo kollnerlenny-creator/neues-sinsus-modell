@@ -462,6 +462,9 @@ export function MilieuFlowDiagram({
       {/* Header & Filter Bar */}
       <div className="flex flex-col gap-4 border-b border-white/[0.08] pb-5 xl:flex-row xl:items-center xl:justify-between">
         <div>
+          <p className="mb-1.5 text-sm font-medium tracking-wide text-[#9ea4b0]">
+            01 · Aufspaltung &amp; Verschmelzung · 2026 → 2035
+          </p>
           <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#f7f8f8]">
             <EditableText
               value={
@@ -1805,7 +1808,7 @@ export function MilieuFlowDiagram({
   return (
     <section
       id="aufspaltung"
-      className="section-anchor border-t border-white/[0.07] py-6 sm:py-10"
+      className="section-anchor border-t border-white/[0.07] py-12 sm:py-16"
     >
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
         {cardContent}

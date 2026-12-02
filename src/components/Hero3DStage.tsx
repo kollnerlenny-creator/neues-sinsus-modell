@@ -1138,7 +1138,7 @@ export function Hero3DStage({
   return (
     <section
       id="modell-3d"
-      className="section-anchor relative border-t border-white/[0.06] pb-12 pt-8 sm:pb-16 sm:pt-12"
+      className="section-anchor relative border-t border-white/[0.07] py-12 sm:py-16"
     >
       <div className="mx-auto max-w-[1360px] px-3.5 sm:px-6 lg:px-8">
         {/* Editorial Header */}

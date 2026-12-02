@@ -1670,14 +1670,17 @@ export function upgradeLegacySiteContentDefaults(
   const next = structuredClone(state);
   let touched = false;
 
-  // 1. Upgrade legacy 5-item navLinks including #transformation/#verteilung to new top-tab set
+  // 1. Upgrade legacy navLinks order (5-item or pre-swap 4-item [#modell-3d, #aufspaltung]) to current #aufspaltung -> #modell-3d order
   if (
-    next.meta.navLinks.length === 5 &&
-    next.meta.navLinks[0]?.href === '#modell-3d' &&
-    next.meta.navLinks[1]?.href === '#milieus-detail' &&
-    next.meta.navLinks[2]?.href === '#transformation' &&
-    next.meta.navLinks[3]?.href === '#verteilung' &&
-    next.meta.navLinks[4]?.href === '#selbsttest'
+    (next.meta.navLinks.length === 5 &&
+      next.meta.navLinks[0]?.href === '#modell-3d' &&
+      next.meta.navLinks[1]?.href === '#milieus-detail' &&
+      next.meta.navLinks[2]?.href === '#transformation' &&
+      next.meta.navLinks[3]?.href === '#verteilung' &&
+      next.meta.navLinks[4]?.href === '#selbsttest') ||
+    (next.meta.navLinks.length === 4 &&
+      next.meta.navLinks[0]?.href === '#modell-3d' &&
+      next.meta.navLinks[1]?.href === '#aufspaltung')
   ) {
     next.meta.navLinks = structuredClone(defaults.meta.navLinks);
     touched = true;
@@ -1689,6 +1692,15 @@ export function upgradeLegacySiteContentDefaults(
       next.meta[k] = defaults.meta[k] as never;
       touched = true;
     }
+  }
+
+  if (next.meta.stageEyebrow === '01 · Interaktives 3D-Modell · 2026 vs. 2035') {
+    next.meta.stageEyebrow = defaults.meta.stageEyebrow;
+    touched = true;
+  }
+  if (next.meta.gridEyebrow === '02 · Die sechs Gruppen 2035 im Überblick') {
+    next.meta.gridEyebrow = defaults.meta.gridEyebrow;
+    touched = true;
   }
 
   if (
@@ -1736,7 +1748,10 @@ export function upgradeLegacySiteContentDefaults(
   }
 
   // 3. Upgrade legacy Transformation header & unedited v1/v2 academic argument cards
-  if (next.transformation.eyebrow === LEGACY_TRANSFORMATION_EXACT.eyebrow) {
+  if (
+    next.transformation.eyebrow === LEGACY_TRANSFORMATION_EXACT.eyebrow ||
+    next.transformation.eyebrow === '03 · Kurz erklärt · Von 2D nach 3D'
+  ) {
     next.transformation.eyebrow = defaults.transformation.eyebrow;
     touched = true;
   }
@@ -1763,13 +1778,44 @@ export function upgradeLegacySiteContentDefaults(
     touched = true;
   }
 
-  // 4. Upgrade legacy Distribution copy & old inconsistent shift numbers (16->24, 20->15, 13->16)
-  if (next.distribution.eyebrow === LEGACY_DISTRIBUTION_EXACT.eyebrow) {
+  if (
+    next.meta.heroScrollCue === 'Direkt per Klick zwischen den Bereichen wechseln' ||
+    next.meta.heroScrollCue === 'Nach unten scrollen für 3D-Modell, Aufspaltung, Statistik & Selbsttest'
+  ) {
+    next.meta.heroScrollCue = defaults.meta.heroScrollCue;
+    touched = true;
+  }
+
+  if (next.transformation.calcEyebrow === 'Quantitative Herleitung · Bevölkerungsanteile') {
+    next.transformation.calcEyebrow = defaults.transformation.calcEyebrow;
+    touched = true;
+  }
+
+  if (
+    next.transformation.calcSteps.length >= 4 &&
+    (next.transformation.calcSteps[0].title === 'Demografischer Faktor (Destatis)' ||
+      next.transformation.calcSteps[0].title === 'Demografischer Faktor (Destatis 2025)')
+  ) {
+    next.transformation.calcSteps = structuredClone(defaults.transformation.calcSteps);
+    touched = true;
+  }
+
+  // 4. Upgrade legacy Distribution copy & stiff academic phrasing to conversational 12th-grade prose
+  if (
+    next.distribution.eyebrow === LEGACY_DISTRIBUTION_EXACT.eyebrow ||
+    next.distribution.eyebrow === '04 · Prozentverteilung & Quellen · 2026 → 2035'
+  ) {
     next.distribution.eyebrow = defaults.distribution.eyebrow;
     touched = true;
   }
-  if (next.distribution.headline === LEGACY_DISTRIBUTION_EXACT.headline) {
+  if (
+    next.distribution.headline === LEGACY_DISTRIBUTION_EXACT.headline ||
+    next.distribution.headline === 'Wie sich die Prozente bis 2035 verschieben' ||
+    next.distribution.headline === 'Warum genau diese Prozentwerte? Alle 6 Gruppen im Realdaten-Check'
+  ) {
     next.distribution.headline = defaults.distribution.headline;
+    next.distribution.description = defaults.distribution.description;
+    next.distribution.distCompareSubtitle = defaults.distribution.distCompareSubtitle;
     touched = true;
   }
   if (next.distribution.description === LEGACY_DISTRIBUTION_EXACT.description) {
@@ -1778,9 +1824,11 @@ export function upgradeLegacySiteContentDefaults(
   }
   if (
     next.distribution.causalShifts.length >= 4 &&
-    next.distribution.causalShifts[0].transition === LEGACY_DISTRIBUTION_EXACT.shiftTransitions[0] &&
-    next.distribution.causalShifts[1].transition === LEGACY_DISTRIBUTION_EXACT.shiftTransitions[1] &&
-    next.distribution.causalShifts[2].transition === LEGACY_DISTRIBUTION_EXACT.shiftTransitions[2]
+    ((next.distribution.causalShifts[0].transition === LEGACY_DISTRIBUTION_EXACT.shiftTransitions[0] &&
+      next.distribution.causalShifts[1].transition === LEGACY_DISTRIBUTION_EXACT.shiftTransitions[1] &&
+      next.distribution.causalShifts[2].transition === LEGACY_DISTRIBUTION_EXACT.shiftTransitions[2]) ||
+      (next.distribution.causalShifts[0].development2035 ?? '').includes('rund 27 % der Bevölkerung sind dann 65 Jahre oder älter') ||
+      (next.distribution.causalShifts[0].development2035 ?? '').includes('Übertragen auf das SINUS-Modell wechseln 4 %'))
   ) {
     next.distribution.causalShifts = structuredClone(defaults.distribution.causalShifts);
     touched = true;
@@ -1801,6 +1849,11 @@ export function upgradeLegacySiteContentDefaults(
       next.distribution.causalShifts[2].question = defaults.distribution.causalShifts[2].question;
       touched = true;
     }
+  }
+
+  if (next.self_test.eyebrow === '05 · Interaktive Standortbestimmung & Klassen-Umfrage') {
+    next.self_test.eyebrow = defaults.self_test.eyebrow;
+    touched = true;
   }
 
   if (!touched) return next;

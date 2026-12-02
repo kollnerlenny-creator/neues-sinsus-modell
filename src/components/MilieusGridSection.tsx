@@ -61,7 +61,7 @@ export function MilieusGridSection({
   return (
     <section
       id="milieus-detail"
-      className="section-anchor border-t border-white/[0.07] py-8 sm:py-12"
+      className="section-anchor border-t border-white/[0.07] py-12 sm:py-16"
     >
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
         <motion.div
