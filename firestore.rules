@@ -29,7 +29,8 @@ service cloud.firestore {
     function isAdmin() {
       return isSignedIn() && (
         (request.auth.token.email_verified == true
-          && request.auth.token.email in [
+          && request.auth.token.email is string
+          && request.auth.token.email.lower() in [
             'm91681001@gmail.com',
             'lenny.koellner@gmail.com'
           ]) ||
@@ -167,6 +168,7 @@ service cloud.firestore {
           'heroScrollCue', 'heroShifts', 'stageEyebrow', 'stageHeadline', 'stageDescription',
           'stageMode2026Label', 'stageMode2035Label', 'stageAxisKeyX', 'stageAxisKeyY',
           'stageAxisKeyZ', 'gridEyebrow', 'gridHeadline', 'gridDescription',
+          'flowHeadline', 'flowDescription',
           'updatedAt', 'updatedBy'
         ])
         && hasValidAuditEnvelope(data, sectionId)
@@ -199,7 +201,9 @@ service cloud.firestore {
         && isNonEmptyBoundedString(data.stageAxisKeyZ, 140)
         && isNonEmptyBoundedString(data.gridEyebrow, 180)
         && isNonEmptyBoundedString(data.gridHeadline, 240)
-        && isNonEmptyBoundedString(data.gridDescription, 600);
+        && isNonEmptyBoundedString(data.gridDescription, 600)
+        && (!('flowHeadline' in data) || isNonEmptyBoundedString(data.flowHeadline, 240))
+        && (!('flowDescription' in data) || isNonEmptyBoundedString(data.flowDescription, 600));
     }
 
     function isValidMilieus2035Section(data, sectionId) {
@@ -279,16 +283,21 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'sectionId', 'eyebrow', 'headline', 'description',
-          'ledgerFooterLabel', 'causalShifts', 'updatedAt', 'updatedBy'
+          'distCompareHeadline', 'distCompareSubtitle',
+          'ledgerFooterLabel', 'causalShifts', 'flowTransitions',
+          'updatedAt', 'updatedBy'
         ])
         && hasValidAuditEnvelope(data, sectionId)
         && isNonEmptyBoundedString(data.eyebrow, 180)
         && isNonEmptyBoundedString(data.headline, 240)
         && isNonEmptyBoundedString(data.description, 600)
+        && (!('distCompareHeadline' in data) || isNonEmptyBoundedString(data.distCompareHeadline, 240))
+        && (!('distCompareSubtitle' in data) || isNonEmptyBoundedString(data.distCompareSubtitle, 400))
         && isNonEmptyBoundedString(data.ledgerFooterLabel, 180)
         && data.causalShifts is list && data.causalShifts.size() >= 1 && data.causalShifts.size() <= 8
         && data.causalShifts[0] is map
-        && isNonEmptyBoundedString(data.causalShifts[0].question, 240);
+        && isNonEmptyBoundedString(data.causalShifts[0].question, 240)
+        && (!('flowTransitions' in data) || (data.flowTransitions is map && data.flowTransitions.size() <= 32));
     }
 
     function isValidSelfTestSection(data, sectionId) {
@@ -347,7 +356,9 @@ service cloud.firestore {
             'heroShiftsBarTitle', 'heroShiftsBarTag', 'heroScrollCue', 'heroShifts',
             'stageEyebrow', 'stageHeadline', 'stageDescription', 'stageMode2026Label',
             'stageMode2035Label', 'stageAxisKeyX', 'stageAxisKeyY', 'stageAxisKeyZ',
-            'gridEyebrow', 'gridHeadline', 'gridDescription', 'updatedAt', 'updatedBy'
+            'gridEyebrow', 'gridHeadline', 'gridDescription',
+            'flowHeadline', 'flowDescription',
+            'updatedAt', 'updatedBy'
           ])) ||
           (sectionId == 'milieus_2035' && incoming().diff(existing()).affectedKeys().hasOnly([
             'milieus', 'updatedAt', 'updatedBy'
@@ -364,8 +375,10 @@ service cloud.firestore {
             'comparisonRows', 'updatedAt', 'updatedBy'
           ])) ||
           (sectionId == 'distribution' && incoming().diff(existing()).affectedKeys().hasOnly([
-            'eyebrow', 'headline', 'description', 'ledgerFooterLabel',
-            'causalShifts', 'updatedAt', 'updatedBy'
+            'eyebrow', 'headline', 'description',
+            'distCompareHeadline', 'distCompareSubtitle',
+            'ledgerFooterLabel', 'causalShifts', 'flowTransitions',
+            'updatedAt', 'updatedBy'
           ])) ||
           (sectionId == 'self_test' && incoming().diff(existing()).affectedKeys().hasOnly([
             'eyebrow', 'headline', 'description', 'scaleOptions', 'questions',
