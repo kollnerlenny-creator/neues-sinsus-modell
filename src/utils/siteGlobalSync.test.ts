@@ -6,6 +6,7 @@ import {
   isCorruptedText,
   repairCorruptedSiteContent,
   replaceTextGlobally,
+  syncAllMilieuNamesAcrossSite,
   updateMilieu2026Globally,
   updateMilieu2035Globally,
 } from './siteGlobalSync.ts';
@@ -244,3 +245,85 @@ test('countGlobalTextMatches and replaceTextGlobally cover sections and flow fal
   );
   assert.equal(idReplace.nextState.meta.navLinks[0].href, '#modell-3d');
 });
+
+test('all 16 milieu renames replace inflected German phrases while keeping safe non-milieu phrases intact', () => {
+  let state = createDefaultSiteContent();
+  for (let i = 0; i < state.milieus_2035.milieus.length; i++) {
+    const id = state.milieus_2035.milieus[i].id;
+    state = updateMilieu2035Globally(state, id, {
+      name: `[[Lang35_${i}]]`,
+      shortName: `[[Kurz35_${i}]]`,
+    }).nextState;
+  }
+  for (let i = 0; i < state.milieus_2026.classicMilieus.length; i++) {
+    const id = state.milieus_2026.classicMilieus[i].id;
+    state = updateMilieu2026Globally(state, id, {
+      name: `[[Lang26_${i}]]`,
+      shortName: `[[Kurz26_${i}]]`,
+    }).nextState;
+  }
+
+  // Specific inflected forms across sections and flow summaries must be updated
+  const avantgardeMerge = state.milieus_2035.milieus.find((m) => m.id === 'avantgarde')?.mergeSummary ?? '';
+  const idxPostMat = state.milieus_2026.classicMilieus.findIndex((m) => m.id === 'c2026_postmateriell');
+  assert.ok(avantgardeMerge.includes(`[[Kurz26_${idxPostMat}]]`)); // Postmaterielle -> c2026_postmateriell
+  assert.equal(avantgardeMerge.includes('Postmaterielle'), false);
+
+  const shift1Baseline = state.distribution.causalShifts[1].baseline2026 ?? '';
+  const idxNostalgisch = state.milieus_2026.classicMilieus.findIndex((m) => m.id === 'c2026_nostalgisch_buergerlich');
+  assert.ok(shift1Baseline.includes(`[[Kurz26_${idxNostalgisch}]]`)); // Nostalgisch-Bürgerliche
+  assert.equal(shift1Baseline.includes('Nostalgisch-Bürgerliche'), false);
+
+  const calc3 = state.transformation.calcSteps[3].summary;
+  assert.ok(calc3.includes('[[Kurz35_2]]')); // Digital-Adaptives Milieu
+  assert.ok(calc3.includes('[[Kurz35_1]]')); // Konservativ-Etablierte
+  assert.equal(calc3.includes('Digital-Adaptives Milieu'), false);
+  assert.equal(calc3.includes('Konservativ-Etablierte'), false);
+
+  const konsumMerge = state.distribution.flowTransitions?.['c2026_konsum_hedonistisch->prekariat']?.mergeReason ?? '';
+  const idxKonsum = state.milieus_2026.classicMilieus.findIndex((m) => m.id === 'c2026_konsum_hedonistisch');
+  assert.ok(konsumMerge.includes(`[[Kurz26_${idxKonsum}]]`)); // Konsum-Milieu
+  assert.equal(konsumMerge.includes('Konsum-Milieu'), false);
+
+  const perfConservSplit = state.distribution.flowTransitions?.['c2026_performer->konservativ']?.splitReason ?? '';
+  assert.ok(perfConservSplit.includes('[[Kurz35_1]]')); // Bewahrern -> konservativ shortName
+  assert.equal(perfConservSplit.includes('Bewahrern'), false);
+
+  // Guarded non-milieu uses remain untouched
+  const expDesc = state.milieus_2026.classicMilieus.find((m) => m.id === 'c2026_expeditiv')?.description ?? '';
+  assert.ok(expDesc.includes('kreative Avantgarde'));
+});
+
+test('syncAllMilieuNamesAcrossSite and repairCorruptedSiteContent align lingering old names idempotently', () => {
+  const custom = createDefaultSiteContent();
+  // Simulate old saved Firestore data where custom milieu names were saved before inflected cascade existed
+  const av = custom.milieus_2035.milieus.find((m) => m.id === 'avantgarde')!;
+  av.name = 'Neue Tech-Ökologische Avantgarde';
+  av.shortName = 'Avantgarde 2035';
+
+  const kons = custom.milieus_2035.milieus.find((m) => m.id === 'konservativ')!;
+  kons.name = 'Vermögens-Bewahrer';
+  kons.shortName = 'Bewahrer-Block';
+
+  const firstPass = repairCorruptedSiteContent(custom);
+  assert.ok(firstPass.repairedCount > 0);
+  assert.ok(firstPass.repairedSections.includes('transformation'));
+  assert.ok(firstPass.repairedSections.includes('distribution'));
+
+  const step4Summary = firstPass.nextState.transformation.calcSteps[3].summary;
+  assert.ok(step4Summary.includes('Avantgarde 2035'));
+  assert.equal(step4Summary.includes('Tech-Öko Avantgarde'), false);
+
+  const avProfile = firstPass.nextState.milieus_2035.milieus.find((m) => m.id === 'avantgarde')!.detailedProfile;
+  assert.ok(avProfile.includes('Neue Tech-Ökologische Avantgarde'));
+  assert.equal(avProfile.includes('Neue Neue'), false);
+
+  // Second pass must be a complete no-op (100% idempotent even with substring custom names)
+  const secondPass = repairCorruptedSiteContent(firstPass.nextState);
+  assert.equal(secondPass.repairedCount, 0);
+  assert.deepEqual(secondPass.repairedSections, []);
+
+  const thirdSync = syncAllMilieuNamesAcrossSite(firstPass.nextState);
+  assert.equal(thirdSync.changedSections.length, 0);
+});
+

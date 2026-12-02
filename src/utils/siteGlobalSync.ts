@@ -44,20 +44,27 @@ function escapeRegExp(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+interface RenamePair {
+  from: string;
+  to: string;
+  notPrecededBy?: string;
+}
+
 const MIN_CASCADE_TERM_LENGTH = 4;
 
-function buildSafeTermRegex(from: string): RegExp {
+function buildSafeTermRegex(from: string, notPrecededBy?: string): RegExp {
   const escaped = escapeRegExp(from);
   const startsWithWord = /^[\p{L}\p{N}]/u.test(from);
   const endsWithWord = /[\p{L}\p{N}]$/u.test(from);
+  const notPrev = notPrecededBy ? `(?<!${escapeRegExp(notPrecededBy)})` : '';
   const prefix = startsWithWord ? '(?<![\\p{L}\\p{N}])' : '';
   const suffix = endsWithWord ? '(?![\\p{L}\\p{N}])' : '';
-  return new RegExp(`${prefix}${escaped}${suffix}`, 'u');
+  return new RegExp(`${notPrev}${prefix}${escaped}${suffix}`, 'u');
 }
 
 function replacePairInString(
   input: string,
-  pairs: Array<{ from: string; to: string }>,
+  pairs: RenamePair[],
 ): string {
   const validPairs = pairs.filter(
     ({ from, to }) =>
@@ -65,14 +72,25 @@ function replacePairInString(
   );
   if (validPairs.length === 0) return input;
 
+  // Preserve already-applied target labels when a custom name contains an old term as a substring
+  const activeFroms = new Set(validPairs.map((p) => p.from));
+  const guardPairs: RenamePair[] = [];
+  for (const { to } of validPairs) {
+    if (to.trim().length >= MIN_CASCADE_TERM_LENGTH && !activeFroms.has(to)) {
+      guardPairs.push({ from: to, to });
+    }
+  }
+
   // Single-pass alternation prevents sequential pairs from corrupting each other's output
-  const sorted = [...validPairs].sort((a, b) => b.from.length - a.from.length);
+  const sorted = [...validPairs, ...guardPairs].sort(
+    (a, b) => b.from.length - a.from.length,
+  );
   const map = new Map<string, string>();
   const parts: string[] = [];
-  for (const { from, to } of sorted) {
+  for (const { from, to, notPrecededBy } of sorted) {
     if (!map.has(from)) {
       map.set(from, to);
-      const regex = buildSafeTermRegex(from);
+      const regex = buildSafeTermRegex(from, notPrecededBy);
       parts.push(regex.source);
     }
   }
@@ -84,7 +102,7 @@ function replacePairInString(
 
 function cascadePairsIntoFlowFallbacks(
   nextState: SiteContentState,
-  pairs: Array<{ from: string; to: string }>,
+  pairs: RenamePair[],
   changed: Set<ContentSectionId>,
 ) {
   if (pairs.length === 0) return;
@@ -146,13 +164,17 @@ function cascadePairsIntoFlowFallbacks(
 
 function replaceTextInSectionStrings<T>(
   value: T,
-  pairs: Array<{ from: string; to: string }>,
+  pairs: RenamePair[],
   currentKey?: string,
+  extraProtectedKeys?: Set<string>,
 ): { value: T; changed: boolean } {
   if (pairs.length === 0) return { value, changed: false };
 
   if (typeof value === 'string') {
-    if (currentKey && PROTECTED_TEXT_KEYS.has(currentKey)) {
+    if (
+      currentKey &&
+      (PROTECTED_TEXT_KEYS.has(currentKey) || extraProtectedKeys?.has(currentKey))
+    ) {
       return { value, changed: false };
     }
     const next = replacePairInString(value, pairs);
@@ -162,7 +184,12 @@ function replaceTextInSectionStrings<T>(
   if (Array.isArray(value)) {
     let anyChanged = false;
     const nextArr = value.map((item) => {
-      const res = replaceTextInSectionStrings(item, pairs);
+      const res = replaceTextInSectionStrings(
+        item,
+        pairs,
+        undefined,
+        extraProtectedKeys,
+      );
       if (res.changed) anyChanged = true;
       return res.value;
     });
@@ -177,11 +204,14 @@ function replaceTextInSectionStrings<T>(
     const entries = Object.entries(value as Record<string, unknown>);
     const nextObj: Record<string, unknown> = {};
     for (const [k, v] of entries) {
-      if (typeof v === 'string' && PROTECTED_TEXT_KEYS.has(k)) {
+      if (
+        typeof v === 'string' &&
+        (PROTECTED_TEXT_KEYS.has(k) || extraProtectedKeys?.has(k))
+      ) {
         nextObj[k] = v;
         continue;
       }
-      const res = replaceTextInSectionStrings(v, pairs, k);
+      const res = replaceTextInSectionStrings(v, pairs, k, extraProtectedKeys);
       if (res.changed) anyChanged = true;
       nextObj[k] = res.value;
     }
@@ -192,6 +222,43 @@ function replaceTextInSectionStrings<T>(
   }
 
   return { value, changed: false };
+}
+
+const MILIEU_LABEL_KEYS = new Set(['name', 'shortName']);
+
+function cascadePairsIntoAllSections(
+  nextState: SiteContentState,
+  pairs: RenamePair[],
+  changed: Set<ContentSectionId>,
+) {
+  if (pairs.length === 0) return;
+  const sectionsToCascade: ContentSectionId[] = [
+    'meta',
+    'milieus_2035',
+    'milieus_2026',
+    'axes_rifts',
+    'transformation',
+    'distribution',
+    'self_test',
+  ];
+  for (const secId of sectionsToCascade) {
+    const protectedExtra =
+      secId === 'milieus_2035' || secId === 'milieus_2026'
+        ? MILIEU_LABEL_KEYS
+        : undefined;
+    const res = replaceTextInSectionStrings(
+      nextState[secId],
+      pairs,
+      undefined,
+      protectedExtra,
+    );
+    if (res.changed) {
+      (nextState as unknown as Record<ContentSectionId, unknown>)[secId] =
+        res.value;
+      changed.add(secId);
+    }
+  }
+  cascadePairsIntoFlowFallbacks(nextState, pairs, changed);
 }
 
 // Primary distribution shift / calc step / hero shift indices associated with specific 2035 milieus
@@ -214,9 +281,253 @@ const MILIEU_2035_TO_HERO_SHIFT_INDEX: Partial<Record<MilieuId, number>> = {
   senioren: 2,
 };
 
+const MILIEU_2035_DEFAULT_ALIASES: Record<
+  MilieuId,
+  Array<{ from: string; target: 'name' | 'shortName'; notPrecededBy?: string }>
+> = {
+  avantgarde: [
+    { from: 'Tech-Ökologischen Avantgarde', target: 'name' },
+    { from: 'Tech-Ökologischer Avantgarde', target: 'name' },
+    { from: 'Tech-Öko-Avantgarde', target: 'shortName' },
+    { from: 'ökologisch-digitalen Avantgarde', target: 'name' },
+    { from: 'Avantgarde', target: 'shortName', notPrecededBy: 'kreative ' },
+  ],
+  konservativ: [
+    { from: 'Konservativ-Etablierten Besitzstandswahrern', target: 'name' },
+    { from: 'Konservativ-Etablierten Besitzstandswahrer', target: 'name' },
+    { from: 'Konservativ-Etablierten', target: 'shortName' },
+    { from: 'Konservativ-Etablierte', target: 'shortName' },
+    { from: 'Besitzstandswahrern', target: 'name' },
+    { from: 'Besitzstandswahrer', target: 'name' },
+    { from: 'Bewahrern', target: 'shortName' },
+    { from: 'Bewahrer', target: 'shortName' },
+  ],
+  digital_adaptiv: [
+    { from: 'Digital-Adaptiven Leistungs-Milieu', target: 'name' },
+    { from: 'Digital-Adaptive Leistungs-Milieu', target: 'name' },
+    { from: 'Digital-Adaptiven Milieu', target: 'shortName' },
+    { from: 'Digital-Adaptive Milieu', target: 'shortName' },
+    { from: 'Digital-Adaptives Milieu', target: 'shortName' },
+    { from: 'Digital-Adaptive', target: 'shortName' },
+  ],
+  erodierte_mitte: [
+    { from: 'Erodierten Mitte – Verunsicherte Arbeitnehmer', target: 'name' },
+    { from: 'verunsicherten Arbeitnehmer in der Mitte', target: 'name' },
+    { from: 'verunsicherten Arbeitnehmer', target: 'name' },
+    { from: 'Erodierten Mitte', target: 'shortName' },
+    { from: 'erodierten Mitte', target: 'shortName' },
+    { from: 'erodierte Mitte', target: 'shortName' },
+    { from: 'verunsicherten Mitte', target: 'shortName' },
+  ],
+  senioren: [
+    { from: 'Traditionellen Senioren-Mehrheit', target: 'name' },
+    { from: 'traditionelle Senioren-Mehrheit', target: 'name' },
+    { from: 'Traditionellen Senioren', target: 'shortName' },
+    { from: 'Senioren-Mehrheit', target: 'name' },
+  ],
+  prekariat: [
+    { from: 'Abgehängten Digital- & Klima-Prekariat', target: 'name' },
+    { from: 'abgehängten Digital- & Klima-Prekariat', target: 'name' },
+    { from: 'Abgehängtes Prekariat', target: 'name' },
+    { from: 'Abgehängte Prekariat', target: 'name' },
+    { from: 'abgehängten Prekariat', target: 'name' },
+    { from: 'Prekariat', target: 'shortName' },
+  ],
+};
+
+const MILIEU_2026_DEFAULT_ALIASES: Record<
+  string,
+  Array<{ from: string; target: 'name' | 'shortName' }>
+> = {
+  c2026_konservativ_gehoben: [
+    { from: 'Konservativ-Gehobenen Milieus', target: 'name' },
+    { from: 'Konservativ-Gehobenen Milieu', target: 'name' },
+    { from: 'Konservativ-Gehobenen', target: 'shortName' },
+  ],
+  c2026_postmateriell: [
+    { from: 'Postmateriellen Milieus', target: 'name' },
+    { from: 'Postmateriellen Milieu', target: 'name' },
+    { from: 'Postmateriellen', target: 'shortName' },
+    { from: 'Postmaterielle', target: 'shortName' },
+  ],
+  c2026_performer: [
+    { from: 'Milieus der Performer', target: 'name' },
+  ],
+  c2026_expeditiv: [
+    { from: 'Expeditiven Milieus', target: 'name' },
+    { from: 'Expeditiven Milieu', target: 'name' },
+    { from: 'Expeditiven', target: 'shortName' },
+  ],
+  c2026_traditionell: [
+    { from: 'Traditionellen Milieus', target: 'name' },
+    { from: 'Traditionellen Milieu', target: 'name' },
+  ],
+  c2026_nostalgisch_buergerlich: [
+    { from: 'Nostalgisch-Bürgerlichen Milieus', target: 'name' },
+    { from: 'Nostalgisch-Bürgerlichen Milieu', target: 'name' },
+    { from: 'Nostalgisch-Bürgerlichen', target: 'shortName' },
+    { from: 'Nostalgisch-Bürgerliche', target: 'shortName' },
+  ],
+  c2026_adaptiv_pragmatisch: [
+    { from: 'Adaptiv-Pragmatischen Mitte', target: 'name' },
+  ],
+  c2026_neo_oekologisch: [
+    { from: 'Neo-Ökologischen Milieus', target: 'name' },
+    { from: 'Neo-Ökologischen Milieu', target: 'name' },
+    { from: 'Neo-Ökologischen', target: 'shortName' },
+    { from: 'Neo-Ökologen', target: 'shortName' },
+  ],
+  c2026_konsum_hedonistisch: [
+    { from: 'Konsum-Hedonistischen Milieus', target: 'name' },
+    { from: 'Konsum-Hedonistischen Milieu', target: 'name' },
+    { from: 'Konsum-Hedonistischen', target: 'shortName' },
+    { from: 'Konsum-Hedonisten', target: 'shortName' },
+    { from: 'Konsum-Hedonismus', target: 'shortName' },
+    { from: 'Konsum-Milieu', target: 'shortName' },
+  ],
+  c2026_prekaer: [
+    { from: 'Prekären Milieus', target: 'name' },
+    { from: 'Prekären Milieu', target: 'name' },
+  ],
+};
+
+function collectActiveLabelsExcluding(
+  state: SiteContentState,
+  excludeId: string,
+): Set<string> {
+  const active = new Set<string>();
+  for (const m of state.milieus_2035.milieus) {
+    if (m.id === excludeId) continue;
+    active.add(m.name);
+    active.add(m.shortName);
+  }
+  for (const m of state.milieus_2026.classicMilieus) {
+    if (m.id === excludeId) continue;
+    active.add(m.name);
+    active.add(m.shortName);
+  }
+  return active;
+}
+
+function buildRenamePairsFor2035Milieu(
+  state: SiteContentState,
+  defaults: SiteContentState,
+  milieuId: MilieuId,
+  prevName: string,
+  prevShortName: string,
+  nextName: string,
+  nextShortName: string,
+): RenamePair[] {
+  const def = defaults.milieus_2035.milieus.find((m) => m.id === milieuId);
+  const otherActive = collectActiveLabelsExcluding(state, milieuId);
+  const pairs: RenamePair[] = [];
+
+  if (nextName !== prevName && prevName.trim().length >= MIN_CASCADE_TERM_LENGTH) {
+    pairs.push({ from: prevName, to: nextName });
+  }
+  if (
+    nextShortName !== prevShortName &&
+    prevShortName !== prevName &&
+    prevShortName.trim().length >= MIN_CASCADE_TERM_LENGTH
+  ) {
+    pairs.push({ from: prevShortName, to: nextShortName });
+  }
+
+  if (def) {
+    if (
+      nextName !== def.name &&
+      !otherActive.has(def.name) &&
+      def.name.length >= MIN_CASCADE_TERM_LENGTH
+    ) {
+      pairs.push({ from: def.name, to: nextName });
+    }
+    if (
+      nextShortName !== def.shortName &&
+      def.shortName !== def.name &&
+      !otherActive.has(def.shortName) &&
+      def.shortName.length >= MIN_CASCADE_TERM_LENGTH
+    ) {
+      pairs.push({ from: def.shortName, to: nextShortName });
+    }
+    for (const alias of MILIEU_2035_DEFAULT_ALIASES[milieuId] ?? []) {
+      const targetVal = alias.target === 'name' ? nextName : nextShortName;
+      const defVal = alias.target === 'name' ? def.name : def.shortName;
+      if (
+        targetVal !== defVal &&
+        targetVal !== alias.from &&
+        !otherActive.has(alias.from)
+      ) {
+        pairs.push({
+          from: alias.from,
+          to: targetVal,
+          ...(alias.notPrecededBy ? { notPrecededBy: alias.notPrecededBy } : {}),
+        });
+      }
+    }
+  }
+
+  return pairs;
+}
+
+function buildRenamePairsFor2026Milieu(
+  state: SiteContentState,
+  defaults: SiteContentState,
+  classicId: string,
+  prevName: string,
+  prevShortName: string,
+  nextName: string,
+  nextShortName: string,
+): RenamePair[] {
+  const def = defaults.milieus_2026.classicMilieus.find((m) => m.id === classicId);
+  const otherActive = collectActiveLabelsExcluding(state, classicId);
+  const pairs: RenamePair[] = [];
+
+  if (nextName !== prevName && prevName.trim().length >= MIN_CASCADE_TERM_LENGTH) {
+    pairs.push({ from: prevName, to: nextName });
+  }
+  if (
+    nextShortName !== prevShortName &&
+    prevShortName !== prevName &&
+    prevShortName.trim().length >= MIN_CASCADE_TERM_LENGTH
+  ) {
+    pairs.push({ from: prevShortName, to: nextShortName });
+  }
+
+  if (def) {
+    if (
+      nextName !== def.name &&
+      !otherActive.has(def.name) &&
+      def.name.length >= MIN_CASCADE_TERM_LENGTH
+    ) {
+      pairs.push({ from: def.name, to: nextName });
+    }
+    if (
+      nextShortName !== def.shortName &&
+      def.shortName !== def.name &&
+      !otherActive.has(def.shortName) &&
+      def.shortName.length >= MIN_CASCADE_TERM_LENGTH
+    ) {
+      pairs.push({ from: def.shortName, to: nextShortName });
+    }
+    for (const alias of MILIEU_2026_DEFAULT_ALIASES[classicId] ?? []) {
+      const targetVal = alias.target === 'name' ? nextName : nextShortName;
+      const defVal = alias.target === 'name' ? def.name : def.shortName;
+      if (
+        targetVal !== defVal &&
+        targetVal !== alias.from &&
+        !otherActive.has(alias.from)
+      ) {
+        pairs.push({ from: alias.from, to: targetVal });
+      }
+    }
+  }
+
+  return pairs;
+}
+
 /**
  * Updates a 2035 milieu globally across all 7 SiteContent sections:
- * - Renames old name / shortName occurrences across texts, cards, causal chains & self-test
+ * - Renames old name / shortName & inflected occurrences across texts, cards, causal chains & self-test
  * - Cascades colorHex changes to sub-groups, distribution cards, calculation steps & hero shifts
  * - Cascades share2035 updates to sub-group badges
  * - Syncs elevation2035 proportionally if resilienceScore changes (unless explicit elevation2035 given)
@@ -231,49 +542,35 @@ export function updateMilieu2035Globally(
     return { nextState: state, changedSections: [] };
   }
 
+  const defaults = createDefaultSiteContent();
   const nextState = structuredClone(state);
   const changed = new Set<ContentSectionId>();
 
-  // 1. Build rename pairs (min length >= 4, longer string first so substring collisions don't double-replace)
-  const renamePairs: Array<{ from: string; to: string }> = [];
-  if (
-    typeof patch.name === 'string' &&
-    patch.name.trim().length > 0 &&
-    patch.name.trim() !== prevMilieu.name &&
-    prevMilieu.name.trim().length >= MIN_CASCADE_TERM_LENGTH
-  ) {
-    renamePairs.push({ from: prevMilieu.name, to: patch.name.trim() });
-  }
-  if (
-    typeof patch.shortName === 'string' &&
-    patch.shortName.trim().length > 0 &&
-    patch.shortName.trim() !== prevMilieu.shortName &&
-    patch.shortName.trim() !== prevMilieu.name &&
-    prevMilieu.shortName.trim().length >= MIN_CASCADE_TERM_LENGTH
-  ) {
-    renamePairs.push({ from: prevMilieu.shortName, to: patch.shortName.trim() });
-  }
-  renamePairs.sort((a, b) => b.from.length - a.from.length);
+  const nextName =
+    typeof patch.name === 'string' && patch.name.trim().length > 0
+      ? patch.name.trim()
+      : prevMilieu.name;
+  const nextShortName =
+    typeof patch.shortName === 'string' && patch.shortName.trim().length > 0
+      ? patch.shortName.trim()
+      : prevMilieu.shortName;
+
+  const renamePairs =
+    nextName !== prevMilieu.name || nextShortName !== prevMilieu.shortName
+      ? buildRenamePairsFor2035Milieu(
+          state,
+          defaults,
+          milieuId,
+          prevMilieu.name,
+          prevMilieu.shortName,
+          nextName,
+          nextShortName,
+        )
+      : [];
 
   // 2. Cascade name changes across all sections BEFORE writing final patch onto target milieu
   if (renamePairs.length > 0) {
-    const sectionsToCascade: ContentSectionId[] = [
-      'meta',
-      'milieus_2035',
-      'milieus_2026',
-      'transformation',
-      'distribution',
-      'self_test',
-    ];
-    for (const secId of sectionsToCascade) {
-      const res = replaceTextInSectionStrings(nextState[secId], renamePairs);
-      if (res.changed) {
-        (nextState as unknown as Record<ContentSectionId, unknown>)[secId] =
-          res.value;
-        changed.add(secId);
-      }
-    }
-    cascadePairsIntoFlowFallbacks(nextState, renamePairs, changed);
+    cascadePairsIntoAllSections(nextState, renamePairs, changed);
   }
 
   // 3. Apply explicit patch onto target 2035 milieu (ensuring exact values)
@@ -397,47 +694,34 @@ export function updateMilieu2026Globally(
     return { nextState: state, changedSections: [] };
   }
 
+  const defaults = createDefaultSiteContent();
   const nextState = structuredClone(state);
   const changed = new Set<ContentSectionId>();
 
-  const renamePairs: Array<{ from: string; to: string }> = [];
-  if (
-    typeof patch.name === 'string' &&
-    patch.name.trim().length > 0 &&
-    patch.name.trim() !== prevMilieu.name &&
-    prevMilieu.name.trim().length >= MIN_CASCADE_TERM_LENGTH
-  ) {
-    renamePairs.push({ from: prevMilieu.name, to: patch.name.trim() });
-  }
-  if (
-    typeof patch.shortName === 'string' &&
-    patch.shortName.trim().length > 0 &&
-    patch.shortName.trim() !== prevMilieu.shortName &&
-    patch.shortName.trim() !== prevMilieu.name &&
-    prevMilieu.shortName.trim().length >= MIN_CASCADE_TERM_LENGTH
-  ) {
-    renamePairs.push({ from: prevMilieu.shortName, to: patch.shortName.trim() });
-  }
-  renamePairs.sort((a, b) => b.from.length - a.from.length);
+  const nextName =
+    typeof patch.name === 'string' && patch.name.trim().length > 0
+      ? patch.name.trim()
+      : prevMilieu.name;
+  const nextShortName =
+    typeof patch.shortName === 'string' && patch.shortName.trim().length > 0
+      ? patch.shortName.trim()
+      : prevMilieu.shortName;
+
+  const renamePairs =
+    nextName !== prevMilieu.name || nextShortName !== prevMilieu.shortName
+      ? buildRenamePairsFor2026Milieu(
+          state,
+          defaults,
+          classicId,
+          prevMilieu.name,
+          prevMilieu.shortName,
+          nextName,
+          nextShortName,
+        )
+      : [];
 
   if (renamePairs.length > 0) {
-    const sectionsToCascade: ContentSectionId[] = [
-      'meta',
-      'milieus_2035',
-      'milieus_2026',
-      'transformation',
-      'distribution',
-      'self_test',
-    ];
-    for (const secId of sectionsToCascade) {
-      const res = replaceTextInSectionStrings(nextState[secId], renamePairs);
-      if (res.changed) {
-        (nextState as unknown as Record<ContentSectionId, unknown>)[secId] =
-          res.value;
-        changed.add(secId);
-      }
-    }
-    cascadePairsIntoFlowFallbacks(nextState, renamePairs, changed);
+    cascadePairsIntoAllSections(nextState, renamePairs, changed);
   }
 
   nextState.milieus_2026 = {
@@ -447,6 +731,63 @@ export function updateMilieu2026Globally(
     ),
   };
   changed.add('milieus_2026');
+
+  return {
+    nextState,
+    changedSections: Array.from(changed),
+  };
+}
+
+/**
+ * Re-synchronizes any lingering default/inflected milieu names across all sections and flow texts
+ * whenever milieus already carry custom names.
+ */
+export function syncAllMilieuNamesAcrossSite(
+  state: SiteContentState,
+): GlobalTransformResult {
+  const defaults = createDefaultSiteContent();
+  const nextState = structuredClone(state);
+  const changed = new Set<ContentSectionId>();
+  const allPairs: RenamePair[] = [];
+
+  for (const cur of nextState.milieus_2035.milieus) {
+    const def = defaults.milieus_2035.milieus.find((m) => m.id === cur.id);
+    if (!def) continue;
+    if (cur.name !== def.name || cur.shortName !== def.shortName) {
+      allPairs.push(
+        ...buildRenamePairsFor2035Milieu(
+          nextState,
+          defaults,
+          cur.id,
+          def.name,
+          def.shortName,
+          cur.name,
+          cur.shortName,
+        ),
+      );
+    }
+  }
+  for (const cur of nextState.milieus_2026.classicMilieus) {
+    const def = defaults.milieus_2026.classicMilieus.find((m) => m.id === cur.id);
+    if (!def) continue;
+    if (cur.name !== def.name || cur.shortName !== def.shortName) {
+      allPairs.push(
+        ...buildRenamePairsFor2026Milieu(
+          nextState,
+          defaults,
+          cur.id,
+          def.name,
+          def.shortName,
+          cur.name,
+          cur.shortName,
+        ),
+      );
+    }
+  }
+
+  if (allPairs.length > 0) {
+    cascadePairsIntoAllSections(nextState, allPairs, changed);
+  }
 
   return {
     nextState,
@@ -795,6 +1136,7 @@ function hasBrokenStemSplice(value: string, defValue: string): boolean {
         for (let tailLen = 5; tailLen <= maxTail; tailLen++) {
           const tail = defWord.slice(defWord.length - tailLen);
           if (
+            part.length >= defWord.length + 2 &&
             part.endsWith(tail) &&
             part.slice(0, part.length - tailLen) !==
               defWord.slice(0, defWord.length - tailLen)
@@ -803,7 +1145,7 @@ function hasBrokenStemSplice(value: string, defValue: string): boolean {
             const lowerDef = defValue.toLowerCase();
             if (
               lowerTok.slice(0, 4) === lowerDef.slice(0, 4) ||
-              lowerTok.includes(defWord.slice(0, 2).toLowerCase())
+              part.slice(0, 1).toLowerCase() === defWord.slice(0, 1).toLowerCase()
             ) {
               return true;
             }
@@ -1195,8 +1537,15 @@ export function repairCorruptedSiteContent(
     }
   }
 
+  // 5. Re-synchronize any lingering default/inflected milieu names onto current custom milieu names
+  const syncRes = syncAllMilieuNamesAcrossSite(nextState);
+  for (const sec of syncRes.changedSections) {
+    repairedSet.add(sec);
+    repairedCount++;
+  }
+
   return {
-    nextState,
+    nextState: syncRes.nextState,
     repairedSections: Array.from(repairedSet),
     repairedCount,
   };

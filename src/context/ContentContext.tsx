@@ -220,7 +220,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       setSaveStatus((prev) =>
         prev ?? {
           type: 'success',
-          text: 'Beschädigte Wörter wurden automatisch bereinigt – bitte „Speichern“ klicken, um die Korrektur zu sichern.',
+          text: 'Texte & Milieu-Namen wurden automatisch bereinigt und abgeglichen – bitte „Speichern“ klicken, um dies dauerhaft zu sichern.',
         },
       );
     }

@@ -205,8 +205,8 @@ export function AdminSettingsModal({ open, onClose }: AdminSettingsModalProps) {
     });
     setRepairFeedback(
       fixedCount > 0
-        ? `${fixedCount} beschädigte Textstelle${fixedCount === 1 ? '' : 'n'} in ${sectionCount} Bereich${sectionCount === 1 ? '' : 'en'} bereinigt. Jetzt unten auf „Speichern“ klicken.`
-        : 'Keine beschädigten Wortfragmente gefunden – alle Texte sind sauber.',
+        ? `${fixedCount} Textstelle${fixedCount === 1 ? '' : 'n'} in ${sectionCount} Bereich${sectionCount === 1 ? '' : 'en'} bereinigt bzw. mit aktuellen Milieu-Namen abgeglichen. Jetzt unten auf „Speichern“ klicken.`
+        : 'Alle Texte und Milieu-Namen sind sauber und vollständig synchronisiert.',
     );
   };
 
@@ -1063,10 +1063,10 @@ export function AdminSettingsModal({ open, onClose }: AdminSettingsModalProps) {
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <h3 className="font-display text-lg font-semibold text-[#f7f8f8]">
-                      Beschädigte Wörter bereinigen
+                      Texte &amp; Milieu-Namen abgleichen / bereinigen
                     </h3>
                     <p className="mt-1 text-sm text-[#9ea4b0]">
-                      Repariert automatisch verdrehte oder zusammengezogene Wörter aus früheren Live-Umbenennungen, während deine eigenen Milieu-Namen erhalten bleiben.
+                      Repariert verdrehte Wortfragmente aus früheren Live-Umbenennungen und gleicht übrige alte oder gebeugte Milieu-Namen in allen Texten automatisch mit deinen aktuellen Namen ab.
                     </p>
                   </div>
 
@@ -1077,7 +1077,7 @@ export function AdminSettingsModal({ open, onClose }: AdminSettingsModalProps) {
                     className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl border border-[#7BE0B8]/40 bg-[#7BE0B8]/12 px-4 py-2 text-sm font-semibold text-[#7BE0B8] hover:bg-[#7BE0B8]/20 cursor-pointer transition-colors"
                   >
                     <RefreshCw className="h-4 w-4" aria-hidden="true" />
-                    <span>Wörter prüfen &amp; bereinigen</span>
+                    <span>Texte prüfen &amp; abgleichen</span>
                   </button>
                 </div>
 

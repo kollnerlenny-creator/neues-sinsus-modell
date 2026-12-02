@@ -10,7 +10,6 @@ import {
   deleteDoc,
   doc,
   getDoc,
-  onSnapshot,
   serverTimestamp,
   setDoc,
 } from 'firebase/firestore';
@@ -86,42 +85,29 @@ export function subscribeToSiteContent(
   onRulesStatus?: (rulesMissing: boolean) => void,
 ): () => void {
   let cancelled = false;
-  const unsubs: Array<() => void> = [];
   const defaults = createDefaultSiteContent();
 
-  async function initSubscriptions() {
+  async function loadAllSections() {
     try {
-      // Probe one valid section doc first to check whether external Firebase rules include /siteContent
-      const probeRef = doc(db, 'siteContent', 'meta');
-      await getDoc(probeRef);
+      const snapshots = await Promise.all(
+        CONTENT_SECTION_IDS.map((sectionId) =>
+          getDoc(doc(db, 'siteContent', sectionId)).then((snap) => ({
+            sectionId,
+            snap,
+          })),
+        ),
+      );
       if (cancelled) return;
       onRulesStatus?.(false);
 
-      for (const sectionId of CONTENT_SECTION_IDS) {
-        const docPath = `siteContent/${sectionId}`;
-        const ref = doc(db, 'siteContent', sectionId);
-        const unsub = onSnapshot(
-          ref,
-          (snapshot) => {
-            if (cancelled) return;
-            if (!snapshot.exists()) {
-              onSectionLoaded(sectionId, defaults[sectionId]);
-              return;
-            }
-            const raw = snapshot.data() as SiteContentState[typeof sectionId];
-            const clean = sanitizeSectionData(sectionId, raw);
-            onSectionLoaded(sectionId, clean);
-          },
-          (error) => {
-            const msg = error instanceof Error ? error.message.toLowerCase() : String(error).toLowerCase();
-            if (msg.includes('permission') || msg.includes('insufficient')) {
-              onRulesStatus?.(true);
-              return;
-            }
-            handleFirestoreError(error, OperationType.GET, docPath);
-          },
-        );
-        unsubs.push(unsub);
+      for (const { sectionId, snap } of snapshots) {
+        if (!snap.exists()) {
+          onSectionLoaded(sectionId, defaults[sectionId]);
+        } else {
+          const raw = snap.data() as SiteContentState[typeof sectionId];
+          const clean = sanitizeSectionData(sectionId, raw);
+          onSectionLoaded(sectionId, clean);
+        }
       }
     } catch (error) {
       if (cancelled) return;
@@ -135,13 +121,10 @@ export function subscribeToSiteContent(
     }
   }
 
-  void initSubscriptions();
+  void loadAllSections();
 
   return () => {
     cancelled = true;
-    for (const unsub of unsubs) {
-      unsub();
-    }
   };
 }
 
