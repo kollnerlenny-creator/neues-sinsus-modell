@@ -1379,9 +1379,7 @@ export function Hero3DStage({
                   </span>
                 )}
                 <span className="hidden lg:inline-block text-[13px] text-[#8a8f98]">
-                  {isFullscreen
-                    ? 'Ziehen zum Drehen · Scrollen zum Zoomen · Insel anklicken'
-                    : 'Ziehen zum Drehen · Strg + Scrollen oder +/− zum Zoomen · Insel anklicken'}
+                  Ziehen zum Drehen · +/− zum Zoomen · Insel wählen
                 </span>
 
                 {isFullscreen && (

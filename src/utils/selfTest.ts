@@ -28,72 +28,72 @@ export const SELF_TEST_QUESTIONS: SelfTestQuestion[] = [
   {
     id: 1,
     dimension: 'X',
-    dimensionLabel: 'Dimension X · Werteorientierung',
+    dimensionLabel: 'Dimension X · Werte',
     inverted: false,
-    text: 'Für konsequenten Klimaschutz und gesellschaftlichen Wandel bin ich bereit, meinen eigenen Lebensstil und Konsum spürbar umzustellen.',
+    text: 'Für Klimaschutz und Wandel stelle ich meinen eigenen Konsum spürbar um.',
   },
   {
     id: 2,
     dimension: 'X',
-    dimensionLabel: 'Dimension X · Werteorientierung',
+    dimensionLabel: 'Dimension X · Werte',
     inverted: true,
-    text: 'Bewährte Traditionen, nationale Identität und soziale Sicherheit sind mir wichtiger als schnelle gesellschaftliche Experimente.',
+    text: 'Tradition und Sicherheit sind mir wichtiger als schnelle Experimente.',
   },
   {
     id: 3,
     dimension: 'X',
-    dimensionLabel: 'Dimension X · Werteorientierung',
+    dimensionLabel: 'Dimension X · Werte',
     inverted: false,
-    text: 'Diversität, globale Vernetzung und neue Lebensmodelle sehe ich als große Bereicherung für unsere Gesellschaft.',
+    text: 'Vielfalt und neue Lebensmodelle bereichern unsere Gesellschaft.',
   },
   {
     id: 4,
     dimension: 'Y',
-    dimensionLabel: 'Dimension Y · Soziale Lage & Ressourcen',
+    dimensionLabel: 'Dimension Y · Lage & Geld',
     inverted: false,
-    text: 'Ich strebe einen hohen Bildungsabschluss (z. B. Studium/Meister) an bzw. besitze ihn und erwarte ein überdurchschnittliches Einkommen.',
+    text: 'Ich strebe einen hohen Abschluss (z. B. Studium/Meister) und ein gutes Einkommen an.',
   },
   {
     id: 5,
     dimension: 'Y',
-    dimensionLabel: 'Dimension Y · Soziale Lage & Ressourcen',
+    dimensionLabel: 'Dimension Y · Lage & Geld',
     inverted: false,
-    text: 'Finanzielle Rücklagen, Vermögensaufbau oder Eigentum spielen in meiner Lebensplanung eine zentrale, realistische Rolle.',
+    text: 'Erspartes, Vermögen oder Eigentum spielen in meiner Planung eine wichtige Rolle.',
   },
   {
     id: 6,
     dimension: 'Y',
-    dimensionLabel: 'Dimension Y · Soziale Lage & Ressourcen',
+    dimensionLabel: 'Dimension Y · Lage & Geld',
     inverted: true,
-    text: 'Steigende Mieten, Lebensmittel- und Energiepreise schränken meinen Alltag und meine Zukunftsplanung stark ein.',
+    text: 'Steigende Mieten, Energie- und Lebensmittelpreise schränken meinen Alltag stark ein.',
   },
   {
     id: 7,
     dimension: 'Z',
-    dimensionLabel: 'Dimension Z · Krisen- & Transformationsresilienz 2035',
+    dimensionLabel: 'Dimension Z · Krisenfestigkeit 2035',
     inverted: false,
-    text: 'Ich nutze Künstliche Intelligenz (KI) und digitale Tools bereits aktiv, um meine Arbeit oder mein Lernen deutlich effizienter zu machen.',
+    text: 'Ich nutze KI und digitale Tools aktiv, um effizienter zu arbeiten oder zu lernen.',
   },
   {
     id: 8,
     dimension: 'Z',
-    dimensionLabel: 'Dimension Z · Krisen- & Transformationsresilienz 2035',
+    dimensionLabel: 'Dimension Z · Krisenfestigkeit 2035',
     inverted: false,
-    text: 'Mein angestrebter oder aktueller Beruf lässt sich kaum durch Automatisierung ersetzen – oder ich gehöre zu denen, die KI-Systeme steuern und entwickeln.',
+    text: 'Mein Beruf lässt sich kaum ersetzen – oder ich steuere selbst digitale Systeme.',
   },
   {
     id: 9,
     dimension: 'Z',
-    dimensionLabel: 'Dimension Z · Krisen- & Transformationsresilienz 2035',
+    dimensionLabel: 'Dimension Z · Krisenfestigkeit 2035',
     inverted: false,
-    text: 'Ich kann mich extrem schnell in neue Technologien einarbeiten und sehe berufliche Umbrüche eher als Chance denn als Bedrohung.',
+    text: 'Ich lerne neue Technik schnell und sehe berufliche Umbrüche als Chance.',
   },
   {
     id: 10,
     dimension: 'Z',
-    dimensionLabel: 'Dimension Z · Krisen- & Transformationsresilienz 2035',
+    dimensionLabel: 'Dimension Z · Krisenfestigkeit 2035',
     inverted: true,
-    text: 'Bei einem plötzlichen wirtschaftlichen Abschwung oder technologischen Umbruch hätte ich große Sorge, sozial abzurutschen.',
+    text: 'Bei Wirtschaftskrisen oder Jobwandel hätte ich Sorge, sozial abzurutschen.',
   },
 ];
 
@@ -134,17 +134,17 @@ export interface SelfTestResult {
 
 export const DEFAULT_SECOND_SENTENCES: Record<MilieuId, string> = {
   avantgarde:
-    'Damit erfüllst du die typischen Kriterien des Leitmilieus 2035, das technologischen Wandel und Klimatransformation aktiv gestaltet und davon profitiert.',
+    'Du gestaltest Technik- und Klimawandel aktiv mit und profitierst davon.',
   konservativ:
-    'Finanzielle Stabilität und Bewahrung prägen dein Profil, wodurch du gegen Krisen gut gepuffert bist, schnellem kulturell-technischem Umbruch aber eher skeptisch begegnest.',
+    'Vermögen und Sicherheit schützen dich, während du schnellem Wandel eher skeptisch begegnest.',
   digital_adaptiv:
-    'Durch hohe digitale Lernbereitschaft und solide Qualifikation gehörst du zu den dynamischen Aufsteigern, die vom KI-Strukturwandel profitieren.',
+    'Mit hoher Lernbereitschaft und digitalem Können gehörst du zu den beruflichen Aufsteigern.',
   erodierte_mitte:
-    'Dein Profil spiegelt die typische Spannungslage der verunsicherten Arbeitnehmer in der Mitte wider, die zwischen Modernisierungsanspruch, steigenden Lebenshaltungskosten und Abstiegssorgen balanciert.',
+    'Dein Profil balanciert zwischen Modernisierung, hohen Alltagskosten und Abstiegssorgen.',
   senioren:
-    'Beständigkeit und soziale Absicherung stehen für dich im Vordergrund, während rasante digitale und ökonomische Umbrüche eher als Belastung erlebt werden.',
+    'Beständigkeit und Absicherung stehen für dich klar vor schnellen digitalen Umbrüchen.',
   prekariat:
-    'Steigende Alltagskosten bei begrenzten Schutzpuffern führen dazu, dass strukturelle Transformationskosten im Modell überproportional stark durchschlagen.',
+    'Hohe Fixkosten bei geringem Polster belasten deinen Alltag im Modell besonders stark.',
 };
 
 function buildTwoSentenceExplanation(
@@ -156,26 +156,26 @@ function buildTwoSentenceExplanation(
 ): string {
   const xDesc =
     uX >= 65
-      ? `stark transformativen, öko-digitalen Werteorientierung (X: ${uX} %)`
+      ? `öko-digitalen Werten (X: ${uX} %)`
       : uX <= 35
-        ? `traditions- und sicherheitsorientierten Grundhaltung (X: ${uX} %)`
-        : `ausgewogenen, modernisierungsbereiten Wertehaltung (X: ${uX} %)`;
+        ? `traditionellen Werten (X: ${uX} %)`
+        : `ausgewogenen Werten (X: ${uX} %)`;
 
   const yDesc =
     uY >= 68
-      ? `hohen Bildungs- und Ressourcenlage (Y: ${uY} %)`
+      ? `hoher Ressourcenlage (Y: ${uY} %)`
       : uY <= 34
-        ? `angespannten materiellen Ressourcenlage (Y: ${uY} %)`
-        : `mittleren sozialen Ausgangslage (Y: ${uY} %)`;
+        ? `angespannter Finanzlage (Y: ${uY} %)`
+        : `mittlerer Lage (Y: ${uY} %)`;
 
   const zDesc =
     uZ >= 68
-      ? `überdurchschnittlichen Krisen- und KI-Resilienz (Z: ${uZ} %)`
+      ? `hoher Resilienz (Z: ${uZ} %)`
       : uZ <= 34
-        ? `spürbaren Verwundbarkeit gegenüber ökonomischen und digitalen Umbrüchen (Z: ${uZ} %)`
-        : `moderaten Anpassungsfähigkeit an den Strukturwandel (Z: ${uZ} %)`;
+        ? `niedriger Resilienz (Z: ${uZ} %)`
+        : `mittlerer Resilienz (Z: ${uZ} %)`;
 
-  return `Deine Kombination aus einer ${xDesc}, einer ${yDesc} und einer ${zDesc} liegt im 3D-Raum am nächsten beim Profil „${top.name}“. ${secondSentences[top.id] ?? DEFAULT_SECOND_SENTENCES[top.id]}`;
+  return `Mit ${xDesc}, ${yDesc} und ${zDesc} passt dein Profil am besten zu „${top.name}“. ${secondSentences[top.id] ?? DEFAULT_SECOND_SENTENCES[top.id]}`;
 }
 
 export interface SelfTestOverrides {

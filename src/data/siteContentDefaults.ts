@@ -216,42 +216,42 @@ const DEFAULT_META: SiteMetaSection = {
   navCtaLabel: 'Selbsttest starten',
   footerLeft: 'SOZIALSTRUKTUR DEUTSCHLAND 2035 · Das schwebende 3D-SINUS-Modell',
   footerRight: 'Gemeinschaftskunde / GRW · Klasse 12',
-  heroEyebrow: 'Sozialstruktur Deutschland · Zukunftsstudie 2026 → 2035',
+  heroEyebrow: 'Sozialstruktur Deutschland · 2026 → 2035',
   heroHeadline: 'Wohin driftet unsere Gesellschaft bis 2035?',
   heroLead:
-    'Die zehn bekannten Gruppen verändern sich. KI, steigende Kosten und die Babyboomer-Rente sortieren unsere Gesellschaft bis 2035 in sechs Gruppen neu.',
+    'KI, teure Mieten und die Babyboomer-Rente sortieren unsere zehn Gruppen bis 2035 in sechs Lager neu.',
   heroExploreBtn: '3D-Modell entdecken',
   heroSelftestBtn: 'Eigenen Standort testen',
   heroShiftsBarTitle: 'Drei Strukturverschiebungen bis 2035',
   heroShiftsBarTag: 'SINUS-Raum · X × Y × Z',
-  heroScrollCue: 'Nach unten scrollen für Aufspaltung, 3D-Modell, Statistik & Selbsttest',
+  heroScrollCue: 'Nach unten scrollen für die Analyse',
   heroShifts: [
     {
       metric: '10 → 6 Milieus',
       title: 'Weniger, aber schärfere Gruppen',
       detail:
-        'Aus zehn Alltagsstilen entstehen sechs klar getrennte gesellschaftliche Gruppen.',
+        'Zehn Alltagsstile verdichten sich zu sechs klaren Gruppen.',
       accent: '#f7f8f8',
     },
     {
       metric: 'Z-Achse · 0–100',
       title: 'Neue Höhe: Krisenfestigkeit',
       detail:
-        'Bildung, Eigentum und KI-Wissen entscheiden, wer 2035 sicher schwebt oder unter Druck gerät.',
+        'Bildung, Eigentum und KI entscheiden, wer krisenfest schwebt.',
       accent: '#7BE0B8',
     },
     {
       metric: '24 % Senioren',
       title: 'Großer Renten-Schub',
       detail:
-        'Mit den Babyboomern wird die ältere Generation zur größten Gruppe im Land.',
+        'Mit den Babyboomern wird die ältere Generation zur größten Gruppe.',
       accent: '#C4B0FC',
     },
   ],
   stageEyebrow: '02 · Interaktives 3D-Modell · 2026 vs. 2035',
   stageHeadline: 'Das schwebende 3D-SINUS-Modell',
   stageDescription:
-    'Drehe den Raum um alle Achsen und vergleiche die 10 Gruppen von 2026 mit den 6 Zukunfts-Blöcken 2035.',
+    'Drehe den Raum und vergleiche die 10 Gruppen von 2026 mit den 6 Blöcken 2035.',
   stageMode2026Label: '2026: Klassisch (10 Milieus)',
   stageMode2035Label: '2035: Schwebend 3D (6 Milieus)',
   stageAxisKeyX: 'Tradition ↔ Neuorientierung (Öko/Tech)',
@@ -260,11 +260,11 @@ const DEFAULT_META: SiteMetaSection = {
   gridEyebrow: '03 · Die sechs Gruppen 2035 im Überblick',
   gridHeadline: 'Die 6 Milieus im Detail',
   gridDescription:
-    'Alle sechs Zukunfts-Gruppen nach Bevölkerungsanteil und Krisenfestigkeit – kurze Erklärungen lassen sich pro Karte aufklappen.',
+    'Alle sechs Gruppen 2035 im Überblick – Details lassen sich pro Karte aufklappen.',
   flowHeadline:
-    'Aufspaltung & Verschmelzung: Wie aus 10 Gruppen (2026) 6 (2035) werden',
+    'Aufspaltung & Verschmelzung: 10 (2026) → 6 (2035)',
   flowDescription:
-    'Klicke auf eine Gruppe, um zu verfolgen, wohin sich Lebenswelten aufteilen und woraus die sechs Zukunfts-Gruppen 2035 entstehen.',
+    'Klicke auf eine Gruppe, um Abwanderungen und neue Zusammenschlüsse zu sehen.',
 };
 
 const DEFAULT_AXIS_LABELS: AxisLabelSpec[] = AXIS_LABELS.map((item) => ({
@@ -319,12 +319,12 @@ DEFAULT_AXIS_LABELS[6] = {
 const DEFAULT_TRANSFORMATION: TransformationSectionData = {
   sectionId: 'transformation',
   eyebrow: '04 · Kurz erklärt · Von 2D nach 3D',
-  headline: 'Warum aus der 2D-Karte ein schwebendes 3D-Modell wird',
+  headline: 'Warum aus 2D ein schwebendes 3D-Modell wird',
   description:
-    'Das alte 2D-Modell zeigt nur Geld und Werte. Die neue dritte Dimension (Höhe) zeigt zusätzlich, wie gut eine Gruppe gegen Krisen, KI-Wandel und steigende Kosten geschützt ist.',
+    'Das alte 2D-Modell zeigt nur Geld und Werte. Die neue Höhe (Z-Achse) zeigt zusätzlich, wie krisenfest eine Gruppe 2035 ist.',
   arguments: TRANSFORMATION_ARGUMENTS.map((a) => ({ ...a })),
-  calcEyebrow: 'Einfach nachgerechnet · Bevölkerungsanteile',
-  calcHeadline: 'Rechenweg & Begründung: Wie entstehen die Prozentwerte 2035?',
+  calcEyebrow: 'Kurz nachgerechnet · Anteile 2035',
+  calcHeadline: 'Wie entstehen die Prozentwerte 2035?',
   calcSteps: [
     {
       number: '01',
@@ -332,7 +332,7 @@ const DEFAULT_TRANSFORMATION: TransformationSectionData = {
       title: 'Generationenwechsel (Destatis 2025)',
       delta: '17 % → 24 %',
       summary:
-        'Bis 2035 ist jede vierte Person (~25 %) 67+ Jahre alt, weil alle Babyboomer in Rente gehen. Deshalb wächst die Senioren-Gruppe auf 24 %.',
+        'Alle Babyboomer gehen in Rente – rund jede vierte Person ist 2035 über 67 Jahre alt (→ 24 %).',
     },
     {
       number: '02',
@@ -340,7 +340,7 @@ const DEFAULT_TRANSFORMATION: TransformationSectionData = {
       title: 'KI im Job & schrumpfende Mitte (IAB 5/2024)',
       delta: '24 % → 15 %',
       summary:
-        '38 % der Jobs sind zu über 70 % automatisierbar. Wer KI steuert, steigt auf; Ältere gehen in Rente, einige rutschen ab → Mitte schrumpft auf 15 %.',
+        '38 % der Jobs sind stark automatisierbar. Manche steigen mit KI auf, andere wechseln in Rente oder rutschen ab (→ 15 %).',
     },
     {
       number: '03',
@@ -348,7 +348,7 @@ const DEFAULT_TRANSFORMATION: TransformationSectionData = {
       title: 'Teure Mieten & Fixkosten (Destatis / DIW)',
       delta: '14 % → 16 %',
       summary:
-        '16,1 % gelten als armutsgefährdet, einkommensschwache Mieter zahlen im Schnitt 36 % fürs Wohnen. Das zieht weitere 2 % nach unten auf 16 %.',
+        '16,1 % sind armutsgefährdet, ärmere Mieter zahlen oft 36 % fürs Wohnen. Das zieht weitere 2 % nach unten (→ 16 %).',
     },
     {
       number: '04',
@@ -356,73 +356,73 @@ const DEFAULT_TRANSFORMATION: TransformationSectionData = {
       title: 'Stabile Gruppen oben (Bundesbank / Mikrozensus)',
       delta: '16 % · 15 % · 14 %',
       summary:
-        'Die reichsten 10 % halten über 54 % des Nettovermögens und bis zu 60 % der Jüngeren sind top qualifiziert. Zusammen ergibt alles exakt 100 %.',
+        'Top-Vermögen (Top 10 % halten >54 %) und hohe Abschlüsse halten die oberen drei Gruppen stabil (45 % gesamt).',
     },
   ],
-  compHeadline: 'Systemvergleich: SINUS 2026 vs. Transformation 2035',
+  compHeadline: 'Vergleich: SINUS 2026 vs. 2035',
   compDescription:
-    'Wie sich Raumdimensionen, Milieuzahl und soziale Durchlässigkeit in neun Jahren verschieben',
+    'Was sich an Achsen, Gruppenzahl und Durchlässigkeit ändert.',
   comparisonRows: COMPARISON_ROWS.map((r) => ({ ...r })),
 };
 
 const DEFAULT_DISTRIBUTION: DistributionSectionData = {
   sectionId: 'distribution',
   eyebrow: '05 · Prozentverteilung & Quellen · 2026 → 2035',
-  headline: 'Warum genau diese Prozente? Die 6 Gruppen verständlich erklärt',
+  headline: 'Warum genau diese Prozente? Die 6 Gruppen erklärt',
   description:
-    'Startpunkt sind die 10 SINUS-Milieus von 2026 (zusammen 100 %). Bis 2035 verschieben vor allem drei Trends die Anteile: Babyboomer-Rente, KI im Joballtag und hohe Wohnkosten. Hier siehst du genau, wieso welche Zahl entsteht.',
-  distCompareHeadline: 'Prozentverteilung 2026 vs. 2035 im Direktvergleich',
+    'Startpunkt sind die 10 Gruppen von 2026 (100 %). Babyboomer-Rente, KI und Wohnkosten verschieben die Anteile bis 2035. Die Details stehen unter jeder Karte.',
+  distCompareHeadline: 'Anteile 2026 vs. 2035 im Vergleich',
   distCompareSubtitle:
-    'Alle Balken nutzen dieselbe Skala bis zum Höchstwert – der weiße Strich zeigt den rechnerischen Startwert von 2026',
-  ledgerFooterLabel: 'Gesamtrechnung aller 6 Gruppen 2035',
+    'Der weiße Strich zeigt den Startwert 2026',
+  ledgerFooterLabel: 'Gesamtrechnung 2035',
   causalShifts: [
     {
       number: '01',
-      tag: 'Demografie · Destatis (Dez. 2025)',
-      question: 'Warum wächst die Gruppe „Traditionelle Senioren-Mehrheit“ auf genau 24 %?',
+      tag: 'Demografie · Destatis (2025)',
+      question: 'Warum wächst die Gruppe „Traditionelle Senioren-Mehrheit“ auf 24 %?',
       transition: '17 % → 24 %',
       delta: '+7 %',
       trend: 'up',
       accentColor: '#C4B0FC',
       baseline2026:
-        'Startwert 2026: 9 % Traditionelles Milieu plus 8 % ältere Menschen aus dem Nostalgisch-Bürgerlichen Milieu = zusammen 17 %.',
-      developmentLabel: 'Warum bis 2035 noch 7 % dazukommen (17 % + 4 % + 3 % = 24 %)',
+        '9 % Traditionell + 8 % ältere Nostalgisch-Bürgerliche = 17 % Basis.',
+      developmentLabel: 'Zuwachs bis 2035 (+4 % + 3 % = 24 %)',
       development2035:
-        'Der Hauptgrund ist der große Generationenwechsel: Bis 2035 gehen die geburtenstarken Babyboomer (Jahrgänge 1955–1969) komplett in Rente. Laut Statistischem Bundesamt (Dez. 2025) ist dann etwa jede vierte Person in Deutschland (~25 %, also mindestens 20 Mio. Menschen) 67 Jahre oder älter – deutlich mehr als 2024 (~20 %), während weniger Junge nachrücken. Im Alltag wechseln dadurch auch viele Menschen aus der Mitte (4 %) und ältere Postmaterielle (3 %) in den Ruhestand und in ruhigere, sicherheitsorientierte Lebenswelten. Zusammengerechnet landet diese Gruppe so bei 24 %.',
+        'Alle Babyboomer (1955–1969) gehen bis 2035 in Rente. Laut Destatis (2025) ist dann fast jede vierte Person (~25 %) 67+ Jahre alt. Aus der Mitte (+4 %) und von älteren Postmateriellen (+3 %) wechseln viele in ruhigere Lebenswelten → 24 %.',
     },
     {
       number: '02',
-      tag: 'Arbeitsmarkt & KI · IAB-Kurzbericht (2024)',
-      question: 'Warum schrumpft die Gruppe „Erodierte Mitte“ von 24 % auf nur noch 15 %?',
+      tag: 'Arbeitsmarkt & KI · IAB (2024)',
+      question: 'Warum schrumpft die Gruppe „Erodierte Mitte“ von 24 % auf 15 %?',
       transition: '24 % → 15 %',
       delta: '−9 %',
       trend: 'down',
       accentColor: '#F8D07A',
       baseline2026:
-        'Start-Pool 2026: 12 % Adaptiv-Pragmatische Mitte plus je 3 % aus vier Nachbarmilieus (Nostalgisch-Bürgerlich, Neo-Ökologisch, Expeditiv, Konsum-Hedonistisch) = 24 %.',
-      developmentLabel: 'Warum die Mitte gleich von drei Seiten kleiner wird (−4 % − 3 % − 2 % = 15 %)',
+        '12 % Mitte + je 3 % aus vier Nachbarmilieus = 24 % Start-Pool.',
+      developmentLabel: 'Abfluss nach drei Seiten (−4 % − 3 % − 2 % = 15 %)',
       development2035:
-        'Früher war die Mitte der stabile Kern, doch bis 2035 zieht es sie auseinander. Eine IAB-Studie (2024) zeigt: 38 % aller Beschäftigten arbeiten in Berufen, bei denen sich über 70 % der Aufgaben technisch ersetzen lassen – vor allem bei Büro-, Verwaltungs- und Routinejobs verändert generative KI den Alltag massiv. Was heißt das für den 12-%-Kern der Mitte? 4 % gehen bis 2035 in Rente, 3 % nutzen KI-Tools gezielt für den beruflichen Aufstieg und 2 % rutschen ab, weil Lohn und Erspartes kaum gegen hohe Preise ankommen. Übrig bleiben 3 % plus je 3 % aus vier Nachbarmilieus unter Kostendruck – zusammen exakt 15 %.',
+        'Laut IAB (2024) lassen sich bei 38 % der Jobs über 70 % der Aufgaben automatisieren – besonders im Büro. Von der 12-%-Mitte gehen 4 % in Rente, 3 % steigen mit KI auf und 2 % rutschen unter Preisdruck ab. Mit je 3 % aus vier Nachbarmilieus bleiben 15 %.',
     },
     {
       number: '03',
-      tag: 'Armut, Miete & CO₂-Preise · Destatis / DIW / Böckler',
-      question: 'Warum steigt das „Digital- & Klima-Prekariat“ von 14 % auf 16 %?',
+      tag: 'Armut & Miete · Destatis / DIW / Böckler',
+      question: 'Warum steigt die Gruppe „Digital- & Klima-Prekariat“ von 14 % auf 16 %?',
       transition: '14 % → 16 %',
       delta: '+2 %',
       trend: 'up',
       accentColor: '#F99CA8',
       baseline2026:
-        'Startwert 2026: 9 % Prekäres Milieu plus 5 % aus dem Konsum-Hedonistischen Milieu, die kaum finanzielle Reserven haben = 14 %.',
-      developmentLabel: 'Warum hohe Fixkosten weitere 2 % nach unten ziehen (14 % + 2 % = 16 %)',
+        '9 % Prekär + 5 % Konsum-Hedonistisch ohne Reserven = 14 % Basis.',
+      developmentLabel: 'Kostendruck zieht +2 % nach unten (→ 16 %)',
       development2035:
-        'Am unteren Rand fressen die monatlichen Fixkosten den finanziellen Spielraum auf. Laut Destatis (Feb. 2026) gelten bereits 16,1 % der Bevölkerung als armutsgefährdet (13,3 Mio. Menschen), und 11,2 % zahlen über 40 % ihres Nettoeinkommens allein für die Wohnung. Das DIW (41/2024) zeigt: Die einkommensschwächsten 20 % geben im Schnitt 36 % ihres Nettoeinkommens für Miete aus (Gutverdiener nur ~22 %). Laut Hans-Böckler-Stiftung fallen 12,9 % der Mieter in Großstädten nach Warmmiete unter das Existenzminimum – und ab 2027 verteuern steigende CO₂-Preise (EU-ETS2) genau unsanierte Mietwohnungen ohne Klimageld-Puffer. Deshalb rutschen 2 % aus der unteren Mitte ab → 16 %.',
+        'Laut Destatis (2026) sind 16,1 % armutsgefährdet; laut DIW (2024) zahlen einkommensschwache Mieter im Schnitt 36 % für die Wohnung. Steigende CO₂-Preise ab 2027 (EU-ETS2) treffen alte Mietwohnungen hart – 2 % aus der unteren Mitte rutschen ab → 16 %.',
     },
     {
       number: '04',
-      tag: 'Bildung, KI-Kompetenz & Vermögen · Destatis / IAB / Bundesbank',
+      tag: 'Bildung, KI & Vermögen · Destatis / IAB / Bundesbank',
       question:
-        'Warum bleiben die drei oberen Gruppen stabil bei 16 %, 15 % und 14 % (45 %)?',
+        'Warum bleiben die drei oberen Gruppen bei 16 %, 15 % und 14 % (45 %)?',
       transition: '16 % + 15 % + 14 %',
       delta: '45 % gesamt',
       trend: 'merge',
@@ -433,21 +433,21 @@ const DEFAULT_DISTRIBUTION: DistributionSectionData = {
           name: 'Tech-Ökologische Avantgarde',
           share: '16 %',
           color: '#7BE0B8',
-          text: 'So rechnet sich’s: 9 % Postmaterielle + 5 % Neo-Ökologen + 2 % Tech-Gründer (Expeditive) = 16 % (3 % der älteren Postmateriellen wechseln in die Rentengruppe). Warum bleibt diese Gruppe so stark? Laut Destatis haben inzwischen 56–60 % der 30- bis 34-Jährigen einen Hochschul- oder höheren Berufsabschluss (527.600 Abschlüsse allein 2025). Top-Bildung plus sanierte Immobilien sorgen dafür, dass diese 16 % vom Wandel profitieren.',
+          text: '9 % Postmaterielle + 5 % Neo-Öko + 2 % Expeditive = 16 % (−3 % Rente). Laut Destatis haben ~57–60 % der Jüngeren Top-Abschlüsse; Bildung plus Eigentum sichern ihren Vorsprung.',
         },
         {
           milieuId: 'digital_adaptiv',
           name: 'Digital-Adaptives Leistungs-Milieu',
           share: '15 %',
           color: '#7CE2F2',
-          text: 'So rechnet sich’s: 7 % leistungsstarke Performer + 5 % digitale Expeditive + 3 % Aufsteiger aus der Mitte = 15 % (+3 Prozentpunkte gegenüber der 12-%-Basis). Warum wächst die Gruppe? Laut IAB verdrängt KI zwar einfache Routinearbeit, schafft aber gleichzeitig gute Chancen und höhere Gehälter für Fachleute, die digitale Tools im Job souverän steuern.',
+          text: '7 % Performer + 5 % Expeditive + 3 % Aufsteiger = 15 % (+3 Pkt.). Laut IAB bringt sichere KI-Steuerung im Beruf höhere Gehälter und gute Aufstiegschancen.',
         },
         {
           milieuId: 'konservativ',
           name: 'Konservativ-Etablierte Besitzstandswahrer',
           share: '14 %',
           color: '#93C0FC',
-          text: 'So rechnet sich’s: 11 % Konservativ-Gehobene + 3 % vermögensstarke Performer = 14 % (unterm Strich gleich groß). Warum ändert sich hier kaum etwas? Die Bundesbank-Vermögensstudie (2025) zeigt, wie stark Eigentum schützt: Das mittlere Nettovermögen liegt bei 103.200 €, aber die reichsten 10 % halten über 54 % des gesamten Vermögens. Immobilien und Rücklagen federn Krisen fast komplett ab.',
+          text: '11 % Konservativ-Gehobene + 3 % vermögende Performer = 14 %. Laut Bundesbank (2025) halten die Top 10 % über 54 % des Nettovermögens – Eigentum puffert Krisen ab.',
         },
       ],
     },
@@ -456,10 +456,10 @@ const DEFAULT_DISTRIBUTION: DistributionSectionData = {
 
 const DEFAULT_SELF_TEST: SelfTestSectionData = {
   sectionId: 'self_test',
-  eyebrow: '06 · Interaktive Standortbestimmung & Klassen-Umfrage',
-  headline: 'Milieu-Selbsttest 2035: Wo stehst du in 10 Jahren?',
+  eyebrow: '06 · Selbsttest & Klassen-Umfrage',
+  headline: 'Selbsttest: Wo stehst du 2035?',
   description:
-    'Bestimme deinen eigenen Standort im 3D-Raum oder starte eine Live-Umfrage per QR-Code für den ganzen Kurs.',
+    'Finde deine Position im 3D-Modell oder starte eine Live-Umfrage per QR-Code.',
   scaleOptions: [
     { value: 1, label: 'Stimme gar nicht zu', shortLabel: 'Gar nicht' },
     { value: 2, label: 'Stimme eher nicht zu', shortLabel: 'Eher nicht' },
@@ -471,72 +471,72 @@ const DEFAULT_SELF_TEST: SelfTestSectionData = {
     {
       id: 1,
       dimension: 'X',
-      dimensionLabel: 'Dimension X · Werteorientierung',
+      dimensionLabel: 'Dimension X · Werte',
       inverted: false,
-      text: 'Für konsequenten Klimaschutz und gesellschaftlichen Wandel bin ich bereit, meinen eigenen Lebensstil und Konsum spürbar umzustellen.',
+      text: 'Für Klimaschutz und Wandel stelle ich meinen eigenen Konsum spürbar um.',
     },
     {
       id: 2,
       dimension: 'X',
-      dimensionLabel: 'Dimension X · Werteorientierung',
+      dimensionLabel: 'Dimension X · Werte',
       inverted: true,
-      text: 'Bewährte Traditionen, nationale Identität und soziale Sicherheit sind mir wichtiger als schnelle gesellschaftliche Experimente.',
+      text: 'Tradition und Sicherheit sind mir wichtiger als schnelle Experimente.',
     },
     {
       id: 3,
       dimension: 'X',
-      dimensionLabel: 'Dimension X · Werteorientierung',
+      dimensionLabel: 'Dimension X · Werte',
       inverted: false,
-      text: 'Diversität, globale Vernetzung und neue Lebensmodelle sehe ich als große Bereicherung für unsere Gesellschaft.',
+      text: 'Vielfalt und neue Lebensmodelle bereichern unsere Gesellschaft.',
     },
     {
       id: 4,
       dimension: 'Y',
-      dimensionLabel: 'Dimension Y · Soziale Lage & Ressourcen',
+      dimensionLabel: 'Dimension Y · Lage & Geld',
       inverted: false,
-      text: 'Ich strebe einen hohen Bildungsabschluss (z. B. Studium/Meister) an bzw. besitze ihn und erwarte ein überdurchschnittliches Einkommen.',
+      text: 'Ich strebe einen hohen Abschluss (z. B. Studium/Meister) und ein gutes Einkommen an.',
     },
     {
       id: 5,
       dimension: 'Y',
-      dimensionLabel: 'Dimension Y · Soziale Lage & Ressourcen',
+      dimensionLabel: 'Dimension Y · Lage & Geld',
       inverted: false,
-      text: 'Finanzielle Rücklagen, Vermögensaufbau oder Eigentum spielen in meiner Lebensplanung eine zentrale, realistische Rolle.',
+      text: 'Erspartes, Vermögen oder Eigentum spielen in meiner Planung eine wichtige Rolle.',
     },
     {
       id: 6,
       dimension: 'Y',
-      dimensionLabel: 'Dimension Y · Soziale Lage & Ressourcen',
+      dimensionLabel: 'Dimension Y · Lage & Geld',
       inverted: true,
-      text: 'Steigende Mieten, Lebensmittel- und Energiepreise schränken meinen Alltag und meine Zukunftsplanung stark ein.',
+      text: 'Steigende Mieten, Energie- und Lebensmittelpreise schränken meinen Alltag stark ein.',
     },
     {
       id: 7,
       dimension: 'Z',
-      dimensionLabel: 'Dimension Z · Krisen- & Transformationsresilienz 2035',
+      dimensionLabel: 'Dimension Z · Krisenfestigkeit 2035',
       inverted: false,
-      text: 'Ich nutze Künstliche Intelligenz (KI) und digitale Tools bereits aktiv, um meine Arbeit oder mein Lernen deutlich effizienter zu machen.',
+      text: 'Ich nutze KI und digitale Tools aktiv, um effizienter zu arbeiten oder zu lernen.',
     },
     {
       id: 8,
       dimension: 'Z',
-      dimensionLabel: 'Dimension Z · Krisen- & Transformationsresilienz 2035',
+      dimensionLabel: 'Dimension Z · Krisenfestigkeit 2035',
       inverted: false,
-      text: 'Mein angestrebter oder aktueller Beruf lässt sich kaum durch Automatisierung ersetzen – oder ich gehöre zu denen, die KI-Systeme steuern und entwickeln.',
+      text: 'Mein Beruf lässt sich kaum ersetzen – oder ich steuere selbst digitale Systeme.',
     },
     {
       id: 9,
       dimension: 'Z',
-      dimensionLabel: 'Dimension Z · Krisen- & Transformationsresilienz 2035',
+      dimensionLabel: 'Dimension Z · Krisenfestigkeit 2035',
       inverted: false,
-      text: 'Ich kann mich extrem schnell in neue Technologien einarbeiten und sehe berufliche Umbrüche eher als Chance denn als Bedrohung.',
+      text: 'Ich lerne neue Technik schnell und sehe berufliche Umbrüche als Chance.',
     },
     {
       id: 10,
       dimension: 'Z',
-      dimensionLabel: 'Dimension Z · Krisen- & Transformationsresilienz 2035',
+      dimensionLabel: 'Dimension Z · Krisenfestigkeit 2035',
       inverted: true,
-      text: 'Bei einem plötzlichen wirtschaftlichen Abschwung oder technologischen Umbruch hätte ich große Sorge, sozial abzurutschen.',
+      text: 'Bei Wirtschaftskrisen oder Jobwandel hätte ich Sorge, sozial abzurutschen.',
     },
   ],
   idealCoords: {
@@ -549,17 +549,17 @@ const DEFAULT_SELF_TEST: SelfTestSectionData = {
   },
   secondSentences: {
     avantgarde:
-      'Damit erfüllst du die typischen Kriterien des Leitmilieus 2035, das technologischen Wandel und Klimatransformation aktiv gestaltet und davon profitiert.',
+      'Du gestaltest Technik- und Klimawandel aktiv mit und profitierst davon.',
     konservativ:
-      'Finanzielle Stabilität und Bewahrung prägen dein Profil, wodurch du gegen Krisen gut gepuffert bist, schnellem kulturell-technischem Umbruch aber eher skeptisch begegnest.',
+      'Vermögen und Sicherheit schützen dich, während du schnellem Wandel eher skeptisch begegnest.',
     digital_adaptiv:
-      'Durch hohe digitale Lernbereitschaft und solide Qualifikation gehörst du zu den dynamischen Aufsteigern, die vom KI-Strukturwandel profitieren.',
+      'Mit hoher Lernbereitschaft und digitalem Können gehörst du zu den beruflichen Aufsteigern.',
     erodierte_mitte:
-      'Dein Profil spiegelt die typische Spannungslage der verunsicherten Arbeitnehmer in der Mitte wider, die zwischen Modernisierungsanspruch, steigenden Lebenshaltungskosten und Abstiegssorgen balanciert.',
+      'Dein Profil balanciert zwischen Modernisierung, hohen Alltagskosten und Abstiegssorgen.',
     senioren:
-      'Beständigkeit und soziale Absicherung stehen für dich im Vordergrund, während rasante digitale und ökonomische Umbrüche eher als Belastung erlebt werden.',
+      'Beständigkeit und Absicherung stehen für dich klar vor schnellen digitalen Umbrüchen.',
     prekariat:
-      'Steigende Alltagskosten bei begrenzten Schutzpuffern führen dazu, dass strukturelle Transformationskosten im Modell überproportional stark durchschlagen.',
+      'Hohe Fixkosten bei geringem Polster belasten deinen Alltag im Modell besonders stark.',
   },
 };
 

@@ -1569,31 +1569,45 @@ export function repairCorruptedSiteContent(
   };
 }
 
-const LEGACY_META_EXACT: Partial<
-  Record<
-    | 'heroLead'
-    | 'stageEyebrow'
-    | 'stageDescription'
-    | 'gridEyebrow'
-    | 'gridDescription'
-    | 'flowHeadline'
-    | 'flowDescription',
-    string
-  >
-> = {
-  heroLead:
+const LEGACY_META_MAP_KEYS = {
+  heroEyebrow: [
+    'Sozialstruktur Deutschland · Zukunftsstudie 2026 → 2035',
+  ],
+  heroLead: [
     'Zehn vertraute Lebenswelten lösen sich auf. KI-Automatisierung, Klimakosten und der Renteneintritt der Babyboomer spalten das Land in sechs schwebende Ebenen der Zukunftsfähigkeit.',
-  stageEyebrow: '01 · Interaktives Raummodell · 2026 vs. 2035',
-  stageDescription:
+    'Die zehn bekannten Gruppen verändern sich. KI, steigende Kosten und die Babyboomer-Rente sortieren unsere Gesellschaft bis 2035 in sechs Gruppen neu.',
+  ],
+  stageEyebrow: [
+    '01 · Interaktives Raummodell · 2026 vs. 2035',
+    '01 · Interaktives 3D-Modell · 2026 vs. 2035',
+  ],
+  stageDescription: [
     'Drehe den sozialen Raum frei um alle Achsen und vergleiche die 10 klassischen Lebenswelten 2026 mit 6 Zukunfts-Blöcken 2035.',
-  gridEyebrow: '02 · Strukturprofil 2035 · Sechs verdichtete Lebenswelten',
-  gridDescription:
+    'Drehe den Raum um alle Achsen und vergleiche die 10 Gruppen von 2026 mit den 6 Zukunfts-Blöcken 2035.',
+  ],
+  gridEyebrow: [
+    '02 · Strukturprofil 2035 · Sechs verdichtete Lebenswelten',
+    '02 · Die sechs Gruppen 2035 im Überblick',
+  ],
+  gridDescription: [
     'Kompakte Übersicht aller sechs Zukunfts-Blöcke nach Bevölkerungsanteil und Krisenresilienz – vertiefende Profile lassen sich gezielt einblenden.',
-  flowHeadline:
+    'Alle sechs Zukunfts-Gruppen nach Bevölkerungsanteil und Krisenfestigkeit – kurze Erklärungen lassen sich pro Karte aufklappen.',
+  ],
+  flowHeadline: [
     'Aufspaltung & Verschmelzung: Wie aus 10 Milieus (2026) 6 Blöcke (2035) werden',
-  flowDescription:
+    'Aufspaltung & Verschmelzung: Wie aus 10 Gruppen (2026) 6 (2035) werden',
+  ],
+  flowDescription: [
     'Fahre über ein Milieu oder klicke es an, um zu verfolgen, wohin sich Lebenswelten aufspalten und woraus die sechs Zukunftsblöcke entstehen.',
-};
+    'Klicke auf eine Gruppe, um zu verfolgen, wohin sich Lebenswelten aufteilen und woraus die sechs Zukunfts-Gruppen 2035 entstehen.',
+  ],
+  heroScrollCue: [
+    'Direkt per Klick zwischen den Bereichen wechseln',
+    'Nach unten scrollen für 3D-Modell, Aufspaltung, Statistik & Selbsttest',
+    'Nach unten scrollen für das interaktive 3D-Modell',
+    'Nach unten scrollen für Aufspaltung, 3D-Modell, Statistik & Selbsttest',
+  ],
+} as const;
 
 const LEGACY_TRANSFORMATION_EXACT = {
   eyebrow: '03 · Soziologische Analyse · Strukturwandel 2026 → 2035',
@@ -1609,6 +1623,12 @@ const LEGACY_HERO_SHIFT_TITLES = [
   'Verdichtung der Lebenswelten',
   'Neue Höhe: Krisenresilienz',
   'Demografischer Kipp-Punkt',
+];
+
+const LEGACY_HERO_SHIFT_DETAILS_V2 = [
+  'Aus zehn Alltagsstilen entstehen sechs klar getrennte gesellschaftliche Gruppen.',
+  'Bildung, Eigentum und KI-Wissen entscheiden, wer 2035 sicher schwebt oder unter Druck gerät.',
+  'Mit den Babyboomern wird die ältere Generation zur größten Gruppe im Land.',
 ];
 
 const LEGACY_MILIEU_PROSE_MARKERS = [
@@ -1635,6 +1655,7 @@ const LEGACY_MILIEU_PROSE_MARKERS = [
   'Rest der ehemaligen Adaptiv-Pragmatischen',
   'Starkes Wachstum des Traditionellen Milieus',
   'Prekäres Milieu plus Absteiger',
+  'Hohes Vermögen und Immobilienbesitz sichern den Lebensstandard ab',
 ];
 
 function containsLegacyMarker(text: string): boolean {
@@ -1659,7 +1680,7 @@ const LEGACY_DISTRIBUTION_EXACT = {
 };
 
 /**
- * Upgrades exact legacy v1/v2 default boilerplate & inconsistent baseline shares
+ * Upgrades legacy default boilerplate & inconsistent baseline shares
  * on loaded CMS documents while leaving custom milieu names and user-edited
  * texts untouched.
  */
@@ -1686,26 +1707,19 @@ export function upgradeLegacySiteContentDefaults(
     touched = true;
   }
 
-  for (const [key, oldVal] of Object.entries(LEGACY_META_EXACT)) {
-    const k = key as keyof typeof LEGACY_META_EXACT;
-    if (next.meta[k] === oldVal) {
+  for (const [key, oldVals] of Object.entries(LEGACY_META_MAP_KEYS)) {
+    const k = key as keyof typeof LEGACY_META_MAP_KEYS;
+    const curVal = next.meta[k];
+    if (typeof curVal === 'string' && (oldVals as readonly string[]).includes(curVal)) {
       next.meta[k] = defaults.meta[k] as never;
       touched = true;
     }
   }
 
-  if (next.meta.stageEyebrow === '01 · Interaktives 3D-Modell · 2026 vs. 2035') {
-    next.meta.stageEyebrow = defaults.meta.stageEyebrow;
-    touched = true;
-  }
-  if (next.meta.gridEyebrow === '02 · Die sechs Gruppen 2035 im Überblick') {
-    next.meta.gridEyebrow = defaults.meta.gridEyebrow;
-    touched = true;
-  }
-
   if (
     next.meta.heroShifts.length === 3 &&
-    next.meta.heroShifts.every((s, idx) => s.title === LEGACY_HERO_SHIFT_TITLES[idx])
+    (next.meta.heroShifts.every((s, idx) => s.title === LEGACY_HERO_SHIFT_TITLES[idx]) ||
+      next.meta.heroShifts.every((s, idx) => s.detail === LEGACY_HERO_SHIFT_DETAILS_V2[idx]))
   ) {
     next.meta.heroShifts = structuredClone(defaults.meta.heroShifts);
     touched = true;
@@ -1747,7 +1761,7 @@ export function upgradeLegacySiteContentDefaults(
     }
   }
 
-  // 3. Upgrade legacy Transformation header & unedited v1/v2 academic argument cards
+  // 3. Upgrade legacy Transformation header & unedited argument cards / calculation steps
   if (
     next.transformation.eyebrow === LEGACY_TRANSFORMATION_EXACT.eyebrow ||
     next.transformation.eyebrow === '03 · Kurz erklärt · Von 2D nach 3D'
@@ -1755,11 +1769,18 @@ export function upgradeLegacySiteContentDefaults(
     next.transformation.eyebrow = defaults.transformation.eyebrow;
     touched = true;
   }
-  if (next.transformation.headline === LEGACY_TRANSFORMATION_EXACT.headline) {
+  if (
+    next.transformation.headline === LEGACY_TRANSFORMATION_EXACT.headline ||
+    next.transformation.headline === 'Warum aus der 2D-Karte ein schwebendes 3D-Modell wird'
+  ) {
     next.transformation.headline = defaults.transformation.headline;
     touched = true;
   }
-  if (next.transformation.description === LEGACY_TRANSFORMATION_EXACT.description) {
+  if (
+    next.transformation.description === LEGACY_TRANSFORMATION_EXACT.description ||
+    next.transformation.description ===
+      'Das alte 2D-Modell zeigt nur Geld und Werte. Die neue dritte Dimension (Höhe) zeigt zusätzlich, wie gut eine Gruppe gegen Krisen, KI-Wandel und steigende Kosten geschützt ist.'
+  ) {
     next.transformation.description = defaults.transformation.description;
     touched = true;
   }
@@ -1779,29 +1800,35 @@ export function upgradeLegacySiteContentDefaults(
   }
 
   if (
-    next.meta.heroScrollCue === 'Direkt per Klick zwischen den Bereichen wechseln' ||
-    next.meta.heroScrollCue === 'Nach unten scrollen für 3D-Modell, Aufspaltung, Statistik & Selbsttest' ||
-    next.meta.heroScrollCue === 'Nach unten scrollen für das interaktive 3D-Modell'
+    next.transformation.calcEyebrow === 'Quantitative Herleitung · Bevölkerungsanteile' ||
+    next.transformation.calcEyebrow === 'Einfach nachgerechnet · Bevölkerungsanteile'
   ) {
-    next.meta.heroScrollCue = defaults.meta.heroScrollCue;
+    next.transformation.calcEyebrow = defaults.transformation.calcEyebrow;
     touched = true;
   }
-
-  if (next.transformation.calcEyebrow === 'Quantitative Herleitung · Bevölkerungsanteile') {
-    next.transformation.calcEyebrow = defaults.transformation.calcEyebrow;
+  if (
+    next.transformation.calcHeadline === 'Rechenweg & Begründung: Wie entstehen die Prozentwerte 2035?'
+  ) {
+    next.transformation.calcHeadline = defaults.transformation.calcHeadline;
     touched = true;
   }
 
   if (
     next.transformation.calcSteps.length >= 4 &&
     (next.transformation.calcSteps[0].title === 'Demografischer Faktor (Destatis)' ||
-      next.transformation.calcSteps[0].title === 'Demografischer Faktor (Destatis 2025)')
+      next.transformation.calcSteps[0].title === 'Demografischer Faktor (Destatis 2025)' ||
+      next.transformation.calcSteps[0].summary.includes('Deshalb wächst die Senioren-Gruppe auf 24 %.'))
   ) {
     next.transformation.calcSteps = structuredClone(defaults.transformation.calcSteps);
     touched = true;
   }
+  if (next.transformation.compHeadline === 'Systemvergleich: SINUS 2026 vs. Transformation 2035') {
+    next.transformation.compHeadline = defaults.transformation.compHeadline;
+    next.transformation.compDescription = defaults.transformation.compDescription;
+    touched = true;
+  }
 
-  // 4. Upgrade legacy Distribution copy & stiff academic phrasing to conversational 12th-grade prose
+  // 4. Upgrade legacy / pre-shortened Distribution copy
   if (
     next.distribution.eyebrow === LEGACY_DISTRIBUTION_EXACT.eyebrow ||
     next.distribution.eyebrow === '04 · Prozentverteilung & Quellen · 2026 → 2035'
@@ -1812,11 +1839,14 @@ export function upgradeLegacySiteContentDefaults(
   if (
     next.distribution.headline === LEGACY_DISTRIBUTION_EXACT.headline ||
     next.distribution.headline === 'Wie sich die Prozente bis 2035 verschieben' ||
-    next.distribution.headline === 'Warum genau diese Prozentwerte? Alle 6 Gruppen im Realdaten-Check'
+    next.distribution.headline === 'Warum genau diese Prozentwerte? Alle 6 Gruppen im Realdaten-Check' ||
+    next.distribution.headline === 'Warum genau diese Prozente? Die 6 Gruppen verständlich erklärt'
   ) {
     next.distribution.headline = defaults.distribution.headline;
     next.distribution.description = defaults.distribution.description;
+    next.distribution.distCompareHeadline = defaults.distribution.distCompareHeadline;
     next.distribution.distCompareSubtitle = defaults.distribution.distCompareSubtitle;
+    next.distribution.ledgerFooterLabel = defaults.distribution.ledgerFooterLabel;
     touched = true;
   }
   if (next.distribution.description === LEGACY_DISTRIBUTION_EXACT.description) {
@@ -1829,31 +1859,68 @@ export function upgradeLegacySiteContentDefaults(
       next.distribution.causalShifts[1].transition === LEGACY_DISTRIBUTION_EXACT.shiftTransitions[1] &&
       next.distribution.causalShifts[2].transition === LEGACY_DISTRIBUTION_EXACT.shiftTransitions[2]) ||
       (next.distribution.causalShifts[0].development2035 ?? '').includes('rund 27 % der Bevölkerung sind dann 65 Jahre oder älter') ||
-      (next.distribution.causalShifts[0].development2035 ?? '').includes('Übertragen auf das SINUS-Modell wechseln 4 %'))
+      (next.distribution.causalShifts[0].development2035 ?? '').includes('Übertragen auf das SINUS-Modell wechseln 4 %') ||
+      (next.distribution.causalShifts[0].development2035 ?? '').startsWith('Der Hauptgrund ist der große Generationenwechsel:'))
   ) {
     next.distribution.causalShifts = structuredClone(defaults.distribution.causalShifts);
     touched = true;
   } else if (next.distribution.causalShifts.length >= 3) {
-    // Fix awkward article phrasing ("die „...", "das „Abgehängte ...") so custom milieu names sound natural
-    if (next.distribution.causalShifts[0].question.startsWith('Warum wächst die „')) {
+    if (
+      next.distribution.causalShifts[0].question.startsWith('Warum wächst die „') ||
+      next.distribution.causalShifts[0].question.includes('auf genau 24 %?')
+    ) {
       next.distribution.causalShifts[0].question = defaults.distribution.causalShifts[0].question;
       touched = true;
     }
-    if (next.distribution.causalShifts[1].question.startsWith('Warum schrumpft die „')) {
+    if (
+      next.distribution.causalShifts[1].question.startsWith('Warum schrumpft die „') ||
+      next.distribution.causalShifts[1].question.includes('auf nur noch 15 %?')
+    ) {
       next.distribution.causalShifts[1].question = defaults.distribution.causalShifts[1].question;
       touched = true;
     }
     if (
-      next.distribution.causalShifts[2].question.startsWith('Warum wächst das „Abgehängte ') ||
-      next.distribution.causalShifts[2].question.startsWith('Warum wächst das „')
+      next.distribution.causalShifts[2].question.startsWith('Warum wächst das „') ||
+      next.distribution.causalShifts[2].question.startsWith('Warum steigt das „') ||
+      next.distribution.causalShifts[2].question.includes('auf genau 16 %?')
     ) {
       next.distribution.causalShifts[2].question = defaults.distribution.causalShifts[2].question;
       touched = true;
     }
   }
 
-  if (next.self_test.eyebrow === '05 · Interaktive Standortbestimmung & Klassen-Umfrage') {
+  // 5. Upgrade legacy / pre-shortened Self-Test copy
+  if (
+    next.self_test.eyebrow === '05 · Interaktive Standortbestimmung & Klassen-Umfrage' ||
+    next.self_test.eyebrow === '06 · Interaktive Standortbestimmung & Klassen-Umfrage'
+  ) {
     next.self_test.eyebrow = defaults.self_test.eyebrow;
+    touched = true;
+  }
+  if (next.self_test.headline === 'Milieu-Selbsttest 2035: Wo stehst du in 10 Jahren?') {
+    next.self_test.headline = defaults.self_test.headline;
+    touched = true;
+  }
+  if (
+    next.self_test.description ===
+    'Bestimme deinen eigenen Standort im 3D-Raum oder starte eine Live-Umfrage per QR-Code für den ganzen Kurs.'
+  ) {
+    next.self_test.description = defaults.self_test.description;
+    touched = true;
+  }
+  if (
+    next.self_test.questions.length === 10 &&
+    next.self_test.questions[0].text ===
+      'Für konsequenten Klimaschutz und gesellschaftlichen Wandel bin ich bereit, meinen eigenen Lebensstil und Konsum spürbar umzustellen.'
+  ) {
+    next.self_test.questions = structuredClone(defaults.self_test.questions);
+    touched = true;
+  }
+  if (
+    next.self_test.secondSentences?.avantgarde ===
+    'Damit erfüllst du die typischen Kriterien des Leitmilieus 2035, das technologischen Wandel und Klimatransformation aktiv gestaltet und davon profitiert.'
+  ) {
+    next.self_test.secondSentences = structuredClone(defaults.self_test.secondSentences);
     touched = true;
   }
 

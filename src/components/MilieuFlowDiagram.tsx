@@ -469,7 +469,7 @@ export function MilieuFlowDiagram({
             <EditableText
               value={
                 content.meta.flowHeadline ??
-                'Aufspaltung & Verschmelzung: Wie aus 10 Milieus (2026) 6 Blöcke (2035) werden'
+                'Aufspaltung & Verschmelzung: 10 (2026) → 6 (2035)'
               }
               multiline
               onCommit={(val) =>
@@ -481,7 +481,7 @@ export function MilieuFlowDiagram({
             <EditableText
               value={
                 content.meta.flowDescription ??
-                'Fahre über ein Milieu oder klicke es an, um zu verfolgen, wohin sich Lebenswelten aufspalten und woraus die sechs Zukunftsblöcke entstehen.'
+                'Klicke auf eine Gruppe, um Abwanderungen und neue Zusammenschlüsse zu sehen.'
               }
               multiline
               onCommit={(val) =>

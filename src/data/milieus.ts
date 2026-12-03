@@ -116,27 +116,27 @@ export const MILIEUS: MilieuSpec[] = [
     resilienceScore: 92,
     resilienceRatingLabel: 'Sehr hoch (92/100)',
     originFrom2026:
-      'Entsteht vor allem aus dem Postmateriellen (9 %), Neo-Ökologischen (5 %) und Teilen des Expeditiven Milieus (2 %).',
+      'Postmateriell (9 %), Neo-Ökologisch (5 %) und Expeditiv (2 %).',
     causalChainSummary:
-      'Gut ausgebildete Leute, die mit KI und grüner Technik viel verdienen. Ein modernes Zuhause mit Solar oder Wärmepumpe schützt sie vor hohen Energiekosten.',
+      'Top-Bildung, KI-Jobs und eigene sanierte Immobilien schützen vor Krisen und hohen Energiekosten.',
     detailedProfile:
-      'Die Tech-Ökologische Avantgarde gibt 2035 oft den Ton an – in Tech-Firmen, Wissenschaft und Politik. Hier kommen hohe Bildung, gute Kontakte und viel Geld mit dem Wunsch nach Klimaschutz und moderner Technik zusammen.',
+      'Setzt 2035 in Tech, Forschung und Politik oft den Ton. Hier treffen hohe Gehälter auf Klimaschutz und moderne Technik.',
     resilienceMechanism:
-      'Mit 92 von 100 Punkten steht diese Gruppe am sichersten da: KI ersetzt ihre Jobs nicht, sondern macht ihre Arbeit noch wertvoller. Durch sanierte Wohnungen, Eigentum und Geldanlagen treffen steigende Energie- oder Lebensmittelpreise sie kaum.',
+      'KI stärkt ihre Jobs, statt sie zu ersetzen. Solar, Wärmepumpe und Eigentum federn Preissteigerungen ab.',
     everydayExamples:
-      'KI-Produktarchitektin mit Solar-Altbau, Gründerin eines Klimatech-Startups, Hochschulprofessor für Systemforschung.',
+      'KI-Produktdesignerin, Klimatech-Gründerin, Professor.',
     causalChain: [
-      'KI-Tools und Jobs in Zukunftsbranchen bringen hohe Einkommen.',
-      'Eigenes, gut gedämmtes Wohnen schützt vor Energie- und Mietpreisen.',
-      'Die Gruppe setzt viele neue Trends in Politik und Alltag.',
+      'KI-Wissen und Zukunftsbranchen sichern hohe Gehälter.',
+      'Sanierte eigene Wohnungen schützen vor Energiekosten.',
+      'Starker Einfluss auf Politik, Trends und Medien.',
     ],
     keyDrivers: [
       'Hohe Gehälter & Geldanlagen',
-      'Modernes, gut geschütztes Eigentum',
-      'Starker Einfluss auf Politik & Trends',
+      'Saniertes Eigentum als Schutz',
+      'Einfluss auf Politik & Trends',
     ],
     conflictLine:
-      'Unterschiedliche Vorstellungen bei Klimakurs und Steuern gegenüber älteren und ärmeren Gruppen.',
+      'Streit über Klimakurs und Steuern mit älteren und ärmeren Gruppen.',
   },
   {
     id: 'konservativ',
@@ -158,27 +158,27 @@ export const MILIEUS: MilieuSpec[] = [
     resilienceScore: 58,
     resilienceRatingLabel: 'Mittelhoch (58/100)',
     originFrom2026:
-      'Kommt aus dem Konservativ-Gehobenen Milieu (11 %) und dem wohlhabenden Teil der Performer (3 %).',
+      'Konservativ-Gehoben (11 %) und vermögende Performer (3 %).',
     causalChainSummary:
-      'Viel Geld und eigene Häuser sorgen für Sicherheit. Gleichzeitig bremst die Skepsis gegenüber schnellem Technik- und Klimawandel die Anpassung etwas aus.',
+      'Viel Vermögen und eigene Häuser geben Sicherheit, doch Skepsis gegenüber Wandel bremst die Anpassung.',
     detailedProfile:
-      'Hier treffen sich wohlhabende Familien, Unternehmer und Führungskräfte, denen Verlässlichkeit, Ordnung und ihr erarbeiteter Besitz am wichtigsten sind. Man hält lieber an Bewährtem fest, statt jeden neuen Trend mitzumachen.',
+      'Wohlhabende Familien und Führungskräfte, denen Verlässlichkeit und Schutz ihres Besitzes am wichtigsten sind.',
     resilienceMechanism:
-      'Eigenes Vermögen und Immobilien fangen Krisen gut ab – trotzdem schwebt diese Gruppe tiefer als die Spitze (58 statt 92). Viel Geld steckt noch in klassischen Branchen oder älteren Häusern, die teuer umgebaut werden müssen.',
+      'Rücklagen und Immobilien federn Krisen ab. Teure Altbau-Sanierungen drücken die Höhe leicht (58/100).',
     everydayExamples:
-      'Mittelständischer Unternehmer, Chefärztin mit eigenem Haus, leitender Jurist.',
+      'Mittelständischer Unternehmer, Chefärztin, leitender Jurist.',
     causalChain: [
-      'Viel Erspartes und eigene Immobilien sichern den Lebensstandard ab.',
-      'Skepsis gegenüber KI- und Klimavorgaben verzögert eigene Umstellungen.',
-      'Reibung mit der grünen, schnellen Spitzengruppe nimmt zu.',
+      'Erspartes und Eigenheime sichern den Wohlstand.',
+      'Skepsis bremst Umstieg auf KI und Klimavorgaben.',
+      'Wachsende Reibung mit der grünen Spitzengruppe.',
     ],
     keyDrivers: [
-      'Eigenheime und Vermögen als Schutzschild',
+      'Eigenheime & Vermögen',
       'Vorsicht bei schnellem Wandel',
-      'Fokus auf Ordnung und Besitzstand',
+      'Fokus auf Ordnung & Besitz',
     ],
     conflictLine:
-      'Streit mit der Avantgarde über Sanierungspflichten und Steuern.',
+      'Konflikt über Sanierungspflichten und Vermögenssteuern.',
   },
   {
     id: 'digital_adaptiv',
@@ -200,27 +200,27 @@ export const MILIEUS: MilieuSpec[] = [
     resilienceScore: 80,
     resilienceRatingLabel: 'Hoch (80/100)',
     originFrom2026:
-      'Setzt sich zusammen aus Performern (7 %), Expeditiven (5 %) und digitalen Aufsteigern aus der Mitte (3 %).',
+      'Performer (7 %), Expeditiv (5 %) und Aufsteiger aus der Mitte (3 %).',
     causalChainSummary:
-      'Leute, die KI und neue Technik im Job locker nutzen und weiterkommen. Weil solche Fachkräfte gesucht werden, steigen sie aus der Mitte auf.',
+      'Wer KI und moderne Technik im Job sicher steuert, steigt beruflich aus der Mitte auf.',
     detailedProfile:
-      'Das sind die praktischen Gewinner der neuen Arbeitswelt. Es geht weniger um große Weltanschauungen, sondern um Leistung, gute Karrierechancen und darum, neue Programme oder Maschinen sinnvoll einzusetzen.',
+      'Die praktischen Gewinner am Arbeitsmarkt: Leistung, Technik-Können und gute Karrierechancen stehen im Mittelpunkt.',
     resilienceMechanism:
-      'Mit 80 von 100 Punkten steht diese Gruppe fast so stabil da wie die Oberschicht – nicht durch Erbe, sondern durch gefragtes Können (z. B. Software, Wärmepumpen-Technik, KI-Abläufe). Das sichert gute Gehälter.',
+      'Gefragte Fähigkeiten in Software, KI oder Klimatechnik sichern hohe Gehälter und Schutz vor Jobverlust.',
     everydayExamples:
-      'Meisterin für Wärmepumpen-Technik, Software-Entwickler, spezialisierter Medizintechniker.',
+      'Wärmepumpen-Meisterin, Software-Entwickler, Medizintechniker.',
     causalChain: [
-      'Sicherer Umgang mit KI und Technik steigert den Wert auf dem Arbeitsmarkt.',
-      'Wer sich weiterbildet, steigt aus der klassischen Mitte auf.',
-      'Hohe Flexibilität schützt vor Jobverlust.',
+      'Sicherer Umgang mit KI steigert den Job-Wert.',
+      'Weiterbildung bringt den Aufstieg aus der Mitte.',
+      'Hohe Flexibilität schützt vor Arbeitslosigkeit.',
     ],
     keyDrivers: [
       'Fitter Umgang mit KI im Beruf',
-      'Gefragte Jobs in Technik & Handwerk',
-      'Bereitschaft, Neues dazuzulernen',
+      'Gefragte Tech- & Handwerksjobs',
+      'Hohe Lernbereitschaft',
     ],
     conflictLine:
-      'Größerer Abstand zu jenen in der Mitte, die beruflich nicht mitkommen.',
+      'Wachsender Abstand zu Menschen, die beruflich nicht mitkommen.',
   },
   {
     id: 'erodierte_mitte',
@@ -242,27 +242,27 @@ export const MILIEUS: MilieuSpec[] = [
     resilienceScore: 32,
     resilienceRatingLabel: 'Niedrig (32/100)',
     originFrom2026:
-      'Übrig gebliebener Kern aus der Adaptiv-Pragmatischen Mitte (3 %), Nostalgisch-Bürgerlichen (3 %), Neo-Ökologen (3 %), Expeditiven (3 %) und Konsum-Milieu (3 %).',
+      'Rest der Mitte (3 %) plus je 3 % aus vier Nachbarmilieus.',
     causalChainSummary:
-      'KI übernimmt viele klassische Büro- und Routinejobs, während Mieten und Einkaufspreise steigen. Die frühere breite Mitte gerät unter starken Druck (sichtbar am Riss in der Insel).',
+      'KI verdrängt Routine-Bürojobs, während hohe Mieten und Preise das Einkommen auffressen.',
     detailedProfile:
-      'Die frühere stabile Mittelschicht fühlt sich 2035 stark verunsichert – genau das zeigt der Riss in der schwebenden Insel. Viele haben solide Ausbildungen und arbeiten hart, merken aber, dass ein normaler Job kaum noch für ein eigenes Haus oder große Rücklagen reicht.',
+      'Die frühere breite Mitte unter Druck: Viele arbeiten hart, merken aber, dass es kaum noch für Eigentum reicht.',
     resilienceMechanism:
-      'Die geringe Höhe (32/100) zeigt die Zwickmühle: Einfache Büro-, Bank- oder Verwaltungsarbeit wird oft von Software erledigt, und durch hohe Mieten und Abgaben bleibt am Monatsende wenig übrig.',
+      'Einfache Büroarbeit übernimmt oft Software, und teure Mieten lassen am Monatsende kaum Spielraum.',
     everydayExamples:
-      'Sachbearbeiterin in einer Versicherung, Industriekaufmann, angestellte Familie in teurer Mietwohnung.',
+      'Sachbearbeiterin, Industriekaufmann, Familie in teurer Mietwohnung.',
     causalChain: [
-      'Software und KI übernehmen immer mehr klassische Büro- und Routinearbeit.',
-      'Hohe Mieten und Alltagspreise fressen Lohnsteigerungen auf.',
-      'Die Angst vor sozialem Abstieg wächst – die Mitte bröckelt.',
+      'Software und KI übernehmen klassische Büroarbeit.',
+      'Mieten und Preise fressen Lohnerhöhungen auf.',
+      'Die Angst vor sozialem Abstieg wächst spürbar.',
     ],
     keyDrivers: [
-      'Wegfall von Routine-Bürojobs durch KI',
-      'Hohe Mieten & Lebenshaltungskosten',
-      'Wachsende Sorge vor Abstieg',
+      'Wegfall von Routine-Bürojobs',
+      'Hohe Mieten & Alltagspreise',
+      'Sorge vor sozialem Abstieg',
     ],
     conflictLine:
-      'Frust darüber, trotz harter Arbeit den alten Lebensstandard kaum zu halten.',
+      'Frust, trotz harter Arbeit den Lebensstandard kaum zu halten.',
   },
   {
     id: 'senioren',
@@ -284,27 +284,27 @@ export const MILIEUS: MilieuSpec[] = [
     resilienceScore: 22,
     resilienceRatingLabel: 'Sehr niedrig (22/100)',
     originFrom2026:
-      'Wächst aus dem Traditionellen Milieu (9 %) plus älteren Babyboomern aus Nostalgisch-Bürgerlich (8 %), Mitte (4 %) und Postmateriell (3 %).',
+      'Traditionell (9 %), Nostalgisch-Bürgerlich (8 %), Mitte (4 %), Postmateriell (3 %).',
     causalChainSummary:
-      'Fast ein Viertel der Bevölkerung: Bei Wahlen rund um Rente und Pflege extrem einflussreich, im Alltag aber oft anfällig für Preissteigerungen, Pflegekosten und digitale Hürden.',
+      'Fast ein Viertel der Bevölkerung: Extrem stark bei Wahlen, im Alltag aber belastet durch Preise und Digitalisierung.',
     detailedProfile:
-      'Bis 2035 gehen die geburtenstarken Babyboomer-Jahrgänge komplett in Rente. Damit wird diese bodenständige, sicherheitsorientierte Generation zur größten Gruppe im Land – und prägt viele Wahlergebnisse.',
+      'Bis 2035 gehen alle Babyboomer in Rente. Dadurch wird diese sicherheitsorientierte Gruppe zur größten im Land.',
     resilienceMechanism:
-      'Trotz politischer Stärke liegt die Krisenfestigkeit nur bei 22/100: Feste Renten wachsen bei steigenden Pflege- und Alltagspreisen kaum mit, und wenn Ämter, Ärzte oder Banken nur noch online funktionieren, wird der Alltag ohne Hilfe schwer.',
+      'Feste Renten halten bei Pflege- und Energiepreisen kaum mit; reine Online-Dienste schaffen neue Hürden.',
     everydayExamples:
-      'Rentnerin nach langjähriger Facharbeit, verrenteter Handwerker auf dem Land, älterer Alleinstehender.',
+      'Rentnerin nach Facharbeit, verrenteter Handwerker, Seniorin auf dem Land.',
     causalChain: [
-      'Durch die Babyboomer-Rente wächst diese Gruppe auf 24 % (Statistisches Bundesamt).',
-      'Großes Gewicht bei Wahlen sichert Einfluss bei Rente und Gesundheit.',
-      'Steigende Pflegekosten und immer mehr Digital-Zwang belasten den Alltag.',
+      'Babyboomer-Rente hebt den Anteil auf 24 % (Destatis).',
+      'Starkes Gewicht bei Wahlen zu Rente und Pflege.',
+      'Hohe Pflegekosten und Online-Zwang belasten den Alltag.',
     ],
     keyDrivers: [
-      'Viele Rentnerinnen und Rentner (Babyboomer)',
-      'Hoher Einfluss bei Wahlen',
+      'Babyboomer im Ruhestand',
+      'Großer Einfluss bei Wahlen',
       'Pflegekosten & digitale Hürden',
     ],
     conflictLine:
-      'Diskussionen mit Jüngeren über Rentenbeiträge und Digitalisierung.',
+      'Debatten mit Jüngeren über Rentenkosten und Tempo der Digitalisierung.',
   },
   {
     id: 'prekariat',
@@ -326,24 +326,24 @@ export const MILIEUS: MilieuSpec[] = [
     resilienceScore: 12,
     resilienceRatingLabel: 'Minimal (12/100)',
     originFrom2026:
-      'Besteht aus dem Prekären Milieu (9 %) sowie Absteigern aus Konsum-Hedonistisch (5 %) und der Mitte (2 %).',
+      'Prekär (9 %), Konsum-Hedonistisch (5 %) und Absteiger aus der Mitte (2 %).',
     causalChainSummary:
-      'Schlecht bezahlte Service- oder Lieferjobs lassen kaum Erspartes zu. Alte Mietwohnungen, Heizkosten und fehlende Weiterbildung erschweren den Aufstieg.',
+      'Niedrige Löhne und unsanierte Mietwohnungen lassen bei steigenden Heiz- und Mietkosten keinen Puffer.',
     detailedProfile:
-      'Hier leben Haushalte ohne finanzielle Polster – oft mit Schichtarbeit, Minijobs oder einfachen Liefer- und Reinigungsjobs. Wenn das Geld jeden Monat gerade so reicht, bleibt kaum Raum für langfristige Pläne oder teure Weiterbildungen.',
+      'Haushalte ohne Erspartes – oft in Schicht- oder Servicejobs, in denen das Geld jeden Monat nur knapp reicht.',
     resilienceMechanism:
-      'Mit nur 12 von 100 Punkten liegt diese Scheibe fast ganz unten: Wer in einer schlecht gedämmten Mietwohnung lebt, kann keine eigene Wärmepumpe einbauen und zahlt steigende Heiz-, CO₂- und Lebensmittelpreise voll mit.',
+      'Ohne eigenes Eigentum schlagen steigende Mieten, Heizkosten und CO₂-Preise in alten Wohnungen voll durch.',
     everydayExamples:
-      'Lieferfahrer, Reinigungskraft im Schichtdienst, Minijobber in alter Mietwohnung.',
+      'Lieferfahrer, Reinigungskraft im Schichtdienst, Minijobber.',
     causalChain: [
-      'Niedrige Löhne im Service-Bereich lassen kaum Raum für Rücklagen.',
-      'Heiz-, CO₂- und Mietkosten in alten Wohnungen treffen die Haushalte voll.',
-      'Ohne Weiterbildung oder Geldpuffer wird sozialer Aufstieg sehr schwer.',
+      'Niedrige Löhne verhindern finanzielle Rücklagen.',
+      'Miete, Heizung und CO₂-Preise treffen alte Wohnungen voll.',
+      'Fehlende Weiterbildung erschwert den Aufstieg.',
     ],
     keyDrivers: [
-      'Niedriglohn & fehlendes Erspartes',
-      'Unsanierte Wohnungen & hohe Heizkosten',
-      'Hürden bei digitaler Weiterbildung',
+      'Niedriglohn & fehlendes Polster',
+      'Hohe Heiz- & Mietkosten',
+      'Kaum Zugang zu Weiterbildung',
     ],
     conflictLine:
       'Gefühl, von Politik und Wohlstand abgehängt zu werden.',
@@ -366,8 +366,8 @@ export const CLASSIC_MILIEUS_2026: ClassicMilieu2026Spec[] = [
     socialLayer: 'Oberschicht / Obere Mitte',
     valueOrientation: 'Tradition & Bewahrung',
     description:
-      'Die klassische strukturelle Verantwortungselite mit Exklusivitätsanspruch, hohem Bildungs- und Vermögensniveau sowie starkem Fokus auf Ordnung und Verlässlichkeit.',
-    evolvesInto: 'Geht 2035 in den Konservativ-Etablierten Besitzstandswahrern auf.',
+      'Klassische Bildungs- und Vermögenselite mit Fokus auf Ordnung, Verantwortung und Verlässlichkeit.',
+    evolvesInto: 'Wird 2035 zum Kern der Konservativ-Etablierten.',
   },
   {
     id: 'c2026_postmateriell',
@@ -383,8 +383,8 @@ export const CLASSIC_MILIEUS_2026: ClassicMilieu2026Spec[] = [
     socialLayer: 'Oberschicht / Obere Mitte',
     valueOrientation: 'Modernisierung & Neuorientierung',
     description:
-      'Engagiertes, gesellschaftskritisches Bildungsbürgertum mit ausgeprägtem Sinn für Nachhaltigkeit, Gemeinwohl, Kultur und selbstbestimmte Lebensführung.',
-    evolvesInto: 'Verschmilzt 2035 maßgeblich zur Tech-Ökologischen Avantgarde.',
+      'Gebildete, weltoffene Schicht mit Sinn für Kultur, Gerechtigkeit und Nachhaltigkeit.',
+    evolvesInto: 'Geht größtenteils in der Tech-Öko Avantgarde auf.',
   },
   {
     id: 'c2026_performer',
@@ -400,8 +400,8 @@ export const CLASSIC_MILIEUS_2026: ClassicMilieu2026Spec[] = [
     socialLayer: 'Gehobene Mitte / Oberschicht',
     valueOrientation: 'Modernisierung & Leistung',
     description:
-      'Multimodale, leistungsorientierte und global denkende Wirtschaftselite mit hoher IT-Affinität, Effizienzorientierung und unternehmerischem Ehrgeiz.',
-    evolvesInto: 'Teilt sich 2035 auf in Besitzstandswahrer und Digital-Adaptives Leistungs-Milieu.',
+      'Leistungs- und karriereorientierte Wirtschaftselite mit hoher IT- und Tech-Affinität.',
+    evolvesInto: 'Teilt sich in Digital-Adaptives Milieu und Besitzstandswahrer.',
   },
   {
     id: 'c2026_expeditiv',
@@ -417,8 +417,8 @@ export const CLASSIC_MILIEUS_2026: ClassicMilieu2026Spec[] = [
     socialLayer: 'Gehobene Mitte / Oberschicht',
     valueOrientation: 'Neuorientierung & Transformation',
     description:
-      'Die unkonventionelle kreative Avantgarde: ambitioniert, vernetzt, experimentierfreudig und ständig auf der Suche nach neuen Grenzen und digitalen Möglichkeiten.',
-    evolvesInto: 'Geht 2035 in die Tech-Ökologische Avantgarde und das Digital-Adaptive Milieu ein.',
+      'Unkonventionelle, vernetzte Trendsetter auf der Suche nach neuen digitalen und kreativen Wegen.',
+    evolvesInto: 'Verteilt sich auf Digital-Adaptives Milieu, Avantgarde und Erodierte Mitte.',
   },
   {
     id: 'c2026_traditionell',
@@ -434,8 +434,8 @@ export const CLASSIC_MILIEUS_2026: ClassicMilieu2026Spec[] = [
     socialLayer: 'Untere bis mittlere Schicht',
     valueOrientation: 'Tradition & Bewahrung',
     description:
-      'Die sicherheits- und ordnungsliebende Kriegs-/Nachkriegs- und frühe Nachfolgegeneration, verwurzelt in Bescheidenheit, Sparsamkeit und bewährten Strukturen.',
-    evolvesInto: 'Wächst 2035 durch verrentete Babyboomer zur Traditionellen Senioren-Mehrheit.',
+      'Ältere, sparsame und sicherheitsliebende Generation mit festem Wunsch nach Stabilität.',
+    evolvesInto: 'Geht geschlossen in die Traditionelle Senioren-Mehrheit über.',
   },
   {
     id: 'c2026_nostalgisch_buergerlich',
@@ -451,8 +451,8 @@ export const CLASSIC_MILIEUS_2026: ClassicMilieu2026Spec[] = [
     socialLayer: 'Mittlere Schicht',
     valueOrientation: 'Tradition bis Modernisierung',
     description:
-      'Die harmonieorientierte frühere Mitte mit Wunsch nach gesellschaftlichem Halt und geordneten Verhältnissen, zunehmend verunsichert durch rasanten Wandel.',
-    evolvesInto: 'Bildet 2035 gemeinsam mit Teilen der Mitte die Erodierte Mitte.',
+      'Bodenständige frühere Mitte mit Wunsch nach Halt, verunsichert durch schnellen Wandel.',
+    evolvesInto: 'Wechselt in die Senioren-Mehrheit und die Erodierte Mitte.',
   },
   {
     id: 'c2026_adaptiv_pragmatisch',
@@ -468,8 +468,8 @@ export const CLASSIC_MILIEUS_2026: ClassicMilieu2026Spec[] = [
     socialLayer: 'Mittlere Schicht',
     valueOrientation: 'Modernisierung & Pragmatismus',
     description:
-      'Der zielstrebige, anpassungsbereite Mainstream der Gesellschaft, der zwischen Sicherheitsbedürfnis und Flexibilitätsanforderungen balanciert.',
-    evolvesInto: 'Spaltet sich 2035 in Digital-Adaptives Leistungs-Milieu (Aufsteiger) und Erodierte Mitte.',
+      'Der zielstrebige Mainstream der Mitte zwischen Sicherheitswunsch und Flexibilität.',
+    evolvesInto: 'Spaltet sich bis 2035 in alle vier Richtungen auf.',
   },
   {
     id: 'c2026_neo_oekologisch',
@@ -485,8 +485,8 @@ export const CLASSIC_MILIEUS_2026: ClassicMilieu2026Spec[] = [
     socialLayer: 'Mittlere bis gehobene Schicht',
     valueOrientation: 'Neuorientierung & Transformation',
     description:
-      'Treiber globaler Klimaschutz- und Transformationsdebatten mit offenem Wertehorizont, hoher Technikakzeptanz für grüne Innovationen und ausgeprägtem Gestaltungsanspruch.',
-    evolvesInto: 'Verschmilzt 2035 mit dem Postmateriellen Milieu zur Tech-Ökologischen Avantgarde.',
+      'Antreiber der grünen Transformation, offen für Klimaschutz und neue Technologien.',
+    evolvesInto: 'Steigt teils in die Avantgarde auf und rutscht teils in die Erodierte Mitte.',
   },
   {
     id: 'c2026_prekaer',
@@ -502,8 +502,8 @@ export const CLASSIC_MILIEUS_2026: ClassicMilieu2026Spec[] = [
     socialLayer: 'Untere Schicht / Prekariat',
     valueOrientation: 'Tradition bis Modernisierung',
     description:
-      'Die um Teilhabe und Orientierung bemühte Unterschicht mit geringen materiellen Ressourcen, hohen Zukunftsängsten und Gefühl sozialer Benachteiligung.',
-    evolvesInto: 'Verfestigt sich 2035 zum Abgehängten Digital- & Klima-Prekariat.',
+      'Geringe finanzielle Reserven, hohe Alltagssorgen und das Gefühl, abgehängt zu sein.',
+    evolvesInto: 'Bleibt Kern des Digital- & Klima-Prekariats.',
   },
   {
     id: 'c2026_konsum_hedonistisch',
@@ -519,8 +519,8 @@ export const CLASSIC_MILIEUS_2026: ClassicMilieu2026Spec[] = [
     socialLayer: 'Untere bis mittlere Schicht',
     valueOrientation: 'Modernisierung & Gegenwartsorientierung',
     description:
-      'Die spaß-, erlebnis- und konsumorientierte moderne Unterschicht/untere Mitte, die im Hier und Jetzt lebt und Anpassungsdruck im Alltag abfedert.',
-    evolvesInto: 'Rutscht 2035 teilweise ins Abgehängte Prekariat oder die Erodierte Mitte.',
+      'Spaß- und konsumorientierte untere Mitte, die stark im Hier und Jetzt lebt.',
+    evolvesInto: 'Rutscht mehrheitlich ins Prekariat oder in die Erodierte Mitte.',
   },
 ];
 
@@ -631,18 +631,18 @@ export const RIFT_LINES: RiftLineSpec[] = [
 export const TRANSFORMATION_ARGUMENTS: TransformationArgument[] = [
   {
     number: '01',
-    title: 'Warum werden aus 10 Gruppen nur noch 6?',
-    body: '2026 gibt es noch 10 feine Gruppen, weil viele Menschen ganz unterschiedliche Freizeit- und Konsumstile pflegen. Bis 2035 drücken KI-Jobs, hohe Mieten und der Renteneintritt aber so stark auf den Alltag, dass ähnliche Gruppen enger zusammenrücken und 6 große Blöcke bilden.',
+    title: 'Aus 10 Gruppen werden 6',
+    body: 'KI, hohe Mieten und Rentenwandel rücken ähnliche Lebensstile bis 2035 zu 6 klaren Blöcken zusammen.',
   },
   {
     number: '02',
-    title: 'Warum schweben die Gruppen jetzt in der Höhe?',
-    body: 'Nur Einkommen und Werte (2D) reichen 2035 nicht mehr aus. Zwei Menschen mit dem gleichen Gehalt haben völlig verschiedene Chancen – je nachdem, ob KI ihren Job bedroht oder sie eine gut gedämmte Wohnung besitzen. Die Höhe (Z-Achse) zeigt genau diese Krisenfestigkeit.',
+    title: 'Die neue Z-Achse (Höhe)',
+    body: 'Gleiches Einkommen reicht 2035 nicht mehr – die Höhe zeigt, wie gut Bildung, Eigentum und KI-Können vor Krisen schützen.',
   },
   {
     number: '03',
-    title: 'Warum gibt es Gräben statt Überlappungen?',
-    body: '2026 überschneiden sich die Kreise noch – man begegnet sich im Alltag. Bis 2035 sorgen soziale Medien, hohe Mieten und getrennte Wohnviertel dafür, dass die Gruppen stärker unter sich bleiben. Dazwischen entstehen rote Gräben.',
+    title: 'Gräben statt Überlappung',
+    body: 'Statt fließender Übergänge trennen Echokammern und teure Wohnviertel die Gruppen – sichtbar an den roten Gräben.',
   },
 ];
 

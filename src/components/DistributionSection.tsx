@@ -117,12 +117,7 @@ export function DistributionSection() {
   const { content, updateSectionDraft, updateMilieu2035Field } = useSiteContent();
   const { distribution } = content;
   const milieus = content.milieus_2035.milieus;
-  const [expandedShifts, setExpandedShifts] = useState<Record<string, boolean>>({
-    '01': true,
-    '02': true,
-    '03': true,
-    '04': true,
-  });
+  const [expandedShifts, setExpandedShifts] = useState<Record<string, boolean>>({});
 
   const sorted2035 = useMemo(
     () => [...milieus].sort((a, b) => b.share2035 - a.share2035),
@@ -211,7 +206,7 @@ export function DistributionSection() {
                 <EditableText
                   value={
                     distribution.distCompareHeadline ??
-                    'Prozentverteilung 2026 vs. 2035 im Direktvergleich'
+                    'Anteile 2026 vs. 2035 im Vergleich'
                   }
                   onCommit={(val) =>
                     updateSectionDraft('distribution', (p) => ({
@@ -225,7 +220,7 @@ export function DistributionSection() {
                 <EditableText
                   value={
                     distribution.distCompareSubtitle ??
-                    'Gemeinsame Skala bis zum Höchstwert – weißer Strich zeigt die rechnerische 2026-Basis'
+                    'Der weiße Strich zeigt den Startwert 2026'
                   }
                   onCommit={(val) =>
                     updateSectionDraft('distribution', (p) => ({
@@ -284,14 +279,14 @@ export function DistributionSection() {
                   <div
                     key={`stack-${m.id}`}
                     title={`${m.shortName}: ${m.share2035} %`}
-                    className="flex h-full items-center justify-center first:rounded-l-lg last:rounded-r-lg rounded-sm transition-opacity hover:opacity-90 overflow-hidden px-1.5"
+                    className="flex h-full items-center justify-center first:rounded-l-lg last:rounded-r-lg rounded-sm transition-opacity hover:opacity-90 overflow-hidden px-0.5 sm:px-1.5"
                     style={{
                       width: `${segPct}%`,
                       backgroundColor: pastel,
                     }}
                   >
                     {segPct >= 9 && (
-                      <span className="tabular-nums text-[11px] sm:text-xs font-semibold text-[#07090c] truncate">
+                      <span className="tabular-nums text-[10px] sm:text-xs font-semibold text-[#07090c] whitespace-nowrap sm:truncate">
                         <span className="hidden sm:inline">
                           {m.shortName.split(' ')[0]} ·{' '}
                         </span>
@@ -596,9 +591,7 @@ export function DistributionSection() {
                 <div className="lg:col-span-7 flex flex-col justify-center">
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-sm font-medium text-[#9ea4b0]">
-                      {item.subGroups
-                        ? 'Warum diese 3 Gruppen so groß sind (mit Quellen)'
-                        : 'Startwert 2026 & so entsteht 2035 (mit Quellen)'}
+                      Herleitung &amp; Quellen
                     </span>
                     <button
                       type="button"
@@ -607,7 +600,9 @@ export function DistributionSection() {
                       className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.04] px-3.5 py-1.5 text-sm font-medium text-[#e2e8f0] hover:bg-white/[0.09] hover:text-white cursor-pointer transition-colors"
                     >
                       <span>
-                        {expandedShifts[item.number] ? 'Einklappen' : 'Begründung zeigen'}
+                        {expandedShifts[item.number]
+                          ? 'Einklappen'
+                          : 'Begründung & Quellen'}
                       </span>
                       <ChevronDown
                         className={`h-4 w-4 transition-transform duration-200 ${
