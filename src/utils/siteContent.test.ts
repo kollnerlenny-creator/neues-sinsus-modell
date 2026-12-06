@@ -34,7 +34,7 @@ test('sanitizeSectionData clamps numeric bounds and rejects empty strings', () =
   };
   const cleanMeta = sanitizeSectionData('meta', dirtyMeta);
   assert.equal(cleanMeta.navBrand, defaults.meta.navBrand);
-  assert.equal(cleanMeta.navLinks[0].href, '#modell-3d');
+  assert.equal(cleanMeta.navLinks[0].href, defaults.meta.navLinks[0].href);
   assert.equal(cleanMeta.navLinks[0].label, defaults.meta.navLinks[0].label);
 
   const dirtyMilieus = {

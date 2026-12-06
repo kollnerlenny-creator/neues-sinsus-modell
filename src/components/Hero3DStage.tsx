@@ -379,7 +379,7 @@ export function Hero3DStage({
                 </div>
                 <div>
                   <div className="text-xs font-medium text-[#cbd5e1]">
-                    Krisenschutz (Z-Achse)
+                    Krisenresilienz (Z-Achse)
                   </div>
                   <div className="mt-0.5 tabular-nums text-[24px] xl:text-[28px] font-semibold leading-none text-white">
                     <EditableNumber
@@ -409,6 +409,9 @@ export function Hero3DStage({
                         backgroundColor: activeHex,
                       }}
                     />
+                  </div>
+                  <div className="mt-1.5 text-[11px] text-[#9ea4b0]">
+                    KI-Job · Geldpolster · Energie &amp; Anpassung
                   </div>
                 </div>
               </div>
@@ -463,7 +466,7 @@ export function Hero3DStage({
                       aria-hidden="true"
                     />
                     <span>
-                      Schutz vor Krisen (
+                      Krisenresilienz ·{' '}
                       <EditableText
                         value={selected2035.resilienceRatingLabel}
                         onCommit={(val) =>
@@ -472,7 +475,6 @@ export function Hero3DStage({
                           })
                         }
                       />
-                      )
                     </span>
                   </div>
                   <p className="mt-1 text-[13.5px] xl:text-[14px] leading-relaxed text-[#cbd5e1]">
@@ -931,7 +933,7 @@ export function Hero3DStage({
 
                 <div className="flex-1 max-w-[165px]">
                   <div className="flex items-center justify-between text-xs font-medium text-[#cbd5e1]">
-                    <span>Krisenschutz</span>
+                    <span>Krisenresilienz</span>
                     <span className="tabular-nums font-semibold text-white">
                       {selected2035.resilienceScore}/100
                     </span>

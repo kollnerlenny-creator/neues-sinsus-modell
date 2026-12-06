@@ -1609,6 +1609,7 @@ const LEGACY_META_MAP_KEYS = {
   ],
   stageAxisKeyZ: [
     'Krisenfestigkeit & Schutz (0–100)',
+    'Schutz vor Krisen (0–100)',
   ],
   gridEyebrow: [
     '02 · Strukturprofil 2035 · Sechs verdichtete Lebenswelten',
@@ -1717,6 +1718,28 @@ const LEGACY_MILIEU_PROSE_MARKERS = [
   'Verunsichert · Mitte unter Druck',
   'Traditionell · Sicherheit im Alter',
   'Alltagsbezogen · Wenig Spielraum',
+  // v4 brief resilienceMechanism markers -> upgraded to richer Krisenresilienz explanations
+  'KI macht ihre Arbeit wertvoller, statt sie zu ersetzen.',
+  'Lohnkonkurrenz nahezu vollständig immunisiert',
+  'Teure Altbau-Sanierungen drücken die Höhe leicht (58/100).',
+  'Geldpolster und eigene Häuser fangen Krisen ab. Teure Pflicht-Sanierungen an alten Häusern drücken den Schutz etwas (58/100).',
+  'Gefragtes Wissen in Software, KI oder Klimatechnik bringt gute Löhne und schützt vor Arbeitslosigkeit.',
+  'Gefragte Fähigkeiten in Software, KI oder Klimatechnik sichern hohe Gehälter und Schutz vor Jobverlust.',
+  'Einfache Büroarbeit übernimmt oft Software, und teure Mieten lassen am Monatsende kaum noch Spielraum.',
+  'Einfache Büroarbeit übernimmt oft Software, und teure Mieten lassen am Monatsende kaum Spielraum.',
+  'Feste Renten steigen langsamer als Pflege- und Energiepreise; reine Online-Angebote schaffen neue Hürden im Alltag.',
+  'Feste Renten halten bei Pflege- und Energiepreisen kaum mit; reine Online-Dienste schaffen neue Hürden.',
+  'Ohne eigenes Eigentum schlagen teure Mieten, Heizkosten und CO₂-Preise in unsanierten Wohnungen direkt durch.',
+  'Ohne eigenes Eigentum schlagen steigende Mieten, Heizkosten und CO₂-Preise in alten Wohnungen voll durch.',
+  'Als gesellschaftliches Leitmilieu',
+  'Daraus entstehen ausgeprägte kulturelle Konflikte',
+  // v5 repetitive resilienceMechanism prefix markers
+  'Krisenresilienz (92/100):',
+  'Krisenresilienz (58/100):',
+  'Krisenresilienz (80/100):',
+  'Krisenresilienz (32/100):',
+  'Krisenresilienz (22/100):',
+  'Krisenresilienz (12/100):',
 ];
 
 const LEGACY_MILIEU_2026_PROSE_MARKERS = [
@@ -1807,6 +1830,7 @@ export function upgradeLegacySiteContentDefaults(
       'Y · Soziale Lage',
       'Oberschicht',
       'Z · Resilienz 2035',
+      'Z · Krisenschutz 2035',
     ]);
     for (let i = 0; i < next.axes_rifts.axisLabels.length; i++) {
       const curAx = next.axes_rifts.axisLabels[i];
@@ -1893,7 +1917,9 @@ export function upgradeLegacySiteContentDefaults(
     next.transformation.description ===
       'Das alte 2D-Modell zeigt nur Geld und Werte. Die neue dritte Dimension (Höhe) zeigt zusätzlich, wie gut eine Gruppe gegen Krisen, KI-Wandel und steigende Kosten geschützt ist.' ||
     next.transformation.description ===
-      'Das alte 2D-Modell zeigt nur Geld und Werte. Die neue Höhe (Z-Achse) zeigt zusätzlich, wie krisenfest eine Gruppe 2035 ist.'
+      'Das alte 2D-Modell zeigt nur Geld und Werte. Die neue Höhe (Z-Achse) zeigt zusätzlich, wie krisenfest eine Gruppe 2035 ist.' ||
+    next.transformation.description ===
+      'Das alte 2D-Modell zeigt nur Geld und Werte. Die neue Höhe (Z-Achse) zeigt zusätzlich, wie gut eine Gruppe gegen Krisen geschützt ist.'
   ) {
     next.transformation.description = defaults.transformation.description;
     touched = true;
@@ -1915,6 +1941,15 @@ export function upgradeLegacySiteContentDefaults(
     next.transformation.arguments[2].body.includes('Echokammern');
   if (hasLegacyArgsV1 || hasLegacyArgsV2 || hasLegacyArgsV3) {
     next.transformation.arguments = structuredClone(defaults.transformation.arguments);
+    touched = true;
+  } else if (
+    next.transformation.arguments.length >= 2 &&
+    (next.transformation.arguments[1].body ===
+      'Gleiches Gehalt reicht 2035 nicht mehr – die Höhe zeigt, wie gut Bildung, Eigentum und KI-Können vor Krisen schützen.' ||
+      next.transformation.arguments[1].body ===
+        'Gleiches Einkommen reicht 2035 nicht mehr – die Höhe zeigt, wie gut Bildung, Eigentum und KI-Können vor Krisen schützen.')
+  ) {
+    next.transformation.arguments[1].body = defaults.transformation.arguments[1].body;
     touched = true;
   }
 

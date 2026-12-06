@@ -941,7 +941,7 @@ export function SelfTestSection({
                         </div>
                         <div>
                           <div className="text-sm font-medium text-[#9ea4b0]">
-                            Z · Krisenschutz 2035
+                            Z · Krisenresilienz 2035
                           </div>
                           <div
                             className="mt-1 tabular-nums text-xl sm:text-2xl font-semibold"

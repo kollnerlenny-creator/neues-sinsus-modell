@@ -475,7 +475,7 @@ test('upgradeLegacySiteContentDefaults upgrades v3 jargon to 11th-grade copy whi
   assert.equal(upgraded.meta.heroShifts[1].accent, '#11cc99');
   assert.equal(upgraded.axes_rifts.axisLabels[1].text, 'X · Werte & Einstellung');
   assert.equal(upgraded.axes_rifts.axisLabels[4].text, 'Y · Geld & Bildung');
-  assert.equal(upgraded.axes_rifts.axisLabels[6].text, 'Z · Krisenschutz 2035');
+  assert.equal(upgraded.axes_rifts.axisLabels[6].text, 'Z · Krisenresilienz 2035');
 
   const upgradedAv = upgraded.milieus_2035.milieus.find((m) => m.id === 'avantgarde')!;
   assert.equal(upgradedAv.name, 'Zukunfts-Elite 2035');
@@ -502,5 +502,39 @@ test('upgradeLegacySiteContentDefaults upgrades v3 jargon to 11th-grade copy whi
   // Idempotent on second pass
   const secondPass = upgradeLegacySiteContentDefaults(upgraded);
   assert.deepEqual(secondPass, upgraded);
+});
+
+test('upgradeLegacySiteContentDefaults enriches brief Krisenresilienz explanations while keeping custom user milieu names', () => {
+  const v4 = createDefaultSiteContent();
+  v4.meta.stageAxisKeyZ = 'Schutz vor Krisen (0–100)';
+  v4.transformation.description =
+    'Das alte 2D-Modell zeigt nur Geld und Werte. Die neue Höhe (Z-Achse) zeigt zusätzlich, wie gut eine Gruppe gegen Krisen geschützt ist.';
+  v4.transformation.arguments[1].body =
+    'Gleiches Einkommen reicht 2035 nicht mehr – die Höhe zeigt, wie gut Bildung, Eigentum und KI-Können vor Krisen schützen.';
+
+  const kons = v4.milieus_2035.milieus.find((m) => m.id === 'konservativ')!;
+  kons.name = 'Konservativ wirtschaftliches Milieu';
+  kons.shortName = 'Konservativ wirtschaftliches Milieu';
+  kons.resilienceMechanism = 'Rücklagen und Immobilien federn Krisen ab. Teure Altbau-Sanierungen drücken die Höhe leicht (58/100).';
+
+  const senioren = v4.milieus_2035.milieus.find((m) => m.id === 'senioren')!;
+  senioren.name = 'Traditionelle Senioren';
+  senioren.shortName = 'Traditionelle Senioren';
+  senioren.resilienceMechanism = 'Feste Renten halten bei Pflege- und Energiepreisen kaum mit; reine Online-Dienste schaffen neue Hürden.';
+
+  const upgraded = upgradeLegacySiteContentDefaults(v4);
+  assert.ok(upgraded.meta.stageAxisKeyZ.includes('Krisenresilienz'));
+  assert.ok(upgraded.transformation.description.includes('Krisenresilienz (0–100)'));
+  assert.ok(upgraded.transformation.arguments[1].body.includes('CO₂-Heizkosten'));
+
+  const upgradedKons = upgraded.milieus_2035.milieus.find((m) => m.id === 'konservativ')!;
+  assert.equal(upgradedKons.name, 'Konservativ wirtschaftliches Milieu');
+  assert.ok(upgradedKons.resilienceMechanism.includes('58 von 100'));
+  assert.ok(upgradedKons.resilienceMechanism.includes('Vorsicht bei KI'));
+
+  const upgradedSen = upgraded.milieus_2035.milieus.find((m) => m.id === 'senioren')!;
+  assert.equal(upgradedSen.name, 'Traditionelle Senioren');
+  assert.ok(upgradedSen.resilienceMechanism.includes('Feste Renten'));
+  assert.ok(upgradedSen.resilienceMechanism.includes('Banken'));
 });
 

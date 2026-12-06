@@ -122,7 +122,7 @@ export const MILIEUS: MilieuSpec[] = [
     detailedProfile:
       'Diese Gruppe gibt 2035 in Tech, Unis und Politik oft den Ton an. Hier kommen hohe Gehälter, Klimaschutz und moderne Technik zusammen.',
     resilienceMechanism:
-      'KI macht ihre Arbeit wertvoller, statt sie zu ersetzen. Solaranlage, Wärmepumpe und eigene Wohnung schützen vor teuren Preisen.',
+      'KI macht ihre Arbeit wertvoller, statt sie zu ersetzen. Eigene, sanierte Wohnungen mit Wärmepumpe und Solaranlage halten Heiz- und Stromkosten dauerhaft niedrig – und Erspartes fängt Krisen problemlos ab.',
     everydayExamples:
       'KI-Designerin, Gründerin im Klimabereich, Professor.',
     causalChain: [
@@ -164,7 +164,7 @@ export const MILIEUS: MilieuSpec[] = [
     detailedProfile:
       'Wohlhabende Familien und Chefinnen oder Chefs, denen Verlässlichkeit und der Schutz ihres Besitzes am wichtigsten sind.',
     resilienceMechanism:
-      'Geldpolster und eigene Häuser fangen Krisen ab. Teure Pflicht-Sanierungen an alten Häusern drücken den Schutz etwas (58/100).',
+      'Ein großes Geldpolster und eigene Häuser fangen Preisschocks ab. Trotzdem liegt der Wert nur bei 58 von 100, weil viel Kapital in älteren Häusern steckt (hohe Heiz- und Sanierungskosten) und Vorsicht bei KI die Umstellung bremst.',
     everydayExamples:
       'Firmenchef, Chefärztin, Anwalt.',
     causalChain: [
@@ -206,7 +206,7 @@ export const MILIEUS: MilieuSpec[] = [
     detailedProfile:
       'Die Gewinner auf dem Arbeitsmarkt: Leistung, Technik-Wissen und gute Aufstiegschancen stehen hier ganz vorn.',
     resilienceMechanism:
-      'Gefragtes Wissen in Software, KI oder Klimatechnik bringt gute Löhne und schützt vor Arbeitslosigkeit.',
+      'Weil sie sich im Beruf sicher mit Software, KI oder Klimatechnik auskennen, finden sie auch in Krisen schnell gut bezahlte Jobs. Nur teure Großstadtmieten schmälern ohne eigenes Haus etwas den Spielraum.',
     everydayExamples:
       'Wärmepumpen-Meisterin, Software-Entwickler, Medizintechniker.',
     causalChain: [
@@ -248,7 +248,7 @@ export const MILIEUS: MilieuSpec[] = [
     detailedProfile:
       'Die frühere breite Mittelschicht unter Druck: Viele arbeiten voll, merken aber, dass es kaum noch für ein eigenes Haus oder Rücklagen reicht.',
     resilienceMechanism:
-      'Einfache Büroarbeit übernimmt oft Software, und teure Mieten lassen am Monatsende kaum noch Spielraum.',
+      'Hier kommt doppelter Druck zusammen: Software und KI übernehmen immer mehr einfache Bürojobs, und gleichzeitig fressen hohe Mieten und Alltagspreise das Gehalt so stark auf, dass am Monatsende kaum etwas zum Sparen bleibt.',
     everydayExamples:
       'Sachbearbeiterin, Bürokaufmann, Familie in teurer Mietwohnung.',
     causalChain: [
@@ -290,7 +290,7 @@ export const MILIEUS: MilieuSpec[] = [
     detailedProfile:
       'Bis 2035 gehen alle Babyboomer in Rente. Damit wird diese ältere, sicherheitsliebende Gruppe zur größten im ganzen Land.',
     resilienceMechanism:
-      'Feste Renten steigen langsamer als Pflege- und Energiepreise; reine Online-Angebote schaffen neue Hürden im Alltag.',
+      'Trotz vieler Stimmen bei Wahlen sinkt die Sicherheit im Alltag: Feste Renten steigen oft langsamer als Pflege-, Gesundheits- und Heizkosten. Dazu erschweren reine Online-Angebote bei Banken, Ämtern und Ärzten den Alltag.',
     everydayExamples:
       'Rentnerin, ehemaliger Handwerker, Seniorin auf dem Land.',
     causalChain: [
@@ -332,7 +332,7 @@ export const MILIEUS: MilieuSpec[] = [
     detailedProfile:
       'Haushalte ohne Erspartes – oft in Schicht- oder Servicejobs, in denen das Geld jeden Monat gerade so reicht.',
     resilienceMechanism:
-      'Ohne eigenes Eigentum schlagen teure Mieten, Heizkosten und CO₂-Preise in unsanierten Wohnungen direkt durch.',
+      'Bei niedrigen Löhnen in Schicht- oder Servicejobs bleibt kein Geld für Rücklagen übrig. In schlecht gedämmten Mietwohnungen treffen steigende Mieten, Strompreise und ab 2027 auch höhere CO₂-Heizkosten diese Haushalte sofort ungebremst.',
     everydayExamples:
       'Lieferfahrer, Reinigungskraft im Schichtdienst, Minijobber.',
     causalChain: [
@@ -637,7 +637,7 @@ export const TRANSFORMATION_ARGUMENTS: TransformationArgument[] = [
   {
     number: '02',
     title: 'Die neue Z-Achse (Höhe)',
-    body: 'Gleiches Gehalt reicht 2035 nicht mehr – die Höhe zeigt, wie gut Bildung, Eigentum und KI-Können vor Krisen schützen.',
+    body: 'Krisenresilienz misst auf der Höhe (0–100), wie gut man Schocks 2035 wegsteckt: Ist der Job vor KI sicher? Reicht ein Geldpolster für Miete und CO₂-Heizkosten? Und wie schnell kann man sich beruflich umstellen?',
   },
   {
     number: '03',

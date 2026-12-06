@@ -256,7 +256,7 @@ const DEFAULT_META: SiteMetaSection = {
   stageMode2035Label: '2035: Neu in 3D (6 Gruppen)',
   stageAxisKeyX: 'Tradition ↔ Offen für Neues (Öko/Tech)',
   stageAxisKeyY: 'Wenig Geld ↔ Viel Geld & Bildung',
-  stageAxisKeyZ: 'Schutz vor Krisen (0–100)',
+  stageAxisKeyZ: 'Krisenresilienz (0–100: KI-Job, Polster, Energie)',
   gridEyebrow: '03 · Die sechs Gruppen 2035 im Überblick',
   gridHeadline: 'Die 6 Gruppen im Detail',
   gridDescription:
@@ -311,8 +311,8 @@ DEFAULT_AXIS_LABELS[5] = {
 };
 DEFAULT_AXIS_LABELS[6] = {
   ...DEFAULT_AXIS_LABELS[6],
-  text: 'Z · Krisenschutz 2035',
-  subtext: 'Wie sicher ist man?',
+  text: 'Z · Krisenresilienz 2035',
+  subtext: 'Job · Polster · Energie',
   worldPos: { x: 9.2, y: 8.5, z: -5.8 },
 };
 
@@ -321,7 +321,7 @@ const DEFAULT_TRANSFORMATION: TransformationSectionData = {
   eyebrow: '03 · Kurz erklärt · Von 2D nach 3D',
   headline: 'Warum aus einer flachen 2D-Karte ein 3D-Modell wird',
   description:
-    'Das alte 2D-Modell zeigt nur Geld und Werte. Die neue Höhe (Z-Achse) zeigt zusätzlich, wie gut eine Gruppe gegen Krisen geschützt ist.',
+    'Das alte 2D-Modell zeigt nur Geld und Werte. Die neue Höhe (Z-Achse) misst die Krisenresilienz (0–100): Jobsicherheit vor KI, Geldpolster gegen Miete & Energie sowie Anpassungsfähigkeit.',
   arguments: TRANSFORMATION_ARGUMENTS.map((a) => ({ ...a })),
   calcEyebrow: 'Kurz nachgerechnet · Anteile 2035',
   calcHeadline: 'Wie kommen die Prozentzahlen 2035 zustande?',
