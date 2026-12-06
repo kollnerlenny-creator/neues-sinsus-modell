@@ -1740,6 +1740,30 @@ const LEGACY_MILIEU_PROSE_MARKERS = [
   'Krisenresilienz (32/100):',
   'Krisenresilienz (22/100):',
   'Krisenresilienz (12/100):',
+  // v6 academic/jargon Firestore markers -> 11th-grade plain German
+  'Wirtschaftseliten',
+  'postmateriellen und globalen Werten',
+  'Stark transformativ',
+  'Kapitalrenditen',
+  'energieautarkes Eigentum',
+  'Inflations-, Energiepreis- und Klimarisiken',
+  'bürgerliche Führungselite',
+  'klassische Bildungsideale',
+  'wirtschaftliche Schwankungen',
+  'ökologischen Transformationen',
+  'Anpassungsprozesse',
+  'Modernisierung & Pragmatismus',
+  'Produktivität und Marktwert',
+  'ausgesprochen krisenfest',
+  'Zwischen Bewahrung und Überforderung',
+  'zehren Reallöhne und Rücklagen auf',
+  'demografisch größten Wählergruppe',
+  'Verwundbarkeit durch Inflation',
+  'Streng traditionell & sicherheitsorientiert',
+  'nicht-automatisierbare Dienstleistungsjobs',
+  'räumliche Segregation',
+  'soziale Abkopplung',
+  'Überlebens- und gegenwartsorientiert',
 ];
 
 const LEGACY_MILIEU_2026_PROSE_MARKERS = [
@@ -1919,7 +1943,9 @@ export function upgradeLegacySiteContentDefaults(
     next.transformation.description ===
       'Das alte 2D-Modell zeigt nur Geld und Werte. Die neue Höhe (Z-Achse) zeigt zusätzlich, wie krisenfest eine Gruppe 2035 ist.' ||
     next.transformation.description ===
-      'Das alte 2D-Modell zeigt nur Geld und Werte. Die neue Höhe (Z-Achse) zeigt zusätzlich, wie gut eine Gruppe gegen Krisen geschützt ist.'
+      'Das alte 2D-Modell zeigt nur Geld und Werte. Die neue Höhe (Z-Achse) zeigt zusätzlich, wie gut eine Gruppe gegen Krisen geschützt ist.' ||
+    next.transformation.description ===
+      'Das alte 2D-Modell zeigt nur Geld und Werte. Die neue Höhe (Z-Achse) misst die Krisenresilienz (0–100): Jobsicherheit vor KI, Geldpolster gegen Miete & Energie sowie Anpassungsfähigkeit.'
   ) {
     next.transformation.description = defaults.transformation.description;
     touched = true;
@@ -1942,15 +1968,27 @@ export function upgradeLegacySiteContentDefaults(
   if (hasLegacyArgsV1 || hasLegacyArgsV2 || hasLegacyArgsV3) {
     next.transformation.arguments = structuredClone(defaults.transformation.arguments);
     touched = true;
-  } else if (
-    next.transformation.arguments.length >= 2 &&
-    (next.transformation.arguments[1].body ===
-      'Gleiches Gehalt reicht 2035 nicht mehr – die Höhe zeigt, wie gut Bildung, Eigentum und KI-Können vor Krisen schützen.' ||
-      next.transformation.arguments[1].body ===
-        'Gleiches Einkommen reicht 2035 nicht mehr – die Höhe zeigt, wie gut Bildung, Eigentum und KI-Können vor Krisen schützen.')
-  ) {
-    next.transformation.arguments[1].body = defaults.transformation.arguments[1].body;
-    touched = true;
+  } else {
+    if (
+      next.transformation.arguments.length >= 2 &&
+      (next.transformation.arguments[1].body ===
+        'Gleiches Gehalt reicht 2035 nicht mehr – die Höhe zeigt, wie gut Bildung, Eigentum und KI-Können vor Krisen schützen.' ||
+        next.transformation.arguments[1].body ===
+          'Gleiches Einkommen reicht 2035 nicht mehr – die Höhe zeigt, wie gut Bildung, Eigentum und KI-Können vor Krisen schützen.' ||
+        next.transformation.arguments[1].body.includes('wie gut man Schocks 2035 wegsteckt'))
+    ) {
+      next.transformation.arguments[1].body = defaults.transformation.arguments[1].body;
+      touched = true;
+    }
+    if (
+      next.transformation.arguments.length >= 3 &&
+      (next.transformation.arguments[2].body.includes('Soziale Separation') ||
+        next.transformation.arguments[2].body.includes('Filterblasen und teure Stadtteile'))
+    ) {
+      next.transformation.arguments[2].title = defaults.transformation.arguments[2].title;
+      next.transformation.arguments[2].body = defaults.transformation.arguments[2].body;
+      touched = true;
+    }
   }
 
   if (

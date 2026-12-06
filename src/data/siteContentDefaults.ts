@@ -321,7 +321,7 @@ const DEFAULT_TRANSFORMATION: TransformationSectionData = {
   eyebrow: '03 · Kurz erklärt · Von 2D nach 3D',
   headline: 'Warum aus einer flachen 2D-Karte ein 3D-Modell wird',
   description:
-    'Das alte 2D-Modell zeigt nur Geld und Werte. Die neue Höhe (Z-Achse) misst die Krisenresilienz (0–100): Jobsicherheit vor KI, Geldpolster gegen Miete & Energie sowie Anpassungsfähigkeit.',
+    'Das alte 2D-Modell zeigt nur Geld und Werte. Die neue Höhe (Z-Achse) zeigt zusätzlich, wie gut eine Gruppe gegen Krisen geschützt ist – also bei KI-Wandel, Miete, Heizkosten und Weiterbildung.',
   arguments: TRANSFORMATION_ARGUMENTS.map((a) => ({ ...a })),
   calcEyebrow: 'Kurz nachgerechnet · Anteile 2035',
   calcHeadline: 'Wie kommen die Prozentzahlen 2035 zustande?',

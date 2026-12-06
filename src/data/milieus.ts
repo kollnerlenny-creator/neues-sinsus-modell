@@ -120,15 +120,15 @@ export const MILIEUS: MilieuSpec[] = [
     causalChainSummary:
       'Gute Abschlüsse, KI-Berufe und eigene sanierte Wohnungen schützen vor Krisen und hohen Preisen.',
     detailedProfile:
-      'Diese Gruppe gibt 2035 in Tech, Unis und Politik oft den Ton an. Hier kommen hohe Gehälter, Klimaschutz und moderne Technik zusammen.',
+      'Diese Gruppe gibt 2035 in Tech-Firmen, Unis und Medien oft den Ton an. Sie verdient gut und verbindet beruflichen Erfolg selbstverständlich mit Klimaschutz und moderner Technik.',
     resilienceMechanism:
       'KI macht ihre Arbeit wertvoller, statt sie zu ersetzen. Eigene, sanierte Wohnungen mit Wärmepumpe und Solaranlage halten Heiz- und Stromkosten dauerhaft niedrig – und Erspartes fängt Krisen problemlos ab.',
     everydayExamples:
       'KI-Designerin, Gründerin im Klimabereich, Professor.',
     causalChain: [
-      'Gute Abschlüsse und KI-Jobs sorgen für hohe Gehälter.',
-      'Sanierte eigene Wohnungen sparen Heiz- und Stromkosten.',
-      'Starker Einfluss auf Politik, Trends und Medien.',
+      'Hohe Abschlüsse und Jobs rund um KI sorgen für sehr gute Gehälter.',
+      'Eigene, sanierte Wohnungen mit Wärmepumpe und Solar halten die Heiz- und Stromkosten klein.',
+      'Sie prägt stark mit, welche Trends und Regeln in Politik und Alltag gelten.',
     ],
     keyDrivers: [
       'Gute Gehälter & Erspartes',
@@ -162,15 +162,15 @@ export const MILIEUS: MilieuSpec[] = [
     causalChainSummary:
       'Viel Erspartes und eigene Häuser geben Sicherheit, aber Vorsicht gegen Neues bremst die Anpassung.',
     detailedProfile:
-      'Wohlhabende Familien und Chefinnen oder Chefs, denen Verlässlichkeit und der Schutz ihres Besitzes am wichtigsten sind.',
+      'Wohlhabende Familien und Firmenchefs, denen Verlässlichkeit, Ordnung und der Schutz ihres Besitzes am wichtigsten sind. Sie leben oft in ruhigen Eigenheim-Vierteln und wollen das Erarbeitete über Generationen sichern.',
     resilienceMechanism:
       'Ein großes Geldpolster und eigene Häuser fangen Preisschocks ab. Trotzdem liegt der Wert nur bei 58 von 100, weil viel Kapital in älteren Häusern steckt (hohe Heiz- und Sanierungskosten) und Vorsicht bei KI die Umstellung bremst.',
     everydayExamples:
       'Firmenchef, Chefärztin, Anwalt.',
     causalChain: [
-      'Erspartes und eigene Häuser sichern den Wohlstand.',
-      'Vorsicht gegenüber KI und strengen Klimaregeln bremst Umstellungen.',
-      'Wachsende Spannung mit der jungen, grünen Spitzengruppe.',
+      'Viel Erspartes und eigene Häuser sichern ihren Lebensstandard auch in schwächeren Zeiten ab.',
+      'Vorsicht gegenüber KI und strengen Klimaregeln bremst bei ihnen jedoch schnelle Umstellungen.',
+      'Dadurch entstehen oft Diskussionen mit jüngeren, klimafokussierten Gruppen.',
     ],
     keyDrivers: [
       'Eigene Häuser & Erspartes',
@@ -204,15 +204,15 @@ export const MILIEUS: MilieuSpec[] = [
     causalChainSummary:
       'Wer KI und moderne Technik im Beruf sicher beherrscht, steigt aus der Mitte nach oben auf.',
     detailedProfile:
-      'Die Gewinner auf dem Arbeitsmarkt: Leistung, Technik-Wissen und gute Aufstiegschancen stehen hier ganz vorn.',
+      'Die Gewinner auf dem Arbeitsmarkt: Hier zählen Leistung, echtes Technik-Verständnis und der Wille, beruflich weiterzukommen.',
     resilienceMechanism:
       'Weil sie sich im Beruf sicher mit Software, KI oder Klimatechnik auskennen, finden sie auch in Krisen schnell gut bezahlte Jobs. Nur teure Großstadtmieten schmälern ohne eigenes Haus etwas den Spielraum.',
     everydayExamples:
       'Wärmepumpen-Meisterin, Software-Entwickler, Medizintechniker.',
     causalChain: [
-      'Sicherer Umgang mit KI macht die eigene Arbeit gefragter.',
-      'Weiterbildung hilft beim Aufstieg aus der Mitte.',
-      'Hohe Flexibilität schützt vor Jobverlust.',
+      'Wer KI-Tools im Job sicher einsetzt, schafft mehr und ist für Betriebe besonders wertvoll.',
+      'Durch Weiterbildungen steigen viele aus der klassischen Mitte nach oben auf.',
+      'Weil sie schnell dazulernen, finden sie bei Krisen leicht einen neuen Job.',
     ],
     keyDrivers: [
       'Fitter Umgang mit KI im Beruf',
@@ -246,15 +246,15 @@ export const MILIEUS: MilieuSpec[] = [
     causalChainSummary:
       'KI übernimmt einfache Bürojobs, während teure Mieten und Preise das Gehalt auffressen.',
     detailedProfile:
-      'Die frühere breite Mittelschicht unter Druck: Viele arbeiten voll, merken aber, dass es kaum noch für ein eigenes Haus oder Rücklagen reicht.',
+      'Die frühere breite Mittelschicht unter Druck: Viele arbeiten Vollzeit, merken aber, dass das Geld kaum noch für ein eigenes Haus oder Rücklagen reicht.',
     resilienceMechanism:
       'Hier kommt doppelter Druck zusammen: Software und KI übernehmen immer mehr einfache Bürojobs, und gleichzeitig fressen hohe Mieten und Alltagspreise das Gehalt so stark auf, dass am Monatsende kaum etwas zum Sparen bleibt.',
     everydayExamples:
       'Sachbearbeiterin, Bürokaufmann, Familie in teurer Mietwohnung.',
     causalChain: [
-      'Software und KI übernehmen klassische Büroarbeit.',
-      'Hohe Mieten und Preise fressen Lohnerhöhungen auf.',
-      'Die Angst vor sozialem Abstieg wächst spürbar.',
+      'Software und KI übernehmen immer mehr typische Büro-, Verwaltungs- und Sachbearbeiterjobs.',
+      'Teure Mieten, Strom und Lebensmittel fressen Lohnerhöhungen am Monatsende direkt wieder auf.',
+      'Die Angst vor dem sozialen Abstieg wächst – sichtbar am Riss in der schwebenden Insel.',
     ],
     keyDrivers: [
       'Wegfall einfacher Bürojobs',
@@ -288,15 +288,15 @@ export const MILIEUS: MilieuSpec[] = [
     causalChainSummary:
       'Fast ein Viertel des Landes: Sehr stark bei Wahlen, aber im Alltag belastet durch hohe Preise und reine Online-Dienste.',
     detailedProfile:
-      'Bis 2035 gehen alle Babyboomer in Rente. Damit wird diese ältere, sicherheitsliebende Gruppe zur größten im ganzen Land.',
+      'Bis 2035 gehen alle Babyboomer in Rente. Dadurch wird diese ältere, sicherheitsliebende Gruppe zur größten im ganzen Land.',
     resilienceMechanism:
       'Trotz vieler Stimmen bei Wahlen sinkt die Sicherheit im Alltag: Feste Renten steigen oft langsamer als Pflege-, Gesundheits- und Heizkosten. Dazu erschweren reine Online-Angebote bei Banken, Ämtern und Ärzten den Alltag.',
     everydayExamples:
       'Rentnerin, ehemaliger Handwerker, Seniorin auf dem Land.',
     causalChain: [
-      'Babyboomer-Rente hebt den Anteil auf 24 % (Destatis).',
-      'Großes Gewicht bei Wahlen rund um Rente und Pflege.',
-      'Hohe Pflegekosten und Online-Zwang belasten den Alltag.',
+      'Weil alle Babyboomer in Rente gehen, wächst der Anteil auf 24 % – fast ein Viertel des Landes.',
+      'Bei Wahlen haben sie dadurch enorm viel Einfluss auf Themen wie Rente und Pflege.',
+      'Hohe Pflegekosten und immer mehr reine Online-Dienste machen den Alltag trotzdem schwerer.',
     ],
     keyDrivers: [
       'Babyboomer im Ruhestand',
@@ -330,15 +330,15 @@ export const MILIEUS: MilieuSpec[] = [
     causalChainSummary:
       'Niedrige Löhne und alte Mietwohnungen lassen bei steigenden Heiz- und Mietkosten keinen Spielraum.',
     detailedProfile:
-      'Haushalte ohne Erspartes – oft in Schicht- oder Servicejobs, in denen das Geld jeden Monat gerade so reicht.',
+      'Haushalte ohne Erspartes – oft in Schicht- oder Servicejobs, in denen das Geld jeden Monat gerade so bis zum Ende reicht.',
     resilienceMechanism:
       'Bei niedrigen Löhnen in Schicht- oder Servicejobs bleibt kein Geld für Rücklagen übrig. In schlecht gedämmten Mietwohnungen treffen steigende Mieten, Strompreise und ab 2027 auch höhere CO₂-Heizkosten diese Haushalte sofort ungebremst.',
     everydayExamples:
       'Lieferfahrer, Reinigungskraft im Schichtdienst, Minijobber.',
     causalChain: [
-      'Niedrige Löhne lassen keinen Platz für Erspartes.',
-      'Miete, Heizung und CO₂-Preise treffen alte Wohnungen voll.',
-      'Ohne Weiterbildung ist ein Aufstieg kaum möglich.',
+      'Niedrige Löhne reichen oft nur für Miete und Einkäufe – für ein Sparpolster bleibt nichts übrig.',
+      'Alte, ungedämmte Mietwohnungen machen steigende Heiz- und CO₂-Kosten sofort voll spürbar.',
+      'Ohne Zeit oder Geld für Weiterbildung und durch teure Stadtviertel bleibt der Aufstieg extrem schwer.',
     ],
     keyDrivers: [
       'Niedriglohn & kein Polster',
@@ -637,12 +637,12 @@ export const TRANSFORMATION_ARGUMENTS: TransformationArgument[] = [
   {
     number: '02',
     title: 'Die neue Z-Achse (Höhe)',
-    body: 'Krisenresilienz misst auf der Höhe (0–100), wie gut man Schocks 2035 wegsteckt: Ist der Job vor KI sicher? Reicht ein Geldpolster für Miete und CO₂-Heizkosten? Und wie schnell kann man sich beruflich umstellen?',
+    body: 'Gleiches Einkommen reicht 2035 nicht mehr. Die Höhe (0–100) zeigt, wie gut man durch Krisen kommt: Ist der Job vor KI sicher? Reicht ein Polster für Miete und CO₂-Heizkosten? Und wie flexibel bleibt man?',
   },
   {
     number: '03',
     title: 'Gräben statt Übergänge',
-    body: 'Statt fließender Übergänge trennen Filterblasen und teure Stadtteile die Gruppen – sichtbar an den roten Gräben.',
+    body: 'Statt dass sich Gruppen im Alltag mischen, trennen teure Wohnviertel, verschiedene Medien und fehlende Chancen die Menschen – sichtbar an den roten Gräben am Boden.',
   },
 ];
 

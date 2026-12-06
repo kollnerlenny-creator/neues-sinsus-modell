@@ -416,7 +416,7 @@ test('upgradeLegacySiteContentDefaults simplifies verbose v2 Firestore milieu pr
   assert.ok(
     upgraded.milieus_2035.milieus
       .find((m) => m.id === 'avantgarde')
-      ?.detailedProfile.includes('in Tech, Unis und Politik oft den Ton an'),
+      ?.detailedProfile.includes('in Tech-Firmen, Unis und Medien oft den Ton an'),
   );
   assert.ok(
     upgraded.milieus_2035.milieus
@@ -524,7 +524,7 @@ test('upgradeLegacySiteContentDefaults enriches brief Krisenresilienz explanatio
 
   const upgraded = upgradeLegacySiteContentDefaults(v4);
   assert.ok(upgraded.meta.stageAxisKeyZ.includes('Krisenresilienz'));
-  assert.ok(upgraded.transformation.description.includes('Krisenresilienz (0–100)'));
+  assert.ok(upgraded.transformation.description.includes('wie gut eine Gruppe gegen Krisen geschützt ist'));
   assert.ok(upgraded.transformation.arguments[1].body.includes('CO₂-Heizkosten'));
 
   const upgradedKons = upgraded.milieus_2035.milieus.find((m) => m.id === 'konservativ')!;
