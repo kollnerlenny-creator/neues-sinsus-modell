@@ -8,7 +8,6 @@ import { Hero3DStage } from './components/Hero3DStage';
 import { HeroHookSection } from './components/HeroHookSection';
 import { IntroTimelineSplash } from './components/IntroTimelineSplash';
 import { MilieuFlowDiagram, type FlowPinRequest } from './components/MilieuFlowDiagram';
-import { MilieusGridSection } from './components/MilieusGridSection';
 import { Navbar } from './components/Navbar';
 import { SelfTestSection } from './components/SelfTestSection';
 import { SharePreviewModal } from './components/SharePreviewModal';
@@ -25,7 +24,6 @@ import {
 const SCROLL_SECTION_IDS = [
   'aufspaltung',
   'modell-3d',
-  'milieus-detail',
   'transformation',
   'verteilung',
   'selbsttest',
@@ -411,21 +409,6 @@ export default function App() {
     [mode, selection, content.milieus_2035.milieus, content.milieus_2026.classicMilieus],
   );
 
-  const handleFocusMilieuFromGrid = useCallback(
-    (id: MilieuId) => {
-      scrollToHref('#modell-3d');
-      setMode('2035');
-      setTimelineProgress(1);
-      sceneRef.current?.setMode('2035');
-      const nextSel: SelectionPayload = { kind: '2035', id };
-      setSelection(nextSel);
-      window.requestAnimationFrame(() => {
-        sceneRef.current?.handleResize();
-        sceneRef.current?.applySelection(nextSel, true);
-      });
-    },
-    [scrollToHref],
-  );
 
   const handleFocusMilieuIn3D = useCallback(
     (target: { side: '2026' | '2035'; id: string }) => {
@@ -557,11 +540,6 @@ export default function App() {
               }}
               onZoomStep={handleZoomStep}
               onFullscreenChange={handleFullscreenChange}
-            />
-
-            <MilieusGridSection
-              onFocusIn3D={handleFocusMilieuFromGrid}
-              onFocusInFlow={handleFocusMilieuInFlow}
             />
 
             <TransformationSection />

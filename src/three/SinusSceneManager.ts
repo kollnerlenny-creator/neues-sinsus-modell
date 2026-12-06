@@ -927,6 +927,10 @@ export class SinusSceneManager {
     }
     this.lastZoomScale = metrics.zoomScale;
 
+    this.renderer.render(this.scene, this.camera);
+    if (this.hasUserMarker) {
+      this.projectAndEmitLabels();
+    }
     this.scheduleRender();
   }
 
@@ -1070,7 +1074,7 @@ export class SinusSceneManager {
       const width = Math.max(this.container.clientWidth, 280);
       const height = Math.max(this.container.clientHeight, 170);
       const { isMobile } = this.getViewportCameraMetrics(width, height);
-      const shiftX = width > 900 ? 2.4 : 0;
+      const shiftX = width > 1200 ? 3.25 : width > 900 ? 2.6 : 0;
       const shiftYMobile = isMobile ? -0.15 : 0;
 
       if (selection.kind === '2035') {
@@ -1093,7 +1097,7 @@ export class SinusSceneManager {
       } else {
         const rig = this.classicRigs.get(selection.id);
         if (rig) {
-          const shift2026 = width > 900 ? 2.0 : 0;
+          const shift2026 = width > 1200 ? 2.5 : width > 900 ? 2.0 : 0;
           _camTargetTarget.set(
             rig.spec.pos.x + shift2026,
             0.2 + (isMobile && this.fullscreenZoom ? -0.35 : 0),

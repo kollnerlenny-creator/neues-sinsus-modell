@@ -106,8 +106,8 @@ export function LiveSurveyHostPanel({
       'Milieu-ID',
       'Milieu-Name',
       'Werte (X)',
-      'Lage (Y)',
-      'Resilienz (Z)',
+      'Geld/Bildung (Y)',
+      'Krisenschutz (Z)',
     ].join(';');
 
     const rows = responses.map((r, idx) =>
@@ -191,7 +191,7 @@ export function LiveSurveyHostPanel({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-5">
         <div>
           <p className="text-sm font-medium" style={{ color: PASTEL_MINT }}>
-            Host-Ansicht · Gerätesynchronisation über Cloud Firestore
+            Host-Ansicht · Live mit anderen Geräten synchronisiert
           </p>
           <h3 className="mt-1 font-display text-xl sm:text-2xl font-semibold text-[#f7f8f8]">
             {session.title}

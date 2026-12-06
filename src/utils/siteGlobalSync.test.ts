@@ -199,12 +199,12 @@ test('repairCorruptedSiteContent heals keystroke-cascade gibberish while keeping
   const healedAdaptiv = repaired.nextState.milieus_2026.classicMilieus.find(
     (m) => m.id === 'c2026_adaptiv_pragmatisch',
   )!;
-  assert.ok(healedAdaptiv.splitSummary?.includes('ermöglicht'));
+  assert.ok(healedAdaptiv.splitSummary?.includes('Aufstieg'));
   assert.equal(healedAdaptiv.splitSummary?.includes('setreitneirotfnukuz'), false);
 
   const healedTr1 = repaired.nextState.distribution.flowTransitions?.['c2026_adaptiv_pragmatisch->erodierte_mitte'];
-  assert.ok(healedTr1?.splitReason.includes('Büroangestellte'));
-  assert.ok(healedTr1?.splitReason.includes('spüren'));
+  assert.ok(healedTr1?.splitReason.includes('Bürojobs'));
+  assert.ok(healedTr1?.splitReason.includes('weiter steigen'));
 
   const healedTr2 = repaired.nextState.distribution.flowTransitions?.['c2026_adaptiv_pragmatisch->prekariat'];
   assert.ok(healedTr2?.splitReason.includes('Erspartes'));
@@ -245,7 +245,7 @@ test('countGlobalTextMatches and replaceTextGlobally cover sections and flow fal
     idReplace.nextState.milieus_2035.milieus.find((m) => m.id === 'avantgarde')?.id,
     'avantgarde',
   );
-  assert.equal(idReplace.nextState.meta.navLinks[0].href, '#modell-3d');
+  assert.equal(idReplace.nextState.meta.navLinks[0].href, '#aufspaltung');
 });
 
 test('all 16 milieu renames replace inflected German phrases while keeping safe non-milieu phrases intact', () => {
@@ -287,9 +287,10 @@ test('all 16 milieu renames replace inflected German phrases while keeping safe 
   assert.ok(konsumMerge.includes(`[[Kurz26_${idxKonsum}]]`)); // Konsum-Milieu
   assert.equal(konsumMerge.includes('Konsum-Milieu'), false);
 
-  const perfConservSplit = state.distribution.flowTransitions?.['c2026_performer->konservativ']?.splitReason ?? '';
-  assert.ok(perfConservSplit.includes('[[Kurz35_1]]')); // Bewahrern -> konservativ shortName
-  assert.equal(perfConservSplit.includes('Bewahrern'), false);
+  const perfSplitSummary =
+    state.milieus_2026.classicMilieus.find((m) => m.id === 'c2026_performer')?.splitSummary ?? '';
+  assert.ok(perfSplitSummary.includes('[[Kurz35_1]]')); // Bewahrern -> konservativ shortName
+  assert.equal(perfSplitSummary.includes('Bewahrern'), false);
 
   // Guarded non-milieu uses remain untouched
   const expDesc = state.milieus_2026.classicMilieus.find((m) => m.id === 'c2026_expeditiv')?.description ?? '';
@@ -302,6 +303,7 @@ test('syncAllMilieuNamesAcrossSite and repairCorruptedSiteContent align lingerin
   const av = custom.milieus_2035.milieus.find((m) => m.id === 'avantgarde')!;
   av.name = 'Neue Tech-Ökologische Avantgarde';
   av.shortName = 'Avantgarde 2035';
+  av.detailedProfile = 'Die Tech-Ökologische Avantgarde prägt 2035 viele Bereiche.';
 
   const kons = custom.milieus_2035.milieus.find((m) => m.id === 'konservativ')!;
   kons.name = 'Vermögens-Bewahrer';
@@ -410,20 +412,95 @@ test('upgradeLegacySiteContentDefaults simplifies verbose v2 Firestore milieu pr
 
   const upgraded = upgradeLegacySiteContentDefaults(renamed);
   assert.equal(upgraded.meta.heroShifts[0].title, 'Weniger, aber schärfere Gruppen');
-  assert.ok(upgraded.transformation.arguments[0].body.includes('Freizeit- und Konsumstile'));
+  assert.ok(upgraded.transformation.arguments[0].body.includes('ähnliche Lebenswelten'));
   assert.ok(
     upgraded.milieus_2035.milieus
       .find((m) => m.id === 'avantgarde')
-      ?.detailedProfile.includes('gibt 2035 oft den Ton an'),
+      ?.detailedProfile.includes('in Tech, Unis und Politik oft den Ton an'),
   );
   assert.ok(
     upgraded.milieus_2035.milieus
       .find((m) => m.id === 'prekariat')
-      ?.detailedProfile.includes('Haushalte ohne finanzielle Polster'),
+      ?.detailedProfile.includes('Haushalte ohne Erspartes'),
   );
   assert.equal(
     upgraded.distribution.causalShifts[2].question,
     'Warum wächst die Gruppe „überfordertes Milieu“ auf 16 %?',
   );
+});
+
+test('upgradeLegacySiteContentDefaults upgrades v3 jargon to 11th-grade copy while keeping custom names and colors', () => {
+  const v3 = createDefaultSiteContent();
+  v3.meta.footerRight = 'Gesellschaftslehre · 2026 → 2035';
+  v3.meta.heroShifts[0].title = 'Weniger, aber schärfere Gruppen';
+  v3.meta.heroShifts[1].title = 'Neue Höhe: Krisenfestigkeit';
+  v3.meta.heroShifts[1].accent = '#12abcd';
+  v3.meta.heroShifts[2].title = 'Großer Renten-Schub';
+
+  v3.axes_rifts.axisLabels[1].text = 'X · Grundorientierung';
+  v3.axes_rifts.axisLabels[4].text = 'Y · Soziale Lage';
+  v3.axes_rifts.axisLabels[6].text = 'Z · Resilienz 2035';
+
+  const av = v3.milieus_2035.milieus.find((m) => m.id === 'avantgarde')!;
+  av.socialLayerLabel = 'Oberschicht / Hohe Ressourcenlage';
+  av.detailedProfile = 'Diese Gruppe gibt 2035 oft den Ton an.';
+
+  const kons = v3.milieus_2035.milieus.find((m) => m.id === 'konservativ')!;
+  kons.resilienceMechanism = 'Große Vermögenspolster und Eigentum federn Krisen ab.';
+
+  const exp26 = v3.milieus_2026.classicMilieus.find((m) => m.id === 'c2026_expeditiv')!;
+  exp26.socialLayer = 'Soziale Lage · Aufsteiger';
+  exp26.valueOrientation = 'Grundorientierung · Wandel';
+
+  v3.transformation.headline = 'Warum aus 2D ein schwebendes 3D-Modell wird';
+  v3.transformation.arguments[0].body =
+    'KI, hohe Wohnkosten und der Renten-Schub lassen ähnliche Freizeit- und Konsumstile zusammenwachsen.';
+  v3.transformation.arguments[1].body =
+    'Geld allein reicht 2035 nicht mehr. Die Höhe (Z-Achse) zeigt die Krisenfestigkeit.';
+  v3.transformation.arguments[2].body =
+    'Statt Übergängen entstehen durch digitale Echokammern und teure Viertel klare Gräben.';
+
+  v3.distribution.headline = 'Warum genau diese Prozente? Die 6 Gruppen verständlich erklärt';
+  v3.self_test.questions[0].dimensionLabel = 'Dimension X · Werte';
+
+  const renamed = updateMilieu2035Globally(v3, 'avantgarde', {
+    name: 'Zukunfts-Elite 2035',
+    shortName: 'Zukunfts-Elite',
+    colorHex: '#11cc99',
+  }).nextState;
+
+  const upgraded = upgradeLegacySiteContentDefaults(renamed);
+  assert.equal(upgraded.meta.footerRight, 'Gemeinschaftskunde / GRW · Oberstufe');
+  assert.equal(upgraded.meta.heroShifts[1].title, 'Neue Höhe: Krisenschutz');
+  assert.equal(upgraded.meta.heroShifts[1].accent, '#11cc99');
+  assert.equal(upgraded.axes_rifts.axisLabels[1].text, 'X · Werte & Einstellung');
+  assert.equal(upgraded.axes_rifts.axisLabels[4].text, 'Y · Geld & Bildung');
+  assert.equal(upgraded.axes_rifts.axisLabels[6].text, 'Z · Krisenschutz 2035');
+
+  const upgradedAv = upgraded.milieus_2035.milieus.find((m) => m.id === 'avantgarde')!;
+  assert.equal(upgradedAv.name, 'Zukunfts-Elite 2035');
+  assert.equal(upgradedAv.shortName, 'Zukunfts-Elite');
+  assert.equal(upgradedAv.colorHex, '#11cc99');
+  assert.equal(upgradedAv.socialLayerLabel, 'Hohes Einkommen · Öko & Digital');
+
+  const upgradedKons = upgraded.milieus_2035.milieus.find((m) => m.id === 'konservativ')!;
+  assert.ok(upgradedKons.resilienceMechanism.includes('Geldpolster'));
+
+  const upgradedExp26 = upgraded.milieus_2026.classicMilieus.find((m) => m.id === 'c2026_expeditiv')!;
+  assert.equal(upgradedExp26.socialLayer, 'Gutes Einkommen / Junge Mitte');
+
+  assert.equal(
+    upgraded.transformation.headline,
+    'Warum aus einer flachen 2D-Karte ein 3D-Modell wird',
+  );
+  assert.equal(
+    upgraded.distribution.headline,
+    'Warum genau diese Prozente? Die 6 Gruppen erklärt',
+  );
+  assert.equal(upgraded.self_test.questions[0].dimensionLabel, 'X · Werte & Einstellung');
+
+  // Idempotent on second pass
+  const secondPass = upgradeLegacySiteContentDefaults(upgraded);
+  assert.deepEqual(secondPass, upgraded);
 });
 

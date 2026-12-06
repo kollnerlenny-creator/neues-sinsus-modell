@@ -450,7 +450,7 @@ export function buildFloatingIslandRig(
   // 6. Sharp 2x HiDPI floating 3D title placard directly above the slab
   const badge = createIslandBadgeTexture(
     spec.shortName,
-    `${spec.share2035} % · Resilienz ${spec.resilienceScore}`,
+    `${spec.share2035} % · Krisenschutz ${spec.resilienceScore}`,
     vividHex,
     maxAnisotropy,
   );

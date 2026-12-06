@@ -11,6 +11,7 @@ import {
   Minimize2,
   RotateCcw,
   Share2,
+  ShieldCheck,
   X,
   ZoomIn,
   ZoomOut,
@@ -282,10 +283,14 @@ export function Hero3DStage({
         aria-label="Milieu-Steckbrief"
         data-testid="milieu-steckbrief"
         style={{
-          borderColor: hexToRgba(activeHex, 0.26),
-          background: `linear-gradient(180deg, ${hexToRgba(activeHex, 0.08)} 0%, rgba(14, 16, 22, 0.97) 26%, rgba(11, 13, 18, 0.98) 100%)`,
+          borderColor: hexToRgba(activeHex, 0.28),
+          background: `linear-gradient(180deg, ${hexToRgba(activeHex, 0.14)} 0%, rgba(12, 14, 20, 0) 30%), rgba(12, 14, 20, 0.97)`,
         }}
-        className="absolute inset-auto top-3 right-3 bottom-3 z-20 flex w-[420px] lg:w-[460px] flex-col overflow-hidden rounded-3xl border shadow-[0_24px_64px_rgba(0,0,0,0.85)]"
+        className={`backdrop-blur-md absolute inset-auto top-3 right-3 bottom-3 z-20 flex flex-col overflow-hidden rounded-3xl border shadow-[0_24px_64px_rgba(0,0,0,0.85)] ${
+          isFullscreen
+            ? 'w-[480px] md:w-[550px] lg:w-[640px] xl:w-[720px] 2xl:w-[780px] max-w-[54%]'
+            : 'w-[440px] md:w-[500px] lg:w-[580px] xl:w-[650px] 2xl:w-[720px] max-w-[52%]'
+        }`}
       >
         <div
           className="h-1 w-full shrink-0"
@@ -294,10 +299,10 @@ export function Hero3DStage({
 
         {selected2035 && (
           <>
-            <div className="flex items-start justify-between gap-3 border-b border-white/[0.09] px-6 py-5">
-              <div className="flex items-start gap-3.5 min-w-0">
+            <div className="flex items-start justify-between gap-3 border-b border-white/[0.09] px-5 py-3.5 xl:px-6 xl:py-4">
+              <div className="flex items-start gap-3 min-w-0">
                 <div
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
                   style={{
                     borderColor: hexToRgba(activeHex, 0.35),
                     backgroundColor: hexToRgba(activeHex, 0.12),
@@ -310,7 +315,7 @@ export function Hero3DStage({
                   />
                 </div>
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-[#9ea4b0]">
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#9ea4b0]">
                     <span style={{ color: activeHex }}>
                       <EditableText
                         value={selected2035.badge2035}
@@ -322,7 +327,7 @@ export function Hero3DStage({
                     <span aria-hidden="true">·</span>
                     <span className="tabular-nums">{positionLabel}</span>
                   </div>
-                  <h3 className="mt-1 font-display text-[22px] font-semibold leading-snug text-white">
+                  <h3 className="mt-0.5 font-display text-[19px] xl:text-[21px] font-semibold leading-snug text-white">
                     <EditableText
                       value={selected2035.name}
                       onCommit={(val) =>
@@ -337,27 +342,27 @@ export function Hero3DStage({
                 onClick={onResetOverview}
                 aria-label="Steckbrief schließen"
                 data-testid="close-steckbrief-btn"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.12] bg-white/[0.04] text-[#9ea4b0] hover:bg-white/[0.1] hover:text-white cursor-pointer shrink-0 transition-colors"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.12] bg-white/[0.04] text-[#9ea4b0] hover:bg-white/[0.1] hover:text-white cursor-pointer shrink-0 transition-colors"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="sidebar-scroll flex-1 overflow-y-auto px-6 py-5 space-y-5">
+            <div className="sidebar-scroll flex-1 overflow-y-auto px-5 py-3.5 xl:px-6 xl:py-4 space-y-3 xl:space-y-3.5">
               {/* Key Metrics */}
               <div
-                className="grid grid-cols-2 gap-4 rounded-2xl border p-4"
+                className="grid grid-cols-2 gap-4 rounded-2xl border px-4 py-2.5 xl:py-3"
                 style={{
                   borderColor: hexToRgba(activeHex, 0.2),
                   backgroundColor: hexToRgba(activeHex, 0.06),
                 }}
               >
                 <div>
-                  <div className="text-sm font-medium text-[#cbd5e1]">
+                  <div className="text-xs font-medium text-[#cbd5e1]">
                     Bevölkerungsanteil
                   </div>
                   <div
-                    className="mt-1 tabular-nums text-[26px] font-semibold leading-none"
+                    className="mt-0.5 tabular-nums text-[24px] xl:text-[28px] font-semibold leading-none"
                     style={{ color: activeHex }}
                   >
                     <EditableNumber
@@ -373,10 +378,10 @@ export function Hero3DStage({
                   </div>
                 </div>
                 <div>
-                  <div className="text-sm font-medium text-[#cbd5e1]">
-                    Resilienz (Z-Achse)
+                  <div className="text-xs font-medium text-[#cbd5e1]">
+                    Krisenschutz (Z-Achse)
                   </div>
-                  <div className="mt-1 tabular-nums text-[26px] font-semibold leading-none text-white">
+                  <div className="mt-0.5 tabular-nums text-[24px] xl:text-[28px] font-semibold leading-none text-white">
                     <EditableNumber
                       value={selected2035.resilienceScore}
                       min={0}
@@ -388,13 +393,13 @@ export function Hero3DStage({
                         })
                       }
                     />
-                    <span className="text-sm font-normal text-[#9ea4b0]">
+                    <span className="text-xs font-normal text-[#9ea4b0]">
                       {' '}
                       / 100
                     </span>
                   </div>
                   <div
-                    className="mt-2.5 h-3 w-full overflow-hidden rounded-full"
+                    className="mt-2 h-2.5 w-full overflow-hidden rounded-full"
                     style={{ backgroundColor: hexToRgba(activeHex, 0.14) }}
                   >
                     <div
@@ -410,12 +415,12 @@ export function Hero3DStage({
 
               <div>
                 <div
-                  className="text-sm font-semibold"
+                  className="text-xs font-semibold uppercase tracking-wide"
                   style={{ color: activeHex }}
                 >
                   Auf einen Blick
                 </div>
-                <p className="mt-1.5 text-[15px] leading-relaxed text-[#f1f5f9]">
+                <p className="mt-1 text-[14px] xl:text-[15px] leading-snug text-[#f1f5f9]">
                   <EditableText
                     value={selected2035.causalChainSummary}
                     multiline
@@ -428,37 +433,16 @@ export function Hero3DStage({
                 </p>
               </div>
 
-              <div className="space-y-4 border-t border-white/[0.08] pt-4">
+              <div className="grid grid-cols-1 gap-4 border-t border-white/[0.08] pt-3 lg:grid-cols-2">
                 <div>
-                  <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                    <Compass
-                      className="h-4 w-4 text-[#9ea4b0]"
-                      aria-hidden="true"
-                    />
-                    <span>Lage &amp; Werteorientierung</span>
-                  </div>
-                  <p className="mt-1.5 text-[15px] leading-relaxed text-[#cbd5e1]">
-                    <EditableText
-                      value={selected2035.socialLayerLabel}
-                      multiline
-                      onCommit={(val) =>
-                        updateMilieu2035(selected2035.id, {
-                          socialLayerLabel: val,
-                        })
-                      }
-                    />
-                  </p>
-                </div>
-
-                <div>
-                  <div className="flex items-center gap-2 text-sm font-semibold text-white">
+                  <div className="flex items-center gap-1.5 text-[13px] font-semibold text-white">
                     <Layers
-                      className="h-4 w-4 text-[#9ea4b0]"
+                      className="h-3.5 w-3.5 text-[#9ea4b0]"
                       aria-hidden="true"
                     />
-                    <span>Soziologisches Profil</span>
+                    <span>Wer gehört dazu?</span>
                   </div>
-                  <p className="mt-1.5 text-[15px] leading-relaxed text-[#cbd5e1]">
+                  <p className="mt-1 text-[13.5px] xl:text-[14px] leading-relaxed text-[#cbd5e1]">
                     <EditableText
                       value={selected2035.detailedProfile}
                       multiline
@@ -472,14 +456,81 @@ export function Hero3DStage({
                 </div>
 
                 <div>
-                  <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                    <GitBranch
-                      className="h-4 w-4 text-[#9ea4b0]"
+                  <div className="flex items-center gap-1.5 text-[13px] font-semibold text-white">
+                    <ShieldCheck
+                      className="h-3.5 w-3.5 shrink-0"
+                      style={{ color: activeHex }}
                       aria-hidden="true"
                     />
-                    <span>Entstehung aus 2026</span>
+                    <span>
+                      Schutz vor Krisen (
+                      <EditableText
+                        value={selected2035.resilienceRatingLabel}
+                        onCommit={(val) =>
+                          updateMilieu2035(selected2035.id, {
+                            resilienceRatingLabel: val,
+                          })
+                        }
+                      />
+                      )
+                    </span>
                   </div>
-                  <p className="mt-1.5 text-[15px] leading-relaxed text-[#cbd5e1]">
+                  <p className="mt-1 text-[13.5px] xl:text-[14px] leading-relaxed text-[#cbd5e1]">
+                    <EditableText
+                      value={selected2035.resilienceMechanism}
+                      multiline
+                      onCommit={(val) =>
+                        updateMilieu2035(selected2035.id, {
+                          resilienceMechanism: val,
+                        })
+                      }
+                    />
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 border-t border-white/[0.08] pt-3 lg:grid-cols-2">
+                <div>
+                  <div className="flex items-center gap-1.5 text-[13px] font-semibold text-white">
+                    <Compass
+                      className="h-3.5 w-3.5 text-[#9ea4b0]"
+                      aria-hidden="true"
+                    />
+                    <span>Lage &amp; Werte</span>
+                  </div>
+                  <p className="mt-1 text-[13.5px] xl:text-[14px] leading-snug text-[#cbd5e1]">
+                    <EditableText
+                      value={selected2035.socialLayerLabel}
+                      multiline
+                      onCommit={(val) =>
+                        updateMilieu2035(selected2035.id, {
+                          socialLayerLabel: val,
+                        })
+                      }
+                    />
+                  </p>
+                  <p className="mt-0.5 text-xs leading-snug text-[#9ea4b0]">
+                    <EditableText
+                      value={selected2035.valueOrientationLabel}
+                      multiline
+                      onCommit={(val) =>
+                        updateMilieu2035(selected2035.id, {
+                          valueOrientationLabel: val,
+                        })
+                      }
+                    />
+                  </p>
+                </div>
+
+                <div>
+                  <div className="flex items-center gap-1.5 text-[13px] font-semibold text-white">
+                    <GitBranch
+                      className="h-3.5 w-3.5 text-[#9ea4b0]"
+                      aria-hidden="true"
+                    />
+                    <span>Woher kommt die Gruppe?</span>
+                  </div>
+                  <p className="mt-1 text-[13.5px] xl:text-[14px] leading-relaxed text-[#cbd5e1]">
                     <EditableText
                       value={selected2035.originFrom2026}
                       multiline
@@ -491,38 +542,37 @@ export function Hero3DStage({
                     />
                   </p>
                 </div>
+              </div>
 
-                <div>
-                  <div className="text-sm font-semibold text-white">
-                    Kausalkette 2035
-                  </div>
-                  <ol className="mt-2 space-y-2.5 text-[15px] leading-relaxed text-[#cbd5e1]">
-                    {selected2035.causalChain.map((step, i) => (
-                      <li key={i} className="flex gap-2.5">
-                        <span
-                          className="tabular-nums font-semibold shrink-0"
-                          style={{ color: activeHex }}
-                        >
-                          0{i + 1}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <EditableText
-                            value={step}
-                            multiline
-                            onCommit={(val) =>
-                              updateMilieu2035ChainStep(
-                                selected2035.id,
-                                i,
-                                val,
-                              )
-                            }
-                          />
-                        </span>
-                      </li>
-                    ))}
-                  </ol>
+              <div className="border-t border-white/[0.08] pt-3">
+                <div className="text-[13px] font-semibold text-white">
+                  Warum läuft es 2035 so?
                 </div>
-
+                <ol className="mt-1.5 space-y-1.5 text-[13.5px] xl:text-[14px] leading-snug text-[#cbd5e1]">
+                  {selected2035.causalChain.map((step, i) => (
+                    <li key={i} className="flex gap-2.5">
+                      <span
+                        className="tabular-nums font-semibold shrink-0"
+                        style={{ color: activeHex }}
+                      >
+                        0{i + 1}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <EditableText
+                          value={step}
+                          multiline
+                          onCommit={(val) =>
+                            updateMilieu2035ChainStep(
+                              selected2035.id,
+                              i,
+                              val,
+                            )
+                          }
+                        />
+                      </span>
+                    </li>
+                  ))}
+                </ol>
               </div>
             </div>
           </>
@@ -602,7 +652,7 @@ export function Hero3DStage({
 
               <div>
                 <div className="text-sm font-semibold text-white">
-                  Verortung im 2D-Raum
+                  Wo liegt die Gruppe 2026?
                 </div>
                 <p className="mt-1.5 text-[15px] leading-relaxed text-[#cbd5e1]">
                   <EditableText
@@ -625,7 +675,7 @@ export function Hero3DStage({
 
               <div>
                 <div className="text-sm font-semibold text-white">
-                  Charakteristik 2026
+                  Wer gehört 2026 dazu?
                 </div>
                 <p className="mt-1.5 text-[15px] leading-relaxed text-[#cbd5e1]">
                   <EditableText
@@ -657,7 +707,7 @@ export function Hero3DStage({
         )}
 
         {onFocusInFlow && (selected2035 || selected2026) && (
-          <div className="border-t border-white/[0.08] bg-[#0b0d12] px-6 py-2.5">
+          <div className="border-t border-white/[0.08] bg-[#0b0d12] px-5 py-2">
             <button
               type="button"
               onClick={() =>
@@ -668,9 +718,9 @@ export function Hero3DStage({
                 )
               }
               data-testid="focus-in-flow-btn"
-              className="inline-flex min-h-[38px] w-full items-center justify-center gap-2 rounded-full border border-white/[0.14] bg-white/[0.04] px-4 py-1.5 text-sm font-medium text-[#e2e8f0] hover:border-white/[0.26] hover:bg-white/[0.09] hover:text-white cursor-pointer transition-colors"
+              className="inline-flex min-h-[34px] w-full items-center justify-center gap-2 rounded-full border border-white/[0.14] bg-white/[0.04] px-4 py-1 text-[13px] font-medium text-[#e2e8f0] hover:border-white/[0.26] hover:bg-white/[0.09] hover:text-white cursor-pointer transition-colors"
             >
-              <GitBranch className="h-4 w-4" style={{ color: activeHex }} aria-hidden="true" />
+              <GitBranch className="h-3.5 w-3.5" style={{ color: activeHex }} aria-hidden="true" />
               <span>
                 {selected2035
                   ? 'Herkunft im Diagramm ansehen'
@@ -680,22 +730,22 @@ export function Hero3DStage({
           </div>
         )}
 
-        <div className="flex items-center justify-between gap-2 border-t border-white/[0.08] bg-[#0b0d12] px-6 py-3.5">
+        <div className="flex items-center justify-between gap-2 border-t border-white/[0.08] bg-[#0b0d12] px-5 py-2.5">
           <button
             type="button"
             onClick={() => onStep2035(-1)}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.04] px-4 py-2 text-sm font-medium text-[#e2e8f0] hover:bg-white/[0.09] hover:text-white cursor-pointer transition-colors"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.04] px-3.5 py-1.5 text-[13px] font-medium text-[#e2e8f0] hover:bg-white/[0.09] hover:text-white cursor-pointer transition-colors"
           >
             <ChevronLeft className="h-4 w-4" />
             <span>Vorheriges</span>
           </button>
-          <span className="text-sm font-medium tabular-nums text-[#8a8f98]">
+          <span className="text-[13px] font-medium tabular-nums text-[#8a8f98]">
             {positionLabel}
           </span>
           <button
             type="button"
             onClick={() => onStep2035(1)}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.04] px-4 py-2 text-sm font-medium text-[#e2e8f0] hover:bg-white/[0.09] hover:text-white cursor-pointer transition-colors"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.04] px-3.5 py-1.5 text-[13px] font-medium text-[#e2e8f0] hover:bg-white/[0.09] hover:text-white cursor-pointer transition-colors"
           >
             <span>Nächstes</span>
             <ChevronRight className="h-4 w-4" />
@@ -767,8 +817,8 @@ export function Hero3DStage({
           borderColor: hexToRgba(activeHex, 0.28),
           background: `linear-gradient(180deg, ${hexToRgba(activeHex, 0.09)} 0%, rgba(12, 14, 20, 0.98) 38%, rgba(9, 10, 14, 0.99) 100%)`,
         }}
-        className={`shrink-0 flex flex-col overflow-hidden border-t transition-[height] duration-200 ${
-          mobileDetailsOpen ? 'h-[58%] min-h-[260px]' : 'h-[47%] min-h-[225px]'
+        className={`shrink-0 flex flex-col overflow-hidden border-t ${
+          mobileDetailsOpen ? 'h-[57%] min-h-[260px]' : 'h-[47%] min-h-[225px]'
         }`}
       >
         <div
@@ -881,7 +931,7 @@ export function Hero3DStage({
 
                 <div className="flex-1 max-w-[165px]">
                   <div className="flex items-center justify-between text-xs font-medium text-[#cbd5e1]">
-                    <span>Resilienz</span>
+                    <span>Krisenschutz</span>
                     <span className="tabular-nums font-semibold text-white">
                       {selected2035.resilienceScore}/100
                     </span>
@@ -923,7 +973,7 @@ export function Hero3DStage({
                 <span>
                   {mobileDetailsOpen
                     ? 'Weniger Details'
-                    : 'Profil & Herkunft'}
+                    : 'Wer & Woher'}
                 </span>
                 {mobileDetailsOpen ? (
                   <ChevronUp className="h-4 w-4" aria-hidden="true" />
@@ -934,6 +984,54 @@ export function Hero3DStage({
 
               {mobileDetailsOpen && (
                 <div className="space-y-3 border-t border-white/[0.08] pt-3 pb-2 text-sm leading-relaxed text-[#cbd5e1]">
+                  <div>
+                    <div className="font-semibold text-white">
+                      Wer gehört dazu?
+                    </div>
+                    <p className="mt-0.5">
+                      <EditableText
+                        value={selected2035.detailedProfile}
+                        multiline
+                        onCommit={(val) =>
+                          updateMilieu2035(selected2035.id, {
+                            detailedProfile: val,
+                          })
+                        }
+                      />
+                    </p>
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-1.5 font-semibold text-white">
+                      <ShieldCheck
+                        className="h-3.5 w-3.5 shrink-0"
+                        style={{ color: activeHex }}
+                        aria-hidden="true"
+                      />
+                      <span>
+                        Schutz vor Krisen (
+                        <EditableText
+                          value={selected2035.resilienceRatingLabel}
+                          onCommit={(val) =>
+                            updateMilieu2035(selected2035.id, {
+                              resilienceRatingLabel: val,
+                            })
+                          }
+                        />
+                        )
+                      </span>
+                    </div>
+                    <p className="mt-0.5">
+                      <EditableText
+                        value={selected2035.resilienceMechanism}
+                        multiline
+                        onCommit={(val) =>
+                          updateMilieu2035(selected2035.id, {
+                            resilienceMechanism: val,
+                          })
+                        }
+                      />
+                    </p>
+                  </div>
                   <div>
                     <div className="font-semibold text-white">
                       Lage &amp; Werte
@@ -952,7 +1050,7 @@ export function Hero3DStage({
                   </div>
                   <div>
                     <div className="font-semibold text-white">
-                      Entstehung aus 2026
+                      Woher kommt die Gruppe?
                     </div>
                     <p className="mt-0.5">
                       <EditableText
@@ -968,7 +1066,7 @@ export function Hero3DStage({
                   </div>
                   <div>
                     <div className="font-semibold text-white">
-                      Kausalkette 2035
+                      Warum läuft es 2035 so?
                     </div>
                     <ol className="mt-1 space-y-1.5">
                       {selected2035.causalChain.map((step, i) => (
@@ -1061,7 +1159,7 @@ export function Hero3DStage({
                   <span>
                     {mobileDetailsOpen
                       ? 'Weniger Details'
-                      : 'Verortung & Entwicklung bis 2035'}
+                      : 'Wo liegt sie & wie geht es weiter?'}
                   </span>
                   {mobileDetailsOpen ? (
                     <ChevronUp className="h-4 w-4" aria-hidden="true" />
@@ -1074,7 +1172,7 @@ export function Hero3DStage({
                   <div className="space-y-2.5 border-t border-white/[0.08] pt-3 pb-2 text-sm leading-relaxed text-[#cbd5e1]">
                     <div>
                       <div className="font-semibold text-white">
-                        Verortung im 2D-Raum
+                        Wo liegt die Gruppe 2026?
                       </div>
                       <p className="mt-0.5">
                         <EditableText
@@ -1140,7 +1238,7 @@ export function Hero3DStage({
       id="modell-3d"
       className="section-anchor relative border-t border-white/[0.07] py-12 sm:py-16"
     >
-      <div className="mx-auto max-w-[1360px] px-3.5 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1440px] 2xl:max-w-[1640px] px-3.5 sm:px-6 lg:px-8">
         {/* Editorial Header */}
         <motion.div
           initial={{ opacity: 0, y: 14 }}
@@ -1271,7 +1369,7 @@ export function Hero3DStage({
           className={
             isFullscreen
               ? 'fixed inset-0 z-50 flex h-[100dvh] w-screen flex-col overflow-hidden bg-[#040406]'
-              : 'linear-fade-window relative mt-4 sm:mt-7 flex h-[calc(100dvh-6.25rem)] min-h-[500px] max-h-[710px] sm:h-[74vh] sm:min-h-[600px] lg:h-[76vh] sm:max-h-[820px] w-full flex-col overflow-hidden rounded-3xl scroll-mt-20'
+              : 'linear-fade-window relative mt-4 sm:mt-6 flex h-[calc(100dvh-6.25rem)] min-h-[500px] max-h-[710px] sm:h-[78vh] sm:min-h-[620px] lg:h-[82vh] sm:max-h-[920px] w-full flex-col overflow-hidden rounded-3xl scroll-mt-20'
           }
         >
           {/* Window Top Chrome */}
@@ -1460,7 +1558,7 @@ export function Hero3DStage({
                   {timelineProgress < 0.25
                     ? '2D-Basis'
                     : timelineProgress > 0.75
-                      ? '3D-Resilienz'
+                      ? '3D-Krisenschutz'
                       : 'Übergang'}
                 </span>
               </span>
@@ -1607,7 +1705,7 @@ export function Hero3DStage({
                             }
                           : undefined
                       }
-                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-medium whitespace-nowrap cursor-pointer transition-colors ${
                         active
                           ? ''
                           : 'border-white/[0.1] bg-white/[0.03] text-[#cbd5e1] hover:border-white/[0.24] hover:bg-white/[0.08] hover:text-white'
@@ -1646,7 +1744,7 @@ export function Hero3DStage({
                             }
                           : undefined
                       }
-                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-medium whitespace-nowrap cursor-pointer transition-colors ${
                         active
                           ? ''
                           : 'border-white/[0.1] bg-white/[0.03] text-[#cbd5e1] hover:border-white/[0.24] hover:bg-white/[0.08] hover:text-white'
@@ -1676,7 +1774,7 @@ export function Hero3DStage({
         <div className="mt-2.5 flex items-center justify-between gap-2 px-1 text-xs text-[#8a8f98] sm:hidden">
           <span>Wischen = Drehen · 2 Finger = Zoom</span>
           <span className="tabular-nums text-[#9ea4b0]">
-            X Werte · Y Schicht{mode === '2035' ? ' · Z Resilienz' : ''}
+            X Werte · Y Geld{mode === '2035' ? ' · Z Schutz' : ''}
           </span>
         </div>
       </div>

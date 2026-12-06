@@ -1570,12 +1570,20 @@ export function repairCorruptedSiteContent(
 }
 
 const LEGACY_META_MAP_KEYS = {
+  footerRight: [
+    'Gemeinschaftskunde / GRW · Klasse 12',
+    'Gesellschaftslehre · 2026 → 2035',
+  ],
   heroEyebrow: [
     'Sozialstruktur Deutschland · Zukunftsstudie 2026 → 2035',
   ],
   heroLead: [
     'Zehn vertraute Lebenswelten lösen sich auf. KI-Automatisierung, Klimakosten und der Renteneintritt der Babyboomer spalten das Land in sechs schwebende Ebenen der Zukunftsfähigkeit.',
     'Die zehn bekannten Gruppen verändern sich. KI, steigende Kosten und die Babyboomer-Rente sortieren unsere Gesellschaft bis 2035 in sechs Gruppen neu.',
+    'KI, teure Mieten und die Babyboomer-Rente sortieren unsere zehn Gruppen bis 2035 in sechs Lager neu.',
+  ],
+  heroShiftsBarTitle: [
+    'Drei Strukturverschiebungen bis 2035',
   ],
   stageEyebrow: [
     '01 · Interaktives Raummodell · 2026 vs. 2035',
@@ -1584,28 +1592,53 @@ const LEGACY_META_MAP_KEYS = {
   stageDescription: [
     'Drehe den sozialen Raum frei um alle Achsen und vergleiche die 10 klassischen Lebenswelten 2026 mit 6 Zukunfts-Blöcken 2035.',
     'Drehe den Raum um alle Achsen und vergleiche die 10 Gruppen von 2026 mit den 6 Zukunfts-Blöcken 2035.',
+    'Drehe den Raum und vergleiche die 10 Gruppen von 2026 mit den 6 Blöcken 2035.',
+  ],
+  stageMode2026Label: [
+    '2026: Klassisch (10 Milieus)',
+  ],
+  stageMode2035Label: [
+    '2035: Schwebend 3D (6 Milieus)',
+  ],
+  stageAxisKeyX: [
+    'Tradition ↔ Neuorientierung (Öko/Tech)',
+    'Traditionelle Werte ↔ Öko/Tech & Wandel',
+  ],
+  stageAxisKeyY: [
+    'Untere Schicht ↔ Oberschicht',
+  ],
+  stageAxisKeyZ: [
+    'Krisenfestigkeit & Schutz (0–100)',
   ],
   gridEyebrow: [
     '02 · Strukturprofil 2035 · Sechs verdichtete Lebenswelten',
     '02 · Die sechs Gruppen 2035 im Überblick',
   ],
+  gridHeadline: [
+    'Die 6 Milieus im Detail',
+  ],
   gridDescription: [
     'Kompakte Übersicht aller sechs Zukunfts-Blöcke nach Bevölkerungsanteil und Krisenresilienz – vertiefende Profile lassen sich gezielt einblenden.',
     'Alle sechs Zukunfts-Gruppen nach Bevölkerungsanteil und Krisenfestigkeit – kurze Erklärungen lassen sich pro Karte aufklappen.',
+    'Alle sechs Gruppen 2035 im Überblick – Details lassen sich pro Karte aufklappen.',
   ],
   flowHeadline: [
     'Aufspaltung & Verschmelzung: Wie aus 10 Milieus (2026) 6 Blöcke (2035) werden',
     'Aufspaltung & Verschmelzung: Wie aus 10 Gruppen (2026) 6 (2035) werden',
+    'Aufspaltung & Verschmelzung: 10 (2026) → 6 (2035)',
   ],
   flowDescription: [
     'Fahre über ein Milieu oder klicke es an, um zu verfolgen, wohin sich Lebenswelten aufspalten und woraus die sechs Zukunftsblöcke entstehen.',
     'Klicke auf eine Gruppe, um zu verfolgen, wohin sich Lebenswelten aufteilen und woraus die sechs Zukunfts-Gruppen 2035 entstehen.',
+    'Klicke auf eine Gruppe, um Abwanderungen und neue Zusammenschlüsse zu sehen.',
   ],
   heroScrollCue: [
     'Direkt per Klick zwischen den Bereichen wechseln',
     'Nach unten scrollen für 3D-Modell, Aufspaltung, Statistik & Selbsttest',
     'Nach unten scrollen für das interaktive 3D-Modell',
     'Nach unten scrollen für Aufspaltung, 3D-Modell, Statistik & Selbsttest',
+    'Nach unten scrollen für alle Infos',
+    'Nach unten scrollen für die Analyse',
   ],
 } as const;
 
@@ -1623,6 +1656,12 @@ const LEGACY_HERO_SHIFT_TITLES = [
   'Verdichtung der Lebenswelten',
   'Neue Höhe: Krisenresilienz',
   'Demografischer Kipp-Punkt',
+];
+
+const LEGACY_HERO_SHIFT_TITLES_V3 = [
+  'Weniger, aber schärfere Gruppen',
+  'Neue Höhe: Krisenfestigkeit',
+  'Großer Renten-Schub',
 ];
 
 const LEGACY_HERO_SHIFT_DETAILS_V2 = [
@@ -1656,10 +1695,44 @@ const LEGACY_MILIEU_PROSE_MARKERS = [
   'Starkes Wachstum des Traditionellen Milieus',
   'Prekäres Milieu plus Absteiger',
   'Hohes Vermögen und Immobilienbesitz sichern den Lebensstandard ab',
+  // v3 markers
+  'gibt 2035 oft den Ton an',
+  'Haushalte ohne finanzielle Polster',
+  'Renten steigen oft langsamer als Pflege- und Energiepreise',
+  'Sachbearbeiter und Bürokräfte unter Preisdruck',
+  'Vermögenspolster',
+  'Vermögenspuffer',
+  'Krisenresilienz',
+  'Eigentumsreserven',
+  'Inflationsdruck',
+  'Sanierungspflichten dämpfen die Resilienz',
+  'Oberschicht / Hohe Ressourcenlage',
+  'Obere Mitte / Starke Einkommen',
+  'Mittlere Lage / Abstiegssorge',
+  'Untere Mitte bis Mitte',
+  'Untere Lage / Kaum Reserven',
+  'Offen · Öko & Digital',
+  'Bewahrend · Sicherheit zuerst',
+  'Pragmatisch · Leistung & Technik',
+  'Verunsichert · Mitte unter Druck',
+  'Traditionell · Sicherheit im Alter',
+  'Alltagsbezogen · Wenig Spielraum',
 ];
 
-function containsLegacyMarker(text: string): boolean {
-  return LEGACY_MILIEU_PROSE_MARKERS.some((marker) => text.includes(marker));
+const LEGACY_MILIEU_2026_PROSE_MARKERS = [
+  'Bildungs- und Vermögenselite',
+  'Klassische Bildungs- und Besitzeliten',
+  'Aufstiegsorientierte Leistungselite',
+  'Alltagsästhetik',
+  'Konsum-Hedonismus',
+  'Prekäre Lebenslage',
+  'Durchlässigkeit',
+  'Soziale Lage',
+  'Grundorientierung',
+];
+
+function containsLegacyMarker(text: string, markers = LEGACY_MILIEU_PROSE_MARKERS): boolean {
+  return markers.some((marker) => text.includes(marker));
 }
 
 const LEGACY_SHARE2026_MAP: Record<MilieuId, number> = {
@@ -1691,14 +1764,9 @@ export function upgradeLegacySiteContentDefaults(
   const next = structuredClone(state);
   let touched = false;
 
-  // 1. Upgrade legacy navLinks order (5-item or pre-swap 4-item [#modell-3d, #aufspaltung]) to current #aufspaltung -> #modell-3d order
+  // 1. Upgrade legacy navLinks order or links referencing removed #milieus-detail section
   if (
-    (next.meta.navLinks.length === 5 &&
-      next.meta.navLinks[0]?.href === '#modell-3d' &&
-      next.meta.navLinks[1]?.href === '#milieus-detail' &&
-      next.meta.navLinks[2]?.href === '#transformation' &&
-      next.meta.navLinks[3]?.href === '#verteilung' &&
-      next.meta.navLinks[4]?.href === '#selbsttest') ||
+    next.meta.navLinks.some((l) => l.href === '#milieus-detail') ||
     (next.meta.navLinks.length === 4 &&
       next.meta.navLinks[0]?.href === '#modell-3d' &&
       next.meta.navLinks[1]?.href === '#aufspaltung')
@@ -1719,10 +1787,36 @@ export function upgradeLegacySiteContentDefaults(
   if (
     next.meta.heroShifts.length === 3 &&
     (next.meta.heroShifts.every((s, idx) => s.title === LEGACY_HERO_SHIFT_TITLES[idx]) ||
+      next.meta.heroShifts.every((s, idx) => s.title === LEGACY_HERO_SHIFT_TITLES_V3[idx]) ||
       next.meta.heroShifts.every((s, idx) => s.detail === LEGACY_HERO_SHIFT_DETAILS_V2[idx]))
   ) {
-    next.meta.heroShifts = structuredClone(defaults.meta.heroShifts);
+    next.meta.heroShifts = defaults.meta.heroShifts.map((defShift, idx) => ({
+      ...defShift,
+      accent: next.meta.heroShifts[idx]?.accent || defShift.accent,
+    }));
     touched = true;
+  }
+
+  // 1b. Upgrade legacy 3D axis placard labels while keeping custom coordinates/colors
+  if (next.axes_rifts.axisLabels.length === defaults.axes_rifts.axisLabels.length) {
+    const oldAxisTexts = new Set([
+      '← Tradition & Bewahrung',
+      'X · Grundorientierung',
+      'Neuorientierung · Öko/Tech →',
+      'Untere Schicht',
+      'Y · Soziale Lage',
+      'Oberschicht',
+      'Z · Resilienz 2035',
+    ]);
+    for (let i = 0; i < next.axes_rifts.axisLabels.length; i++) {
+      const curAx = next.axes_rifts.axisLabels[i];
+      const defAx = defaults.axes_rifts.axisLabels[i];
+      if (oldAxisTexts.has(curAx.text)) {
+        curAx.text = defAx.text;
+        curAx.subtext = defAx.subtext;
+        touched = true;
+      }
+    }
   }
 
   // 2. Align legacy inconsistent 2026 baseline shares ([13,15,12,25,18,17]) to exact flow math ([19,14,12,24,17,14])
@@ -1739,39 +1833,57 @@ export function upgradeLegacySiteContentDefaults(
     touched = true;
   }
 
-  // 2b. Upgrade legacy academic 2035 milieu prose fields while keeping custom names, colors & metrics intact
+  // 2b. Upgrade legacy academic 2035 & 2026 milieu prose fields while keeping custom names, colors & metrics intact
   for (const m of next.milieus_2035.milieus) {
     const def = defaults.milieus_2035.milieus.find((d) => d.id === m.id);
     if (!def) continue;
-    if (containsLegacyMarker(m.causalChainSummary)) {
-      m.causalChainSummary = def.causalChainSummary;
+    const fieldsToCheck = [
+      'causalChainSummary',
+      'detailedProfile',
+      'resilienceMechanism',
+      'originFrom2026',
+      'socialLayerLabel',
+      'valueOrientationLabel',
+    ] as const;
+    for (const field of fieldsToCheck) {
+      if (containsLegacyMarker(m[field])) {
+        m[field] = def[field];
+        touched = true;
+      }
+    }
+    if (m.causalChain.some((step) => containsLegacyMarker(step))) {
+      m.causalChain = [...def.causalChain];
       touched = true;
     }
-    if (containsLegacyMarker(m.detailedProfile)) {
-      m.detailedProfile = def.detailedProfile;
+    if (m.keyDrivers.some((drv) => containsLegacyMarker(drv))) {
+      m.keyDrivers = [...def.keyDrivers];
       touched = true;
     }
-    if (containsLegacyMarker(m.resilienceMechanism)) {
-      m.resilienceMechanism = def.resilienceMechanism;
-      touched = true;
-    }
-    if (containsLegacyMarker(m.originFrom2026)) {
-      m.originFrom2026 = def.originFrom2026;
-      touched = true;
+  }
+
+  for (const c of next.milieus_2026.classicMilieus) {
+    const def = defaults.milieus_2026.classicMilieus.find((d) => d.id === c.id);
+    if (!def) continue;
+    for (const field of ['socialLayer', 'valueOrientation', 'description', 'evolvesInto'] as const) {
+      if (containsLegacyMarker(c[field], LEGACY_MILIEU_2026_PROSE_MARKERS)) {
+        c[field] = def[field];
+        touched = true;
+      }
     }
   }
 
   // 3. Upgrade legacy Transformation header & unedited argument cards / calculation steps
   if (
     next.transformation.eyebrow === LEGACY_TRANSFORMATION_EXACT.eyebrow ||
-    next.transformation.eyebrow === '03 · Kurz erklärt · Von 2D nach 3D'
+    next.transformation.eyebrow === '04 · Kurz erklärt · Von 2D nach 3D'
   ) {
     next.transformation.eyebrow = defaults.transformation.eyebrow;
     touched = true;
   }
   if (
     next.transformation.headline === LEGACY_TRANSFORMATION_EXACT.headline ||
-    next.transformation.headline === 'Warum aus der 2D-Karte ein schwebendes 3D-Modell wird'
+    next.transformation.headline === 'Warum aus der 2D-Karte ein schwebendes 3D-Modell wird' ||
+    next.transformation.headline === 'Warum aus 2D ein schwebendes 3D-Modell wird'
   ) {
     next.transformation.headline = defaults.transformation.headline;
     touched = true;
@@ -1779,7 +1891,9 @@ export function upgradeLegacySiteContentDefaults(
   if (
     next.transformation.description === LEGACY_TRANSFORMATION_EXACT.description ||
     next.transformation.description ===
-      'Das alte 2D-Modell zeigt nur Geld und Werte. Die neue dritte Dimension (Höhe) zeigt zusätzlich, wie gut eine Gruppe gegen Krisen, KI-Wandel und steigende Kosten geschützt ist.'
+      'Das alte 2D-Modell zeigt nur Geld und Werte. Die neue dritte Dimension (Höhe) zeigt zusätzlich, wie gut eine Gruppe gegen Krisen, KI-Wandel und steigende Kosten geschützt ist.' ||
+    next.transformation.description ===
+      'Das alte 2D-Modell zeigt nur Geld und Werte. Die neue Höhe (Z-Achse) zeigt zusätzlich, wie krisenfest eine Gruppe 2035 ist.'
   ) {
     next.transformation.description = defaults.transformation.description;
     touched = true;
@@ -1794,7 +1908,12 @@ export function upgradeLegacySiteContentDefaults(
     next.transformation.arguments[0].body.includes('fein ausdifferenzierte Lebenswelten') &&
     next.transformation.arguments[1].body.includes('zweidimensionale Darstellung') &&
     next.transformation.arguments[2].body.includes('algorithmische Echokammern');
-  if (hasLegacyArgsV1 || hasLegacyArgsV2) {
+  const hasLegacyArgsV3 =
+    next.transformation.arguments.length === 3 &&
+    next.transformation.arguments[0].body.includes('Freizeit- und Konsumstile') &&
+    next.transformation.arguments[1].body.includes('Krisenfestigkeit') &&
+    next.transformation.arguments[2].body.includes('Echokammern');
+  if (hasLegacyArgsV1 || hasLegacyArgsV2 || hasLegacyArgsV3) {
     next.transformation.arguments = structuredClone(defaults.transformation.arguments);
     touched = true;
   }
@@ -1807,7 +1926,8 @@ export function upgradeLegacySiteContentDefaults(
     touched = true;
   }
   if (
-    next.transformation.calcHeadline === 'Rechenweg & Begründung: Wie entstehen die Prozentwerte 2035?'
+    next.transformation.calcHeadline === 'Rechenweg & Begründung: Wie entstehen die Prozentwerte 2035?' ||
+    next.transformation.calcHeadline === 'Wie entstehen die Prozentwerte 2035?'
   ) {
     next.transformation.calcHeadline = defaults.transformation.calcHeadline;
     touched = true;
@@ -1817,20 +1937,37 @@ export function upgradeLegacySiteContentDefaults(
     next.transformation.calcSteps.length >= 4 &&
     (next.transformation.calcSteps[0].title === 'Demografischer Faktor (Destatis)' ||
       next.transformation.calcSteps[0].title === 'Demografischer Faktor (Destatis 2025)' ||
+      next.transformation.calcSteps[0].title === 'Generationenwechsel (Destatis 2025)' ||
       next.transformation.calcSteps[0].summary.includes('Deshalb wächst die Senioren-Gruppe auf 24 %.'))
   ) {
-    next.transformation.calcSteps = structuredClone(defaults.transformation.calcSteps);
+    next.transformation.calcSteps = defaults.transformation.calcSteps.map((defStep, idx) => ({
+      ...defStep,
+      color: next.transformation.calcSteps[idx]?.color || defStep.color,
+    }));
     touched = true;
   }
-  if (next.transformation.compHeadline === 'Systemvergleich: SINUS 2026 vs. Transformation 2035') {
+  if (
+    next.transformation.compHeadline === 'Systemvergleich: SINUS 2026 vs. Transformation 2035' ||
+    next.transformation.compDescription === 'Was sich an Achsen, Gruppenzahl und Durchlässigkeit ändert.'
+  ) {
     next.transformation.compHeadline = defaults.transformation.compHeadline;
     next.transformation.compDescription = defaults.transformation.compDescription;
+    touched = true;
+  }
+  if (
+    next.transformation.comparisonRows.length >= 5 &&
+    (next.transformation.comparisonRows[0].model2026.includes('Werteorientierung') ||
+      next.transformation.comparisonRows[2].model2026.includes('Durchlässigkeit') ||
+      next.transformation.comparisonRows[2].model2035.includes('Mietsegregation'))
+  ) {
+    next.transformation.comparisonRows = structuredClone(defaults.transformation.comparisonRows);
     touched = true;
   }
 
   // 4. Upgrade legacy / pre-shortened Distribution copy
   if (
     next.distribution.eyebrow === LEGACY_DISTRIBUTION_EXACT.eyebrow ||
+    next.distribution.eyebrow === '05 · Prozentverteilung & Quellen · 2026 → 2035' ||
     next.distribution.eyebrow === '04 · Prozentverteilung & Quellen · 2026 → 2035'
   ) {
     next.distribution.eyebrow = defaults.distribution.eyebrow;
@@ -1840,7 +1977,9 @@ export function upgradeLegacySiteContentDefaults(
     next.distribution.headline === LEGACY_DISTRIBUTION_EXACT.headline ||
     next.distribution.headline === 'Wie sich die Prozente bis 2035 verschieben' ||
     next.distribution.headline === 'Warum genau diese Prozentwerte? Alle 6 Gruppen im Realdaten-Check' ||
-    next.distribution.headline === 'Warum genau diese Prozente? Die 6 Gruppen verständlich erklärt'
+    next.distribution.headline === 'Warum genau diese Prozente? Die 6 Gruppen verständlich erklärt' ||
+    next.distribution.description ===
+      'Startpunkt sind die 10 Gruppen von 2026 (100 %). Babyboomer-Rente, KI und Wohnkosten verschieben die Anteile bis 2035. Die Details stehen unter jeder Karte.'
   ) {
     next.distribution.headline = defaults.distribution.headline;
     next.distribution.description = defaults.distribution.description;
@@ -1860,9 +1999,24 @@ export function upgradeLegacySiteContentDefaults(
       next.distribution.causalShifts[2].transition === LEGACY_DISTRIBUTION_EXACT.shiftTransitions[2]) ||
       (next.distribution.causalShifts[0].development2035 ?? '').includes('rund 27 % der Bevölkerung sind dann 65 Jahre oder älter') ||
       (next.distribution.causalShifts[0].development2035 ?? '').includes('Übertragen auf das SINUS-Modell wechseln 4 %') ||
-      (next.distribution.causalShifts[0].development2035 ?? '').startsWith('Der Hauptgrund ist der große Generationenwechsel:'))
+      (next.distribution.causalShifts[0].development2035 ?? '').startsWith('Der Hauptgrund ist der große Generationenwechsel:') ||
+      next.distribution.causalShifts[0].tag === 'Demografie · Destatis (2025)')
   ) {
-    next.distribution.causalShifts = structuredClone(defaults.distribution.causalShifts);
+    next.distribution.causalShifts = defaults.distribution.causalShifts.map((defShift, idx) => {
+      const existing = next.distribution.causalShifts[idx];
+      return {
+        ...defShift,
+        accentColor: existing?.accentColor || defShift.accentColor,
+        ...(defShift.subGroups
+          ? {
+              subGroups: defShift.subGroups.map((sg, sIdx) => ({
+                ...sg,
+                color: existing?.subGroups?.[sIdx]?.color || sg.color,
+              })),
+            }
+          : {}),
+      };
+    });
     touched = true;
   } else if (next.distribution.causalShifts.length >= 3) {
     if (
@@ -1882,6 +2036,7 @@ export function upgradeLegacySiteContentDefaults(
     if (
       next.distribution.causalShifts[2].question.startsWith('Warum wächst das „') ||
       next.distribution.causalShifts[2].question.startsWith('Warum steigt das „') ||
+      next.distribution.causalShifts[2].question.startsWith('Warum steigt die Gruppe „') ||
       next.distribution.causalShifts[2].question.includes('auf genau 16 %?')
     ) {
       next.distribution.causalShifts[2].question = defaults.distribution.causalShifts[2].question;
@@ -1892,7 +2047,8 @@ export function upgradeLegacySiteContentDefaults(
   // 5. Upgrade legacy / pre-shortened Self-Test copy
   if (
     next.self_test.eyebrow === '05 · Interaktive Standortbestimmung & Klassen-Umfrage' ||
-    next.self_test.eyebrow === '06 · Interaktive Standortbestimmung & Klassen-Umfrage'
+    next.self_test.eyebrow === '06 · Interaktive Standortbestimmung & Klassen-Umfrage' ||
+    next.self_test.eyebrow === '06 · Selbsttest & Klassen-Umfrage'
   ) {
     next.self_test.eyebrow = defaults.self_test.eyebrow;
     touched = true;
@@ -1903,22 +2059,29 @@ export function upgradeLegacySiteContentDefaults(
   }
   if (
     next.self_test.description ===
-    'Bestimme deinen eigenen Standort im 3D-Raum oder starte eine Live-Umfrage per QR-Code für den ganzen Kurs.'
+      'Bestimme deinen eigenen Standort im 3D-Raum oder starte eine Live-Umfrage per QR-Code für den ganzen Kurs.' ||
+    next.self_test.description ===
+      'Finde deine Position im 3D-Modell oder starte eine Live-Umfrage per QR-Code.'
   ) {
     next.self_test.description = defaults.self_test.description;
     touched = true;
   }
   if (
     next.self_test.questions.length === 10 &&
-    next.self_test.questions[0].text ===
-      'Für konsequenten Klimaschutz und gesellschaftlichen Wandel bin ich bereit, meinen eigenen Lebensstil und Konsum spürbar umzustellen.'
+    (next.self_test.questions[0].text ===
+      'Für konsequenten Klimaschutz und gesellschaftlichen Wandel bin ich bereit, meinen eigenen Lebensstil und Konsum spürbar umzustellen.' ||
+      next.self_test.questions[0].text ===
+        'Für Klimaschutz und Wandel stelle ich meinen eigenen Konsum spürbar um.' ||
+      next.self_test.questions[0].dimensionLabel === 'Dimension X · Werte')
   ) {
     next.self_test.questions = structuredClone(defaults.self_test.questions);
     touched = true;
   }
   if (
     next.self_test.secondSentences?.avantgarde ===
-    'Damit erfüllst du die typischen Kriterien des Leitmilieus 2035, das technologischen Wandel und Klimatransformation aktiv gestaltet und davon profitiert.'
+      'Damit erfüllst du die typischen Kriterien des Leitmilieus 2035, das technologischen Wandel und Klimatransformation aktiv gestaltet und davon profitiert.' ||
+    next.self_test.secondSentences?.avantgarde ===
+      'Du gestaltest Technik- und Klimawandel aktiv mit und profitierst davon.'
   ) {
     next.self_test.secondSentences = structuredClone(defaults.self_test.secondSentences);
     touched = true;

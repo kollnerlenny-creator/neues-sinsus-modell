@@ -39,41 +39,41 @@ export const ORDERED_2035_IDS: readonly MilieuId[] = [
 /** Overall "Warum passiert das?" causal explanation when viewing a 2026 milieu splitting into 2035 */
 export const MILIEU_2026_SPLIT_SUMMARY: Record<ClassicMilieu2026Id, string> = {
   c2026_konservativ_gehoben:
-    'Erspartes und Immobilien wirken wie ein Schutzschild – die Gruppe bleibt komplett zusammen.',
+    'Erspartes und eigene Häuser wirken wie ein Schutzschild – die ganze Gruppe bleibt zusammen.',
   c2026_performer:
-    'Wer KI aktiv im Job nutzt, wird digital-adaptiv; wer Besitz sichern will, wechselt zu den Bewahrern.',
+    'Wer KI aktiv im Job nutzt, wechselt ins Digital-Adaptive Milieu; wer Besitz sichern will, geht zu den Bewahrern.',
   c2026_expeditiv:
     'Tech-Profis steigen auf, während klassische Text- oder Medienjobs durch KI unter Druck geraten.',
   c2026_postmateriell:
-    'Drei Viertel bleiben an der Spitze; ältere Jahrgänge wechseln bis 2035 in die Senioren-Mehrheit.',
+    'Drei Viertel wechseln in die Tech-Öko Avantgarde; ältere Jahrgänge gehen bis 2035 in die Senioren-Mehrheit.',
   c2026_neo_oekologisch:
-    'Fachleute in grüner Technik steigen auf; ohne Rücklagen bremsen hohe Mieten in die Mitte ab.',
+    'Fachleute in grüner Technik steigen auf; ohne eigenes Polster bremsen teure Mieten in die Mitte ab.',
   c2026_adaptiv_pragmatisch:
-    'Die Mitte teilt sich vierfach: Aufstieg mit KI, Druck im Büro, Babyboomer-Rente oder Abstieg durch Fixkosten.',
+    'Die Mitte teilt sich in vier Richtungen: Aufstieg durch KI, Druck im Büro, Babyboomer-Rente oder Abstieg durch hohe Kosten.',
   c2026_nostalgisch_buergerlich:
     'Ältere gehen geschlossen in Rente, Jüngere landen zwischen Preisdruck und Wandel in der Erodierten Mitte.',
   c2026_traditionell:
-    'Dieses ältere, sicherheitsorientierte Milieu geht geschlossen in die Senioren-Mehrheit von 2035 über.',
+    'Dieses ältere, sicherheitsliebende Milieu wechselt geschlossen in die Senioren-Mehrheit von 2035.',
   c2026_konsum_hedonistisch:
-    'Ohne Rücklagen drücken Miete, Heizung und CO₂-Preise die Mehrheit bis 2035 ins Prekariat.',
+    'Ohne Erspartes drücken Miete, Heizung und CO₂-Preise die Mehrheit bis 2035 ins Prekariat.',
   c2026_prekaer:
-    'Ohne Erspartes und sanierte Wohnung bleibt diese Gruppe auch 2035 ganz unten.',
+    'Ohne Rücklagen und sanierte Wohnung bleibt diese Gruppe auch 2035 ganz unten.',
 };
 
 /** Overall "Wie entsteht diese Gruppe?" explanation when viewing a 2035 milieu merging from 2026 */
 export const MILIEU_2035_MERGE_SUMMARY: Record<MilieuId, string> = {
   konservativ:
-    'Wohlhabende Konservative und vermögende Performer schließen sich zum Schutz ihres Besitzes zusammen.',
+    'Wohlhabende Konservative und vermögende Performer schließen sich zusammen, um ihren Besitz zu schützen.',
   digital_adaptiv:
     'Aufsteiger aus drei Gruppen, die durch KI-Wissen und gefragte Technik-Jobs weiterkommen.',
   avantgarde:
-    'Hohe Bildung, grüne Technik und sanierte Wohnungen vereinen diese drei Gruppen ganz oben.',
+    'Postmaterielle, Neo-Ökologische und Expeditive wachsen hier durch hohe Bildung, grüne Technik und sanierte Wohnungen ganz oben zusammen.',
   erodierte_mitte:
-    'Aus fünf Gruppen geraten hier Menschen durch KI-Wegfall und teure Mieten unter Druck.',
+    'Aus fünf Gruppen geraten hier Menschen durch wegfallende Bürojobs und teure Mieten unter Druck.',
   senioren:
     'Durch die Babyboomer-Rente wächst diese Gruppe aus vier Milieus auf 24 % an.',
   prekariat:
-    'Niedrige Löhne und hohe Heiz- und Mietkosten ziehen Absteiger zu den unteren Haushalten.',
+    'Niedrige Löhne und hohe Heiz- und Mietkosten ziehen Absteiger in die untere Schicht.',
 };
 
 export interface RawMilieuTransition {
@@ -96,7 +96,7 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 11,
     kind: 'continuity',
     splitReason:
-      'Eigene Häuser und Vermögen sichern den Lebensstandard komplett ab.',
+      'Eigene Häuser und Vermögen sichern den gewohnten Wohlstand komplett ab.',
     mergeReason:
       'Kern (11 %): wohlhabende Familien mit Fokus auf Ordnung und Eigentum.',
   },
@@ -107,9 +107,9 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 3,
     kind: 'split_up',
     splitReason:
-      'Der vermögende Teil will vor allem Erreichtes sichern.',
+      'Der reichere Teil will vor allem sichern, was er schon hat.',
     mergeReason:
-      'Bringt Unternehmensbesitz und Kapitalrücklagen mit.',
+      'Bringt Firmenanteile und größere Geldpolster mit.',
   },
   {
     sourceId: 'c2026_performer',
@@ -117,9 +117,9 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 7,
     kind: 'merge',
     splitReason:
-      'Die Mehrheit nutzt KI und Tech aktiv für Karriere und Leistung.',
+      'Die Mehrheit nutzt KI und Tech aktiv für Job und Karriere.',
     mergeReason:
-      'Größter Anteil (7 %): leistungsorientierte Fachleute mit KI-Fokus.',
+      'Größter Anteil (7 %): leistungsorientierte Profis mit KI-Fokus.',
   },
   // 3. Expeditiv (10 %) -> spaltet sich in 3 Richtungen
   {
@@ -130,7 +130,7 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     splitReason:
       'Die Hälfte macht aus Kreativität gut bezahlte Tech- und Software-Jobs.',
     mergeReason:
-      'Bringt Tempo, Startup-Ideen und schnelles digitales Lernen mit.',
+      'Bringt Tempo, frische Ideen und schnelles digitales Lernen mit.',
   },
   {
     sourceId: 'c2026_expeditiv',
@@ -138,7 +138,7 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 2,
     kind: 'merge',
     splitReason:
-      'Gründerinnen mit Fokus auf Klimatech steigen bis an die Spitze auf.',
+      'Gründerinnen mit Fokus auf Klimatechnik steigen ganz nach oben auf.',
     mergeReason:
       'Liefert Gründergeist und internationale Tech-Kontakte.',
   },
@@ -148,7 +148,7 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 3,
     kind: 'split_down',
     splitReason:
-      'Klassische Text-, Design- und Medienjobs verlieren durch KI an Aufträgen.',
+      'Klassische Text-, Design- und Medienjobs verlieren durch KI viele Aufträge.',
     mergeReason:
       'Projekt- und Medienleute unter KI- und Mietdruck.',
   },
@@ -159,9 +159,9 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 9,
     kind: 'merge',
     splitReason:
-      'Top-Bildung und sanierte Wohnungen halten drei Viertel ganz oben.',
+      'Gute Abschlüsse und sanierte Wohnungen halten drei Viertel ganz oben.',
     mergeReason:
-      'Rückgrat (9 %): Bildung, Nachhaltigkeit und hohe Einkommen.',
+      'Rückgrat (9 %): Bildung, Umweltschutz und hohe Gehälter.',
   },
   {
     sourceId: 'c2026_postmateriell',
@@ -182,7 +182,7 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     splitReason:
       'Profis der Energiewende verdienen direkt am Klimaschutz-Umbau mit.',
     mergeReason:
-      'Bringt Klimaschutz-Praxis und grüne Technikkompetenz ein.',
+      'Bringt Klimaschutz-Praxis und grüne Technik mit.',
   },
   {
     sourceId: 'c2026_neo_oekologisch',
@@ -190,7 +190,7 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 3,
     kind: 'split_down',
     splitReason:
-      'Ohne eigene Wohnung bremsen hohe Mieten und Preise stark aus.',
+      'Ohne eigene Wohnung bremsen teure Mieten und Preise stark aus.',
     mergeReason:
       'Umweltbewusste Mieter unter steigendem Kostendruck.',
   },
@@ -201,7 +201,7 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 3,
     kind: 'split_up',
     splitReason:
-      'Ein Viertel bildet sich in KI oder Klimatechnik weiter und steigt auf.',
+      'Ein Viertel lernt im Bereich KI oder Klimatechnik dazu und steigt auf.',
     mergeReason:
       'Praxisnahe Fachkräfte mit Aufstieg durch Weiterbildung.',
   },
@@ -211,7 +211,7 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 3,
     kind: 'split_down',
     splitReason:
-      'Software ersetzt einfache Bürojobs, während Fixkosten weiter steigen.',
+      'Software ersetzt einfache Bürojobs, während Mieten und Preise weiter steigen.',
     mergeReason:
       'Büroangestellte zwischen KI-Wandel und teuren Mieten.',
   },
@@ -223,7 +223,7 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     splitReason:
       'Ein Drittel (Babyboomer 1955–1969) geht bis 2035 in Rente.',
     mergeReason:
-      'Verrentete Fachkräfte und Angestellte der Babyboomer-Jahrgänge.',
+      'Fachkräfte im Ruhestand aus den Babyboomer-Jahren.',
   },
   {
     sourceId: 'c2026_adaptiv_pragmatisch',
@@ -231,9 +231,9 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 2,
     kind: 'split_down',
     splitReason:
-      'Ohne Polster rutschen einige bei Jobwegfall und hohen Mieten ab.',
+      'Ohne Erspartes rutschen einige bei Jobwegfall und hohen Mieten ab.',
     mergeReason:
-      'Absteiger aus der Mitte nach Jobverlust und Kostendruck.',
+      'Absteiger aus der Mitte nach Jobverlust und hohen Fixkosten.',
   },
   // 7. Nostalgisch-Bürgerlich (11 %)
   {
@@ -242,7 +242,7 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 3,
     kind: 'split_down',
     splitReason:
-      'Jüngere spüren, dass Eigenheim und sicherer Job schwerer erreichbar sind.',
+      'Jüngere spüren, dass eigenes Haus und sicherer Job schwerer erreichbar sind.',
     mergeReason:
       'Bodenständige Arbeitnehmer, verunsichert durch steigende Preise.',
   },
@@ -252,9 +252,9 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 8,
     kind: 'demographic',
     splitReason:
-      'Fast drei Viertel gehen in Rente und setzen auf sichere Verhältnisse.',
+      'Fast drei Viertel gehen in Rente und wünschen sich sichere Verhältnisse.',
     mergeReason:
-      'Größter Zuwachs (8 %): sicherheitsorientierte neue Rentner.',
+      'Größter Zuwachs (8 %): sicherheitsliebende neue Rentner.',
   },
   // 8. Traditionell (9 %)
   {
@@ -265,7 +265,7 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     splitReason:
       'Geht geschlossen in die Senioren-Mehrheit von 2035 über.',
     mergeReason:
-      'Fundament (9 %): sparsame Senioren mit festen Renten.',
+      'Basis (9 %): sparsame Senioren mit festen Renten.',
   },
   // 9. Konsum-Hedonistisch (8 %)
   {
@@ -274,9 +274,9 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 3,
     kind: 'split_down',
     splitReason:
-      'Feste Servicejobs schützen vorm Abrutschen, doch Kaufkraft sinkt.',
+      'Feste Servicejobs schützen vorm Abrutschen, doch das Geld wird knapper.',
     mergeReason:
-      'Unteres Mittelfeld mit spürbar knapperem Haushaltsbudget.',
+      'Unteres Mittelfeld, dem am Monatsende weniger bleibt.',
   },
   {
     sourceId: 'c2026_konsum_hedonistisch',
@@ -284,9 +284,9 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 5,
     kind: 'split_down',
     splitReason:
-      'Ohne Rücklagen treffen Heiz-, CO₂- und Mietkosten die Mehrheit voll.',
+      'Ohne Erspartes treffen Heiz-, CO₂- und Mietkosten die Mehrheit voll.',
     mergeReason:
-      'Ohne Erspartes durch Energie- und Wohnkosten abgerutscht.',
+      'Vom Konsum-Milieu ohne Polster durch Wohn- und Energiekosten abgerutscht.',
   },
   // 10. Prekär (9 %)
   {
@@ -295,9 +295,9 @@ export const CANONICAL_MILIEU_TRANSITIONS: readonly RawMilieuTransition[] = [
     points: 9,
     kind: 'continuity',
     splitReason:
-      'Ohne Weiterbildung oder Polster verfestigt sich die Lage ganz unten.',
+      'Ohne Weiterbildung oder Geldpolster bleibt die Lage ganz unten unverändert.',
     mergeReason:
-      'Kern (9 %): Niedriglohn und maximaler Miet- und Heizkostendruck.',
+      'Kern (9 %): niedrige Löhne und sehr hohe Miet- und Heizkosten.',
   },
 ] as const;
 

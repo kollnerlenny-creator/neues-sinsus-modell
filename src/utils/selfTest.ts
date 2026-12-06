@@ -28,72 +28,72 @@ export const SELF_TEST_QUESTIONS: SelfTestQuestion[] = [
   {
     id: 1,
     dimension: 'X',
-    dimensionLabel: 'Dimension X · Werte',
+    dimensionLabel: 'X · Werte & Einstellung',
     inverted: false,
-    text: 'Für Klimaschutz und Wandel stelle ich meinen eigenen Konsum spürbar um.',
+    text: 'Für Klimaschutz verzichte ich im Alltag auch mal auf Neues oder ändere mein Kaufverhalten.',
   },
   {
     id: 2,
     dimension: 'X',
-    dimensionLabel: 'Dimension X · Werte',
+    dimensionLabel: 'X · Werte & Einstellung',
     inverted: true,
     text: 'Tradition und Sicherheit sind mir wichtiger als schnelle Experimente.',
   },
   {
     id: 3,
     dimension: 'X',
-    dimensionLabel: 'Dimension X · Werte',
+    dimensionLabel: 'X · Werte & Einstellung',
     inverted: false,
-    text: 'Vielfalt und neue Lebensmodelle bereichern unsere Gesellschaft.',
+    text: 'Verschiedene Lebensweisen und Vielfalt machen unsere Gesellschaft stärker.',
   },
   {
     id: 4,
     dimension: 'Y',
-    dimensionLabel: 'Dimension Y · Lage & Geld',
+    dimensionLabel: 'Y · Geld & Bildung',
     inverted: false,
-    text: 'Ich strebe einen hohen Abschluss (z. B. Studium/Meister) und ein gutes Einkommen an.',
+    text: 'Ich plane einen guten Abschluss (z. B. Abi, Studium oder Meister) und ein hohes Einkommen.',
   },
   {
     id: 5,
     dimension: 'Y',
-    dimensionLabel: 'Dimension Y · Lage & Geld',
+    dimensionLabel: 'Y · Geld & Bildung',
     inverted: false,
-    text: 'Erspartes, Vermögen oder Eigentum spielen in meiner Planung eine wichtige Rolle.',
+    text: 'Sparen, Geld anlegen oder irgendwann etwas Eigenes zu besitzen ist mir wichtig.',
   },
   {
     id: 6,
     dimension: 'Y',
-    dimensionLabel: 'Dimension Y · Lage & Geld',
+    dimensionLabel: 'Y · Geld & Bildung',
     inverted: true,
-    text: 'Steigende Mieten, Energie- und Lebensmittelpreise schränken meinen Alltag stark ein.',
+    text: 'Hohe Mieten, Energie- und Lebensmittelpreise machen mir oder meiner Familie im Alltag zu schaffen.',
   },
   {
     id: 7,
     dimension: 'Z',
-    dimensionLabel: 'Dimension Z · Krisenfestigkeit 2035',
+    dimensionLabel: 'Z · Krisenschutz 2035',
     inverted: false,
-    text: 'Ich nutze KI und digitale Tools aktiv, um effizienter zu arbeiten oder zu lernen.',
+    text: 'Ich nutze KI und digitale Tools regelmäßig, um beim Lernen oder Arbeiten schneller voranzukommen.',
   },
   {
     id: 8,
     dimension: 'Z',
-    dimensionLabel: 'Dimension Z · Krisenfestigkeit 2035',
+    dimensionLabel: 'Z · Krisenschutz 2035',
     inverted: false,
-    text: 'Mein Beruf lässt sich kaum ersetzen – oder ich steuere selbst digitale Systeme.',
+    text: 'Meinen Wunschberuf kann KI kaum ersetzen – oder ich steuere selbst digitale Systeme.',
   },
   {
     id: 9,
     dimension: 'Z',
-    dimensionLabel: 'Dimension Z · Krisenfestigkeit 2035',
+    dimensionLabel: 'Z · Krisenschutz 2035',
     inverted: false,
-    text: 'Ich lerne neue Technik schnell und sehe berufliche Umbrüche als Chance.',
+    text: 'Ich arbeite mich schnell in neue Technik ein und sehe Veränderungen als Chance.',
   },
   {
     id: 10,
     dimension: 'Z',
-    dimensionLabel: 'Dimension Z · Krisenfestigkeit 2035',
+    dimensionLabel: 'Z · Krisenschutz 2035',
     inverted: true,
-    text: 'Bei Wirtschaftskrisen oder Jobwandel hätte ich Sorge, sozial abzurutschen.',
+    text: 'Bei Wirtschaftskrisen oder Jobwandel hätte ich Angst, finanziell abzurutschen.',
   },
 ];
 
@@ -134,17 +134,17 @@ export interface SelfTestResult {
 
 export const DEFAULT_SECOND_SENTENCES: Record<MilieuId, string> = {
   avantgarde:
-    'Du gestaltest Technik- und Klimawandel aktiv mit und profitierst davon.',
+    'Du gestaltest Technik- und Klimawandel aktiv mit und profitierst oft direkt davon.',
   konservativ:
-    'Vermögen und Sicherheit schützen dich, während du schnellem Wandel eher skeptisch begegnest.',
+    'Erspartes und Sicherheit schützen dich, während du schnellem Wandel eher vorsichtig begegnest.',
   digital_adaptiv:
-    'Mit hoher Lernbereitschaft und digitalem Können gehörst du zu den beruflichen Aufsteigern.',
+    'Weil du schnell lernst und Technik sicher nutzt, hast du beruflich starke Aufstiegschancen.',
   erodierte_mitte:
-    'Dein Profil balanciert zwischen Modernisierung, hohen Alltagskosten und Abstiegssorgen.',
+    'Du stehst zwischen Modernisierung, hohen Alltagspreisen und der Sorge vor Abstieg.',
   senioren:
-    'Beständigkeit und Absicherung stehen für dich klar vor schnellen digitalen Umbrüchen.',
+    'Sicherheit und Verlässlichkeit sind dir deutlich wichtiger als schnelle digitale Experimente.',
   prekariat:
-    'Hohe Fixkosten bei geringem Polster belasten deinen Alltag im Modell besonders stark.',
+    'Hohe Mieten und Alltagspreise bei wenig Rücklagen machen dich im Modell besonders verletzlich.',
 };
 
 function buildTwoSentenceExplanation(
@@ -156,24 +156,24 @@ function buildTwoSentenceExplanation(
 ): string {
   const xDesc =
     uX >= 65
-      ? `öko-digitalen Werten (X: ${uX} %)`
+      ? `offenen, öko-digitalen Werten (X: ${uX} %)`
       : uX <= 35
         ? `traditionellen Werten (X: ${uX} %)`
         : `ausgewogenen Werten (X: ${uX} %)`;
 
   const yDesc =
     uY >= 68
-      ? `hoher Ressourcenlage (Y: ${uY} %)`
+      ? `starker Geld- & Bildungslage (Y: ${uY} %)`
       : uY <= 34
-        ? `angespannter Finanzlage (Y: ${uY} %)`
-        : `mittlerer Lage (Y: ${uY} %)`;
+        ? `knapper Finanzlage (Y: ${uY} %)`
+        : `mittlerer Geld- & Bildungslage (Y: ${uY} %)`;
 
   const zDesc =
     uZ >= 68
-      ? `hoher Resilienz (Z: ${uZ} %)`
+      ? `hohem Krisenschutz (Z: ${uZ} %)`
       : uZ <= 34
-        ? `niedriger Resilienz (Z: ${uZ} %)`
-        : `mittlerer Resilienz (Z: ${uZ} %)`;
+        ? `niedrigem Krisenschutz (Z: ${uZ} %)`
+        : `mittlerem Krisenschutz (Z: ${uZ} %)`;
 
   return `Mit ${xDesc}, ${yDesc} und ${zDesc} passt dein Profil am besten zu „${top.name}“. ${secondSentences[top.id] ?? DEFAULT_SECOND_SENTENCES[top.id]}`;
 }

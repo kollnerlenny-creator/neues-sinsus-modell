@@ -59,7 +59,7 @@ const SHIFT_VERIFIED_SOURCES: Record<string, SourceLinkSpec[]> = {
   '03': [
     {
       label: 'Destatis EU-SILC (Feb. 2026): Armutsgefährdungsquote',
-      stat: '16,1 % armutsgefährdet (13,3 Mio. Menschen; Wohnkostenüberlast 11,2 %)',
+      stat: '16,1 % armutsgefährdet (13,3 Mio. Menschen; 11,2 % durch Miete stark belastet)',
       url: 'https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/02/PD26_039_63.html',
     },
     {
@@ -109,7 +109,7 @@ const MILIEU_EQUATION_LABELS: Record<MilieuId, string> = {
   avantgarde: '9 % Postmateriell + 5 % Neo-Öko + 2 % Expeditiv = 16 % (−3 % Rente)',
   prekariat: '9 % Prekär + 5 % Konsum-Hedon. + 2 % Absteiger Mitte = 16 %',
   digital_adaptiv: '7 % Performer + 5 % Expeditiv + 3 % Aufsteiger Mitte = 15 %',
-  erodierte_mitte: '3 % Mitte + je 3 % aus 4 Nachbarmilieus = 15 % (−9 % Abfluss)',
+  erodierte_mitte: '3 % Mitte + je 3 % aus 4 Nachbargruppen = 15 % (−9 % Abfluss)',
   konservativ: '11 % Konservativ-Gehoben + 3 % vermögende Performer = 14 %',
 };
 
@@ -591,7 +591,7 @@ export function DistributionSection() {
                 <div className="lg:col-span-7 flex flex-col justify-center">
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-sm font-medium text-[#9ea4b0]">
-                      Herleitung &amp; Quellen
+                      Begründung &amp; Quellen
                     </span>
                     <button
                       type="button"

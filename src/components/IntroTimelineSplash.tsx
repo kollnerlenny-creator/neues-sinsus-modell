@@ -9,23 +9,23 @@ interface IntroTimelineSplashProps {
 const TIMELINE_STOPS = [
   {
     year: 2026,
-    label: '10 klassische Milieus · Flacher 2D-Raum',
-    detail: 'Hohe Durchlässigkeit und breite Mittelschicht',
+    label: '10 bekannte Gruppen · Flache 2D-Karte',
+    detail: 'Die Gruppen überschneiden sich noch stark, viele liegen in der Mitte',
   },
   {
     year: 2029,
-    label: 'KI-Automatisierung & Strukturwandel',
-    detail: 'Routineberufe geraten unter massiven Anpassungsdruck',
+    label: 'KI verändert viele Berufe',
+    detail: 'Einfache Bürojobs und Routinearbeiten geraten unter Druck',
   },
   {
     year: 2032,
-    label: 'Klimakosten & Demografischer Umbruch',
-    detail: 'Babyboomer-Rente und Energiepreise verschieben Gewichte',
+    label: 'Hohe Preise & viele neue Rentner',
+    detail: 'Steigende Mieten, Klimakosten und die Babyboomer-Rente verändern vieles',
   },
   {
     year: 2035,
-    label: '6 Schwebende Zukunfts-Milieus',
-    detail: 'Krisenresilienz trennt die Gesellschaft in drei Dimensionen',
+    label: '6 klare Gruppen im 3D-Raum',
+    detail: 'Wie krisenfest man ist, trennt die Gesellschaft jetzt auch nach oben und unten',
   },
 ];
 
@@ -206,7 +206,7 @@ export function IntroTimelineSplash({ onComplete }: IntroTimelineSplashProps) {
             transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
             className="text-xs sm:text-sm font-medium tracking-wide text-[#8a8f98]"
           >
-            Sozialstruktur Deutschland · Zeitachse der Transformation
+            Sozialstruktur Deutschland · Blick in die Zukunft
           </motion.p>
 
           {/* Giant Cinematic Year Readout with Light Flare */}
@@ -343,8 +343,8 @@ export function IntroTimelineSplash({ onComplete }: IntroTimelineSplashProps) {
             className="mt-14 text-xs sm:text-sm font-medium text-[#8a8f98]"
           >
             {isFocused2035
-              ? 'Eintritt in die Zukunftsprojektion 2035 …'
-              : 'Zeitachse wird kalibriert …'}
+              ? 'Starte Zukunftsmodell 2035 …'
+              : 'Jahre werden geladen …'}
           </motion.p>
         </motion.div>
       </motion.div>

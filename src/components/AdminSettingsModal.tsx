@@ -31,11 +31,11 @@ type MilieuGroupTab = '2035' | '2026';
 
 const SECTION_LABELS: Record<ContentSectionId, string> = {
   meta: 'Navigation, Hero & Allgemeine Texte',
-  milieus_2035: '6 Strukturblöcke (2035)',
-  milieus_2026: '10 Klassische Milieus (2026)',
-  axes_rifts: '3D-Achsen & Bruchlinien',
+  milieus_2035: '6 Gruppen (2035)',
+  milieus_2026: '10 Bekannte Gruppen (2026)',
+  axes_rifts: '3D-Achsen & Gräben',
   transformation: '2D → 3D Erklärung',
-  distribution: 'Verteilung, Diagramm & Kausalketten',
+  distribution: 'Verteilung, Diagramm & Gründe',
   self_test: 'Milieu-Selbsttest & Fragen',
 };
 
@@ -419,7 +419,7 @@ export function AdminSettingsModal({ open, onClose }: AdminSettingsModalProps) {
                 <div>
                   <div className="flex items-center justify-between border-b border-white/[0.08] pb-3 text-sm">
                     <span className="font-medium text-[#cbd5e1]">
-                      Sechs Strukturblöcke 2035
+                      Sechs Gruppen 2035
                     </span>
                     <span
                       className={`tabular-nums font-semibold ${
@@ -556,7 +556,7 @@ export function AdminSettingsModal({ open, onClose }: AdminSettingsModalProps) {
                                 htmlFor={`m35-z-${m.id}`}
                                 className="block text-xs font-medium text-[#9ea4b0]"
                               >
-                                Resilienz Z
+                                Krisenschutz Z
                               </label>
                               <input
                                 id={`m35-z-${m.id}`}

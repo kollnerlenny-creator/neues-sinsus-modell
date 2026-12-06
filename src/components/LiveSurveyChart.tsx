@@ -161,13 +161,13 @@ export function LiveSurveyChart({
               </div>
             </div>
             <div className="border-x border-white/[0.07]">
-              <div className="text-xs sm:text-sm text-[#9ea4b0]">Ø Lage (Y)</div>
+              <div className="text-xs sm:text-sm text-[#9ea4b0]">Ø Geld/Bildung (Y)</div>
               <div className="tabular-nums text-lg font-semibold text-[#f7f8f8]">
                 {avgY}
               </div>
             </div>
             <div>
-              <div className="text-xs sm:text-sm text-[#9ea4b0]">Ø Resilienz (Z)</div>
+              <div className="text-xs sm:text-sm text-[#9ea4b0]">Ø Krisenschutz (Z)</div>
               <div
                 className="tabular-nums text-lg font-semibold"
                 style={{ color: PASTEL_MINT }}

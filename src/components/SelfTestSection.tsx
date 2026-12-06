@@ -357,7 +357,7 @@ export function SelfTestSection({
     const summaryText = [
       `SINUS 2035 Selbsttest-Ergebnis`,
       `Haupt-Milieu: ${result.topMatch.milieu.name} (${result.topMatch.percent} % Übereinstimmung)`,
-      `Koordinaten: X Werte ${result.uXRounded}/100 · Y Lage ${result.uYRounded}/100 · Z Resilienz ${result.uZRounded}/100`,
+      `Koordinaten: X Werte ${result.uXRounded}/100 · Y Geld/Bildung ${result.uYRounded}/100 · Z Krisenschutz ${result.uZRounded}/100`,
       rootsLine,
       ``,
       `Top-3 Milieu-Nähe:`,
@@ -424,9 +424,9 @@ export function SelfTestSection({
 
     // Coordinate Boxes
     const coords = [
-      { label: 'X · WERTEORIENTIERUNG', value: `${result.uXRounded} / 100`, color: '#f7f8f8' },
-      { label: 'Y · SOZIALE LAGE', value: `${result.uYRounded} / 100`, color: '#f7f8f8' },
-      { label: 'Z · RESILIENZ 2035', value: `${result.uZRounded} / 100`, color: PASTEL_MINT },
+      { label: 'X · WERTE & EINSTELLUNG', value: `${result.uXRounded} / 100`, color: '#f7f8f8' },
+      { label: 'Y · GELD & BILDUNG', value: `${result.uYRounded} / 100`, color: '#f7f8f8' },
+      { label: 'Z · KRISENSCHUTZ 2035', value: `${result.uZRounded} / 100`, color: PASTEL_MINT },
     ];
     const boxW = 330;
     coords.forEach((c, idx) => {
@@ -452,7 +452,7 @@ export function SelfTestSection({
     // Top-3 Proximity Bars
     ctx.fillStyle = '#cbd5e1';
     ctx.font = '600 18px "Plus Jakarta Sans", system-ui, sans-serif';
-    ctx.fillText('Nähe zu den Zukunftsblöcken', 76, 338);
+    ctx.fillText('So nah bist du an den Gruppen 2035', 76, 338);
 
     result.ranked.slice(0, 3).forEach((entry, idx) => {
       const rowY = 368 + idx * 58;
@@ -925,7 +925,7 @@ export function SelfTestSection({
                       <div className="grid grid-cols-3 gap-3 rounded-2xl border border-white/[0.09] bg-white/[0.025] p-5 text-center">
                         <div>
                           <div className="text-sm font-medium text-[#9ea4b0]">
-                            X · Werteorientierung
+                            X · Werte &amp; Einstellung
                           </div>
                           <div className="mt-1 tabular-nums text-xl sm:text-2xl font-semibold text-[#f7f8f8]">
                             {result.uXRounded} / 100
@@ -933,7 +933,7 @@ export function SelfTestSection({
                         </div>
                         <div className="border-x border-white/[0.08]">
                           <div className="text-sm font-medium text-[#9ea4b0]">
-                            Y · Soziale Lage
+                            Y · Geld &amp; Bildung
                           </div>
                           <div className="mt-1 tabular-nums text-xl sm:text-2xl font-semibold text-[#f7f8f8]">
                             {result.uYRounded} / 100
@@ -941,7 +941,7 @@ export function SelfTestSection({
                         </div>
                         <div>
                           <div className="text-sm font-medium text-[#9ea4b0]">
-                            Z · Resilienz 2035
+                            Z · Krisenschutz 2035
                           </div>
                           <div
                             className="mt-1 tabular-nums text-xl sm:text-2xl font-semibold"
@@ -1104,7 +1104,7 @@ export function SelfTestSection({
                       {/* Sorted 6-Milieu Distance Distribution (Fatter Bars) */}
                       <div className="mt-8">
                         <h4 className="text-sm sm:text-base font-semibold text-[#cbd5e1]">
-                          Prozentuale Nähe zu allen 6 Milieus (Summe: 100 %)
+                          So nah bist du an allen 6 Gruppen (Summe: 100 %)
                         </h4>
                         <div className="mt-4 space-y-4">
                           {result.ranked.map((entry, idx) => {

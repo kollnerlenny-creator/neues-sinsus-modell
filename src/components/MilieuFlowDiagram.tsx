@@ -541,7 +541,7 @@ export function MilieuFlowDiagram({
                   : 'text-[#9ea4b0] hover:text-[#f7f8f8]'
               }`}
             >
-              Alle Ströme
+              Alle Wege
             </button>
             <button
               type="button"
@@ -556,7 +556,7 @@ export function MilieuFlowDiagram({
               }`}
             >
               <GitBranch className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Aufspaltungen</span>
+              <span>Teilt sich auf</span>
             </button>
             <button
               type="button"
@@ -571,7 +571,7 @@ export function MilieuFlowDiagram({
               }`}
             >
               <GitMerge className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Verschmelzungen</span>
+              <span>Wächst zusammen</span>
             </button>
           </div>
 
@@ -611,7 +611,7 @@ export function MilieuFlowDiagram({
           <div>
             {/* Top Header Row */}
             <div className="mb-2.5 text-center text-sm font-semibold text-[#cbd5e1]">
-              2026 · 10 klassische Milieus (100 %)
+              2026 · 10 bekannte Gruppen (100 %)
             </div>
 
             {/* Top 10 Milieu Buttons — compact single row side-by-side above the 10 bars */}
@@ -705,7 +705,7 @@ export function MilieuFlowDiagram({
               viewBox={`0 0 ${V_WIDTH} ${V_HEIGHT}`}
               className="h-auto w-full select-none overflow-visible"
               role="img"
-              aria-label="Vertikales Aufspaltungs- und Verschmelzungsdiagramm: oben 10 klassische Milieus 2026, unten 6 Strukturblöcke 2035"
+              aria-label="Diagramm von oben nach unten: oben 10 Gruppen 2026, unten 6 Gruppen 2035"
             >
               <defs>
                 {layoutV.links.map((link) => {
@@ -1014,7 +1014,7 @@ export function MilieuFlowDiagram({
                         <span className="font-bold" style={{ color: pastel }}>
                           {node.share2035} %
                         </span>
-                        <span>· aus {node.incomingCount} Mil.</span>
+                        <span>· aus {node.incomingCount} Gr.</span>
                       </div>
                     </div>
                   </button>
@@ -1024,7 +1024,7 @@ export function MilieuFlowDiagram({
 
             {/* Bottom Summary Caption */}
             <div className="mt-2.5 text-center text-sm font-semibold text-[#cbd5e1]">
-              2035 · 6 verdichtete Strukturblöcke (100 %)
+              2035 · 6 Gruppen (100 %)
             </div>
           </div>
         ) : (
@@ -1064,7 +1064,7 @@ export function MilieuFlowDiagram({
               fontWeight="600"
               fontFamily="var(--font-sans)"
             >
-              2026 · 10 klassische Milieus (100 %)
+              2026 · 10 bekannte Gruppen (100 %)
             </text>
             <text
               x={H_RIGHT_BAR_X}
@@ -1075,7 +1075,7 @@ export function MilieuFlowDiagram({
               fontWeight="600"
               fontFamily="var(--font-sans)"
             >
-              2035 · 6 Strukturblöcke (100 %)
+              2035 · 6 Gruppen (100 %)
             </text>
 
             {/* Base Interactive Horizontal Ribbons (continuously mounted so hover never sticks) */}
@@ -1232,7 +1232,7 @@ export function MilieuFlowDiagram({
                       fontSize="12"
                       fontFamily="var(--font-sans)"
                     >
-                      spaltet sich in {node.outgoingCount} Ströme
+                      teilt sich in {node.outgoingCount} Wege
                     </text>
                   )}
                 </g>
@@ -1349,7 +1349,7 @@ export function MilieuFlowDiagram({
                     fontFamily="var(--font-sans)"
                   >
                     {node.incomingCount > 1
-                      ? `entsteht aus ${node.incomingCount} Milieus`
+                      ? `aus ${node.incomingCount} Gruppen`
                       : 'direkte Fortführung'}
                   </text>
                 </g>
@@ -1406,7 +1406,7 @@ export function MilieuFlowDiagram({
                     node: { side: '2026', id: 'c2026_expeditiv' } as const,
                   },
                   {
-                    label: `${node2035Map.get('avantgarde')?.shortName ?? 'Tech-Öko Avantgarde'} (Merge)`,
+                    label: `${node2035Map.get('avantgarde')?.shortName ?? 'Tech-Öko Avantgarde'} (Zusammenschluss)`,
                     node: { side: '2035', id: 'avantgarde' } as const,
                   },
                   {
@@ -1619,8 +1619,8 @@ export function MilieuFlowDiagram({
                 <div>
                   <div className="text-xs font-medium text-[#9ea4b0]">
                     {mobileDirection === '2026_to_2035'
-                      ? 'Ausgangsmilieu 2026 · Aufteilung bis 2035 (10 → 6)'
-                      : 'Zukunftsmilieu 2035 · Zusammensetzung aus 2026 (6 ← 10)'}
+                      ? 'Gruppe 2026 · Aufteilung bis 2035 (10 → 6)'
+                      : 'Gruppe 2035 · Zusammensetzung aus 2026 (6 ← 10)'}
                   </div>
                   <div className="mt-0.5 font-display text-lg font-semibold text-[#f7f8f8]">
                     {mobileDirection === '2026_to_2035' ? (
@@ -1879,8 +1879,8 @@ function DesktopInspector({
           <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#9ea4b0]">
             <span>
               {isFrom2026
-                ? 'Ausgangsmilieu 2026 · Aufteilung nach 2035 (10 → 6)'
-                : 'Zukunftsblock 2035 · Zusammensetzung aus 2026 (6 ← 10)'}
+                ? 'Gruppe 2026 · Aufteilung bis 2035 (10 → 6)'
+                : 'Gruppe 2035 · Zusammensetzung aus 2026 (6 ← 10)'}
             </span>
             {isPreview && (
               <>
@@ -1959,8 +1959,8 @@ function DesktopInspector({
             </div>
             <div className="text-xs text-[#9ea4b0]">
               {isFrom2026
-                ? `${links.length} Ziel-Milieu${links.length === 1 ? '' : 's'} 2035`
-                : `aus ${links.length} Quell-Milieu${links.length === 1 ? '' : 's'} 2026`}
+                ? `${links.length} Ziel-Gruppe${links.length === 1 ? '' : 'n'} 2035`
+                : `aus ${links.length} Gruppe${links.length === 1 ? '' : 'n'} 2026`}
             </div>
           </div>
         </div>
@@ -2078,7 +2078,7 @@ function DesktopInspector({
               </div>
               <div className="mt-3 flex items-center justify-between text-xs text-[#9ea4b0]">
                 <span className="tabular-nums">
-                  {pctShare} % dieses {isFrom2026 ? 'Quellmilieus' : 'Zukunftsblocks'}
+                  {pctShare} % dieser Gruppe
                 </span>
                 <button
                   type="button"

@@ -20,9 +20,10 @@ export function Navbar({
   const [mobileOpen, setMobileOpen] = useState(false);
   const { scrollYProgress } = useScroll();
 
+  const hasDirectVerteilungLink = meta.navLinks.some((l) => l.href === '#verteilung');
   const isLinkActive = (href: string) =>
     activeHref === href ||
-    (href === '#transformation' && activeHref === '#verteilung');
+    (!hasDirectVerteilungLink && href === '#transformation' && activeHref === '#verteilung');
 
   return (
     <header
