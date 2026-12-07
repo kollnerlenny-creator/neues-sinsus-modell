@@ -2,7 +2,6 @@ import { MotionConfig } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AdminAuthGate, AdminOverlayBar } from './components/AdminOverlayBar';
 import { AdminSettingsModal } from './components/AdminSettingsModal';
-import { DistributionSection } from './components/DistributionSection';
 import { EditableText } from './components/EditableText';
 import { Hero3DStage } from './components/Hero3DStage';
 import { HeroHookSection } from './components/HeroHookSection';
@@ -25,7 +24,6 @@ const SCROLL_SECTION_IDS = [
   'aufspaltung',
   'modell-3d',
   'transformation',
-  'verteilung',
   'selbsttest',
 ] as const;
 
@@ -99,6 +97,12 @@ export default function App() {
   const scrollToHref = useCallback((href: string) => {
     if (typeof window === 'undefined') return;
     const normalized = href.startsWith('#') ? href : `#${href}`;
+    if (normalized === '#verteilung') {
+      setFlowPinRequest({ side: '2035', id: 'senioren', nonce: Date.now() });
+      setActiveHref('#aufspaltung');
+      document.getElementById('aufspaltung')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
     const id = normalized.slice(1);
     setActiveHref(normalized);
     const el = document.getElementById(id);
@@ -543,8 +547,6 @@ export default function App() {
             />
 
             <TransformationSection />
-
-            <DistributionSection />
 
             <SelfTestSection
               onViewResultIn3D={handleViewSelfTestResultIn3D}

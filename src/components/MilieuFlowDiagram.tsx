@@ -17,6 +17,7 @@ import {
 } from '../utils/milieuFlows';
 import { hexToRgba, toPastelHex } from '../utils/pastelColor';
 import { EditableNumber, EditableText } from './EditableText';
+import { MilieuDistributionEvidencePanel } from './MilieuDistributionEvidencePanel';
 
 export interface FlowPinRequest {
   side: '2026' | '2035';
@@ -463,7 +464,7 @@ export function MilieuFlowDiagram({
       <div className="flex flex-col gap-4 border-b border-white/[0.08] pb-5 xl:flex-row xl:items-center xl:justify-between">
         <div>
           <p className="mb-1.5 text-sm font-medium tracking-wide text-[#9ea4b0]">
-            01 · Aufspaltung &amp; Verschmelzung · 2026 → 2035
+            01 · Aufspaltung &amp; Prozentwerte · 2026 → 2035
           </p>
           <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#f7f8f8]">
             <EditableText
@@ -481,7 +482,7 @@ export function MilieuFlowDiagram({
             <EditableText
               value={
                 content.meta.flowDescription ??
-                'Klicke auf eine Gruppe, um Abwanderungen und neue Zusammenschlüsse zu sehen.'
+                'Klicke eine 2026-Gruppe für die Aufspaltung an – oder eine 2035-Gruppe für Vergleichsbalken, Erklärung & Quellen.'
               }
               multiline
               onCommit={(val) =>
@@ -1777,6 +1778,10 @@ export function MilieuFlowDiagram({
                 })}
               </div>
 
+              {mobileDirection === '2035_from_2026' && (
+                <MilieuDistributionEvidencePanel milieuId={mobile2035Id} />
+              )}
+
               {onFocusIn3D && (
                 <button
                   type="button"
@@ -2096,6 +2101,10 @@ function DesktopInspector({
           );
         })}
       </div>
+
+      {!isFrom2026 && (
+        <MilieuDistributionEvidencePanel milieuId={inspectedNode.id as MilieuId} />
+      )}
     </div>
   );
 }

@@ -362,7 +362,7 @@ test('upgradeLegacySiteContentDefaults upgrades legacy v1 boilerplate and shares
   }).nextState;
 
   const upgraded = upgradeLegacySiteContentDefaults(renamed);
-  assert.equal(upgraded.meta.navLinks.length, 4);
+  assert.equal(upgraded.meta.navLinks.length, 3);
   assert.equal(
     upgraded.milieus_2035.milieus.find((m) => m.id === 'senioren')?.name,
     'Ältere Generation 2035',

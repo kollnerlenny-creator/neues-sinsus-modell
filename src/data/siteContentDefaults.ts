@@ -208,10 +208,9 @@ const DEFAULT_META: SiteMetaSection = {
   sectionId: 'meta',
   navBrand: 'SINUS 2035',
   navLinks: [
-    { href: '#aufspaltung', label: 'Aufspaltung' },
+    { href: '#aufspaltung', label: 'Aufspaltung & Prozente' },
     { href: '#modell-3d', label: '3D-Modell' },
     { href: '#transformation', label: 'Von 2D zu 3D' },
-    { href: '#verteilung', label: 'Prozente & Quellen' },
   ],
   navCtaLabel: 'Selbsttest starten',
   footerLeft: 'SOZIALSTRUKTUR DEUTSCHLAND 2035 · Das schwebende 3D-SINUS-Modell',
@@ -264,7 +263,7 @@ const DEFAULT_META: SiteMetaSection = {
   flowHeadline:
     'Aufteilung & Zusammenschluss: 10 (2026) → 6 (2035)',
   flowDescription:
-    'Klicke auf eine Gruppe, um zu sehen, wohin Menschen wechseln und welche Gruppen zusammenwachsen.',
+    'Klicke eine 2026-Gruppe für die Aufspaltung an – oder eine neue 2035-Gruppe für Vergleichsbalken, Erklärung & Quellen.',
 };
 
 const DEFAULT_AXIS_LABELS: AxisLabelSpec[] = AXIS_LABELS.map((item) => ({
@@ -367,10 +366,10 @@ const DEFAULT_TRANSFORMATION: TransformationSectionData = {
 
 const DEFAULT_DISTRIBUTION: DistributionSectionData = {
   sectionId: 'distribution',
-  eyebrow: '04 · Prozente & Quellen · 2026 → 2035',
+  eyebrow: '01 · Prozente & Quellen · 2026 → 2035',
   headline: 'Warum genau diese Prozente? Die 6 Gruppen erklärt',
   description:
-    'Startpunkt sind die 10 Gruppen von 2026 (100 %). Babyboomer-Rente, KI und teure Mieten verschieben die Anteile bis 2035. Alle Details stehen unter jeder Karte.',
+    'Startpunkt sind die 10 Gruppen von 2026 (100 %). Babyboomer-Rente, KI und teure Mieten verschieben die Anteile bis 2035. Klicke bei jedem Balken auf „Erklärung & Quellen“.',
   distCompareHeadline: 'Anteile 2026 vs. 2035 im Vergleich',
   distCompareSubtitle:
     'Der weiße Strich zeigt den Startwert 2026',
@@ -456,7 +455,7 @@ const DEFAULT_DISTRIBUTION: DistributionSectionData = {
 
 const DEFAULT_SELF_TEST: SelfTestSectionData = {
   sectionId: 'self_test',
-  eyebrow: '05 · Selbsttest & Klassen-Umfrage',
+  eyebrow: '04 · Selbsttest & Klassen-Umfrage',
   headline: 'Selbsttest: Wo stehst du 2035?',
   description:
     'Finde in 10 kurzen Fragen heraus, wo du im 3D-Modell stehst – oder starte eine Live-Umfrage für die Klasse per QR-Code.',

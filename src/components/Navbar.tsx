@@ -23,7 +23,7 @@ export function Navbar({
   const hasDirectVerteilungLink = meta.navLinks.some((l) => l.href === '#verteilung');
   const isLinkActive = (href: string) =>
     activeHref === href ||
-    (!hasDirectVerteilungLink && href === '#transformation' && activeHref === '#verteilung');
+    (!hasDirectVerteilungLink && href === '#aufspaltung' && activeHref === '#verteilung');
 
   return (
     <header

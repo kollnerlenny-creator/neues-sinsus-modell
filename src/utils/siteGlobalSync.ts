@@ -1811,12 +1811,14 @@ export function upgradeLegacySiteContentDefaults(
   const next = structuredClone(state);
   let touched = false;
 
-  // 1. Upgrade legacy navLinks order or links referencing removed #milieus-detail section
+  // 1. Upgrade legacy navLinks order, links referencing removed #milieus-detail, or pre-combined #verteilung navLinks
   if (
     next.meta.navLinks.some((l) => l.href === '#milieus-detail') ||
     (next.meta.navLinks.length === 4 &&
-      next.meta.navLinks[0]?.href === '#modell-3d' &&
-      next.meta.navLinks[1]?.href === '#aufspaltung')
+      ((next.meta.navLinks[0]?.href === '#modell-3d' &&
+        next.meta.navLinks[1]?.href === '#aufspaltung') ||
+        (next.meta.navLinks[0]?.href === '#aufspaltung' &&
+          next.meta.navLinks[3]?.href === '#verteilung')))
   ) {
     next.meta.navLinks = structuredClone(defaults.meta.navLinks);
     touched = true;
@@ -2041,7 +2043,8 @@ export function upgradeLegacySiteContentDefaults(
   if (
     next.distribution.eyebrow === LEGACY_DISTRIBUTION_EXACT.eyebrow ||
     next.distribution.eyebrow === '05 · Prozentverteilung & Quellen · 2026 → 2035' ||
-    next.distribution.eyebrow === '04 · Prozentverteilung & Quellen · 2026 → 2035'
+    next.distribution.eyebrow === '04 · Prozentverteilung & Quellen · 2026 → 2035' ||
+    next.distribution.eyebrow === '04 · Prozente & Quellen · 2026 → 2035'
   ) {
     next.distribution.eyebrow = defaults.distribution.eyebrow;
     touched = true;
@@ -2061,7 +2064,11 @@ export function upgradeLegacySiteContentDefaults(
     next.distribution.ledgerFooterLabel = defaults.distribution.ledgerFooterLabel;
     touched = true;
   }
-  if (next.distribution.description === LEGACY_DISTRIBUTION_EXACT.description) {
+  if (
+    next.distribution.description === LEGACY_DISTRIBUTION_EXACT.description ||
+    next.distribution.description ===
+      'Startpunkt sind die 10 Gruppen von 2026 (100 %). Babyboomer-Rente, KI und teure Mieten verschieben die Anteile bis 2035. Alle Details stehen unter jeder Karte.'
+  ) {
     next.distribution.description = defaults.distribution.description;
     touched = true;
   }
@@ -2121,7 +2128,8 @@ export function upgradeLegacySiteContentDefaults(
   if (
     next.self_test.eyebrow === '05 · Interaktive Standortbestimmung & Klassen-Umfrage' ||
     next.self_test.eyebrow === '06 · Interaktive Standortbestimmung & Klassen-Umfrage' ||
-    next.self_test.eyebrow === '06 · Selbsttest & Klassen-Umfrage'
+    next.self_test.eyebrow === '06 · Selbsttest & Klassen-Umfrage' ||
+    next.self_test.eyebrow === '05 · Selbsttest & Klassen-Umfrage'
   ) {
     next.self_test.eyebrow = defaults.self_test.eyebrow;
     touched = true;
