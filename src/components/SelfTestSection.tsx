@@ -1,5 +1,7 @@
 import {
   ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
   Check,
   CheckCircle2,
   Compass,
@@ -12,7 +14,14 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type TouchEvent,
+} from 'react';
 import { useSiteContent } from '../context/ContentContext';
 import type { MilieuId } from '../data/milieus';
 import {
@@ -29,7 +38,10 @@ import type { SurveyCrowdPoint } from '../three/SinusSceneManager';
 import { computeSankeyLayout } from '../utils/milieuFlows';
 import { getMilieuIcon } from '../utils/milieuIcons';
 import { PASTEL_MINT, hexToRgba, toPastelHex } from '../utils/pastelColor';
-import { calculateSelfTestResult } from '../utils/selfTest';
+import {
+  calculateSelfTestResult,
+  computeLiveDimensionScores,
+} from '../utils/selfTest';
 import { EditableText } from './EditableText';
 import { LiveSurveyHostPanel } from './LiveSurveyHostPanel';
 
@@ -44,6 +56,14 @@ interface SelfTestSectionProps {
 }
 
 type SurveyMode = 'solo' | 'host' | 'participant';
+
+const SCALE_ACCENTS: Record<number, string> = {
+  1: '#F38BA8',
+  2: '#F9B872',
+  3: '#94A3B8',
+  4: '#7DD3FC',
+  5: '#7BE0B8',
+};
 
 export function SelfTestSection({
   onViewResultIn3D,
@@ -67,12 +87,15 @@ export function SelfTestSection({
   const [activeRoom, setActiveRoom] = useState<LiveSurveySession | null>(null);
 
   const [step, setStep] = useState<number>(0); // 0..9 = questions, 10 = result
+  const [slideDirection, setSlideDirection] = useState<1 | -1>(1);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitState, setSubmitState] = useState<
     'idle' | 'submitting' | 'submitted' | 'already_submitted' | 'error'
   >('idle');
   const [submitError, setSubmitError] = useState<string | null>(null);
 
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const advanceTimerRef = useRef<number | null>(null);
   const submittedForRoomRef = useRef<string | null>(null);
 
@@ -85,6 +108,24 @@ export function SelfTestSection({
   const isResultStep = step >= totalQuestions;
   const currentQuestion = !isResultStep ? selfTest.questions[step] : null;
   const currentAnswer = currentQuestion ? answers[currentQuestion.id] : undefined;
+
+  const answeredCount = useMemo(
+    () =>
+      selfTest.questions.filter((q) => typeof answers[q.id] === 'number').length,
+    [answers, selfTest.questions],
+  );
+  const allAnswered = answeredCount === totalQuestions;
+  const furthestReachableStep = useMemo(() => {
+    const firstUnanswered = selfTest.questions.findIndex(
+      (q) => typeof answers[q.id] !== 'number',
+    );
+    return firstUnanswered === -1 ? totalQuestions : firstUnanswered;
+  }, [answers, selfTest.questions, totalQuestions]);
+
+  const liveDimensions = useMemo(
+    () => computeLiveDimensionScores(answers, selfTest.questions),
+    [answers, selfTest.questions],
+  );
 
   useEffect(() => {
     return () => {
@@ -293,32 +334,137 @@ export function SelfTestSection({
     setStep(0);
   };
 
-  const handleSelectOption = (questionId: number, value: number) => {
-    setAnswers((prev) => ({ ...prev, [questionId]: value }));
+  const clearPendingAdvance = useCallback(() => {
     if (advanceTimerRef.current !== null) {
       window.clearTimeout(advanceTimerRef.current);
-    }
-    advanceTimerRef.current = window.setTimeout(() => {
-      setStep((prev) => Math.min(totalQuestions, prev + 1));
       advanceTimerRef.current = null;
-    }, 180);
-  };
+    }
+  }, []);
 
-  const handlePrev = () => {
-    if (advanceTimerRef.current !== null) {
-      window.clearTimeout(advanceTimerRef.current);
-      advanceTimerRef.current = null;
-    }
+  const jumpToStep = useCallback(
+    (targetStep: number) => {
+      clearPendingAdvance();
+      setStep((prev) => {
+        const clamped = Math.max(0, Math.min(totalQuestions, targetStep));
+        if (clamped !== prev) {
+          setSlideDirection(clamped > prev ? 1 : -1);
+        }
+        return clamped;
+      });
+    },
+    [clearPendingAdvance, totalQuestions],
+  );
+
+  const handleSelectOption = useCallback(
+    (questionId: number, value: number) => {
+      setAnswers((prev) => ({ ...prev, [questionId]: value }));
+      clearPendingAdvance();
+      advanceTimerRef.current = window.setTimeout(() => {
+        setSlideDirection(1);
+        setStep((prev) => Math.min(totalQuestions, prev + 1));
+        advanceTimerRef.current = null;
+      }, 210);
+    },
+    [clearPendingAdvance, totalQuestions],
+  );
+
+  const handlePrev = useCallback(() => {
+    clearPendingAdvance();
+    setSlideDirection(-1);
     setStep((prev) => Math.max(0, prev - 1));
-  };
+  }, [clearPendingAdvance]);
 
-  const handleReset = () => {
-    if (advanceTimerRef.current !== null) {
-      window.clearTimeout(advanceTimerRef.current);
-      advanceTimerRef.current = null;
-    }
+  const handleNext = useCallback(() => {
+    clearPendingAdvance();
+    setSlideDirection(1);
+    setStep((prev) => Math.min(totalQuestions, prev + 1));
+  }, [clearPendingAdvance, totalQuestions]);
+
+  const handleReset = useCallback(() => {
+    clearPendingAdvance();
+    setSlideDirection(-1);
     setAnswers({});
     setStep(0);
+  }, [clearPendingAdvance]);
+
+  // Laptop keyboard support (keys 1-5 select & advance; Left/Right arrows navigate)
+  useEffect(() => {
+    if (surveyMode === 'host' || isResultStep || joinDrawerOpen || !currentQuestion) {
+      return;
+    }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const active = document.activeElement as HTMLElement | null;
+      if (
+        active &&
+        (active.tagName === 'INPUT' ||
+          active.tagName === 'TEXTAREA' ||
+          active.tagName === 'SELECT' ||
+          active.isContentEditable)
+      ) {
+        return;
+      }
+
+      const sectionEl = sectionRef.current;
+      if (!sectionEl) return;
+      const focusInside = active ? sectionEl.contains(active) : false;
+      const rect = sectionEl.getBoundingClientRect();
+      const visibleInViewport =
+        rect.top < window.innerHeight * 0.72 &&
+        rect.bottom > window.innerHeight * 0.25;
+      if (!focusInside && !visibleInViewport) return;
+
+      if (e.key >= '1' && e.key <= '5') {
+        e.preventDefault();
+        handleSelectOption(currentQuestion.id, Number(e.key));
+      } else if (e.key === 'ArrowLeft' && step > 0) {
+        e.preventDefault();
+        handlePrev();
+      } else if (
+        e.key === 'ArrowRight' &&
+        (currentAnswer !== undefined || canInlineEdit)
+      ) {
+        e.preventDefault();
+        handleNext();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [
+    surveyMode,
+    isResultStep,
+    joinDrawerOpen,
+    currentQuestion,
+    currentAnswer,
+    step,
+    canInlineEdit,
+    handleSelectOption,
+    handlePrev,
+    handleNext,
+  ]);
+
+  const handleCardTouchStart = (e: TouchEvent<HTMLDivElement>) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleCardTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start) return;
+    const touch = e.changedTouches[0];
+    if (!touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < 52 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+
+    if (dx > 0 && step > 0) {
+      handlePrev();
+    } else if (dx < 0 && (currentAnswer !== undefined || canInlineEdit)) {
+      handleNext();
+    }
   };
 
   const handleRetrySubmit = async () => {
@@ -509,6 +655,7 @@ export function SelfTestSection({
 
   return (
     <section
+      ref={sectionRef}
       id="selbsttest"
       className="section-anchor border-t border-white/[0.07] py-12 sm:py-16"
     >
@@ -709,8 +856,8 @@ export function SelfTestSection({
                 </div>
               )}
 
-              {/* Top Progress Bar */}
-              <div className="border-b border-white/[0.08] bg-white/[0.025] px-6 py-4 sm:px-8">
+              {/* Top Progress Bar, Interactive Step Pills & Live 3D Axis Preview */}
+              <div className="border-b border-white/[0.08] bg-white/[0.025] px-5 py-4 sm:px-8">
                 <div className="flex items-center justify-between text-sm font-medium text-[#9ea4b0]">
                   <span>
                     {isResultStep
@@ -721,78 +868,165 @@ export function SelfTestSection({
                     {progressPercent} %
                   </span>
                 </div>
-                <div className="mt-3 h-3.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
-                  <div
-                    className="h-full rounded-full transition-all duration-300"
-                    style={{
-                      width: `${progressPercent}%`,
-                      backgroundColor: PASTEL_MINT,
-                    }}
+
+                <div className="mt-2.5 h-3 w-full overflow-hidden rounded-full bg-white/[0.08]">
+                  <motion.div
+                    initial={false}
+                    animate={{ width: `${progressPercent}%` }}
+                    transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                    className="h-full rounded-full"
+                    style={{ backgroundColor: PASTEL_MINT }}
                   />
                 </div>
-                {canInlineEdit && (
-                  <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-white/[0.06] pt-3">
-                    <span
-                      className="mr-1 text-xs font-medium"
-                      style={{ color: PASTEL_MINT }}
-                    >
-                      Direkt zu Frage:
-                    </span>
-                    {selfTest.questions.map((q, qIdx) => (
-                      <button
+
+                {/* Tactile Question Navigation Pills (mobile + desktop) */}
+                <div
+                  className="mt-3.5 grid grid-cols-5 gap-1.5 sm:flex sm:flex-wrap sm:items-center"
+                  aria-label="Direkte Fragenauswahl"
+                >
+                  {selfTest.questions.map((q, qIdx) => {
+                    const isCurrent = !isResultStep && step === qIdx;
+                    const qValue = answers[q.id];
+                    const isAnswered = typeof qValue === 'number';
+                    const canReach =
+                      canInlineEdit || qIdx <= furthestReachableStep || isAnswered;
+                    return (
+                      <motion.button
                         key={q.id}
                         type="button"
-                        onClick={() => setStep(qIdx)}
-                        className={`rounded-full px-2.5 py-0.5 tabular-nums text-xs font-semibold transition-colors cursor-pointer ${
-                          step === qIdx
-                            ? 'bg-[#7BE0B8] text-[#040406]'
-                            : 'border border-white/[0.12] bg-white/[0.03] text-[#cbd5e1] hover:bg-white/[0.09]'
+                        whileTap={canReach ? { scale: 0.92 } : undefined}
+                        disabled={!canReach}
+                        onClick={() => jumpToStep(qIdx)}
+                        title={
+                          isAnswered
+                            ? `Frage ${qIdx + 1} (gewählt: ${qValue}/5)`
+                            : `Frage ${qIdx + 1}`
+                        }
+                        className={`relative inline-flex h-9 sm:h-8 sm:min-w-[32px] items-center justify-center rounded-xl px-2.5 tabular-nums text-xs font-semibold transition-all touch-manipulation ${
+                          isCurrent
+                            ? 'bg-[#7BE0B8] text-[#040406] shadow-sm ring-2 ring-[#7BE0B8]/35 cursor-pointer'
+                            : isAnswered
+                              ? 'border border-[#7BE0B8]/35 bg-[#7BE0B8]/12 text-[#d1fae5] hover:bg-[#7BE0B8]/20 cursor-pointer'
+                              : canReach
+                                ? 'border border-white/[0.16] bg-white/[0.04] text-[#e2e8f0] hover:bg-white/[0.1] cursor-pointer'
+                                : 'border border-white/[0.06] bg-white/[0.015] text-[#64748b] opacity-55 cursor-not-allowed'
                         }`}
                       >
                         {qIdx + 1}
-                      </button>
-                    ))}
-                    <button
+                      </motion.button>
+                    );
+                  })}
+
+                  {(allAnswered || canInlineEdit) && (
+                    <motion.button
                       type="button"
-                      onClick={() => setStep(totalQuestions)}
-                      className={`rounded-full px-3 py-0.5 text-xs font-semibold transition-colors cursor-pointer ${
+                      whileTap={{ scale: 0.94 }}
+                      onClick={() => jumpToStep(totalQuestions)}
+                      className={`col-span-5 sm:col-span-1 inline-flex h-9 sm:h-8 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition-colors cursor-pointer touch-manipulation ${
                         isResultStep
-                          ? 'bg-[#7BE0B8] text-[#040406]'
-                          : 'border border-white/[0.12] bg-white/[0.03] text-[#cbd5e1] hover:bg-white/[0.09]'
+                          ? 'bg-[#7BE0B8] text-[#040406] ring-2 ring-[#7BE0B8]/35'
+                          : 'border border-[#7BE0B8]/35 bg-[#7BE0B8]/12 text-[#d1fae5] hover:bg-[#7BE0B8]/22'
                       }`}
                     >
-                      Ergebnis
-                    </button>
+                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Ergebnis</span>
+                    </motion.button>
+                  )}
+                </div>
+
+                {/* Live 3D Coordinate Preview Bars while answering */}
+                {!isResultStep && currentQuestion && (
+                  <div className="mt-3.5 grid grid-cols-3 gap-2 sm:gap-3 border-t border-white/[0.06] pt-3">
+                    {(
+                      [
+                        { dim: 'X', label: 'X · Werte', mobileLabel: 'Werte', color: '#8BE9C4' },
+                        { dim: 'Y', label: 'Y · Geld', mobileLabel: 'Geld', color: '#7DD3FC' },
+                        { dim: 'Z', label: 'Z · Krise', mobileLabel: 'Krise', color: '#C4B5FD' },
+                      ] as const
+                    ).map((axis) => {
+                      const summary = liveDimensions[axis.dim];
+                      const isActiveAxis = currentQuestion.dimension === axis.dim;
+                      const pct = summary.scorePercent;
+                      return (
+                        <div
+                          key={axis.dim}
+                          className={`rounded-xl border px-2.5 py-2 transition-colors ${
+                            isActiveAxis
+                              ? 'border-white/[0.18] bg-white/[0.045]'
+                              : 'border-white/[0.06] bg-white/[0.015]'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs">
+                            <span
+                              className={`font-medium ${
+                                isActiveAxis ? 'text-[#f7f8f8]' : 'text-[#9ea4b0]'
+                              }`}
+                            >
+                              <span className="sm:hidden">{axis.mobileLabel}</span>
+                              <span className="hidden sm:inline">{axis.label}</span>
+                            </span>
+                            <span
+                              className="tabular-nums font-semibold whitespace-nowrap shrink-0"
+                              style={{
+                                color: pct !== null ? axis.color : '#64748b',
+                              }}
+                            >
+                              {pct !== null ? `${pct}%` : '–'}
+                            </span>
+                          </div>
+                          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
+                            <motion.div
+                              initial={false}
+                              animate={{ width: `${pct ?? 0}%` }}
+                              transition={{
+                                duration: 0.32,
+                                ease: [0.16, 1, 0.3, 1],
+                              }}
+                              className="h-full rounded-full"
+                              style={{ backgroundColor: axis.color }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </div>
 
-              <AnimatePresence mode="wait">
+              <AnimatePresence mode="wait" custom={slideDirection}>
                 {!isResultStep && currentQuestion ? (
                   <motion.div
                     key={`q-${currentQuestion.id}`}
-                    initial={{ opacity: 0, x: 16 }}
+                    custom={slideDirection}
+                    initial={{ opacity: 0, x: slideDirection * 22 }}
                     animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -16 }}
+                    exit={{ opacity: 0, x: slideDirection * -22 }}
                     transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                    className="p-6 sm:p-9"
+                    onTouchStart={handleCardTouchStart}
+                    onTouchEnd={handleCardTouchEnd}
+                    className="p-5 sm:p-9 touch-pan-y"
                   >
-                    <p
-                      className="text-sm font-semibold"
-                      style={{ color: PASTEL_MINT }}
-                    >
-                      <EditableText
-                        value={currentQuestion.dimensionLabel}
-                        onCommit={(val) =>
-                          updateSectionDraft('self_test', (p) => ({
-                            ...p,
-                            questions: p.questions.map((q, idx) =>
-                              idx === step ? { ...q, dimensionLabel: val } : q,
-                            ),
-                          }))
-                        }
-                      />
-                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p
+                        className="text-sm font-semibold"
+                        style={{ color: PASTEL_MINT }}
+                      >
+                        <EditableText
+                          value={currentQuestion.dimensionLabel}
+                          onCommit={(val) =>
+                            updateSectionDraft('self_test', (p) => ({
+                              ...p,
+                              questions: p.questions.map((q, idx) =>
+                                idx === step ? { ...q, dimensionLabel: val } : q,
+                              ),
+                            }))
+                          }
+                        />
+                      </p>
+                      <span className="hidden sm:inline text-xs text-[#64748b]">
+                        Tasten 1–5 zum Auswählen · ← / →
+                      </span>
+                    </div>
 
                     <h3 className="mt-3 font-display text-xl sm:text-[23px] font-semibold leading-snug text-[#f7f8f8]">
                       „
@@ -811,31 +1045,76 @@ export function SelfTestSection({
                       “
                     </h3>
 
-                    <div className="mt-7 flex flex-col-reverse gap-2.5 sm:grid sm:grid-cols-5 sm:gap-3">
+                    <div className="mt-6 sm:mt-7 flex flex-col-reverse gap-2.5 sm:grid sm:grid-cols-5 sm:gap-3">
                       {selfTest.scaleOptions.map((opt) => {
                         const selected = currentAnswer === opt.value;
+                        const accent = SCALE_ACCENTS[opt.value] ?? PASTEL_MINT;
                         return (
-                          <button
+                          <motion.button
                             key={opt.value}
                             type="button"
                             data-testid={`quiz-option-${opt.value}`}
+                            whileTap={{ scale: 0.96 }}
+                            whileHover={{ y: -2 }}
+                            transition={{
+                              duration: 0.14,
+                              ease: [0.16, 1, 0.3, 1],
+                            }}
                             onClick={() =>
                               handleSelectOption(currentQuestion.id, opt.value)
                             }
-                            className={`flex sm:flex-col items-center sm:items-start justify-between gap-2.5 rounded-2xl border p-4 sm:p-5 text-left transition-all cursor-pointer ${
+                            style={
                               selected
-                                ? 'border-white bg-[#f7f8f8] text-[#08090a] shadow-sm'
-                                : 'border-white/[0.09] bg-white/[0.025] text-[#e2e8f0] hover:border-white/[0.22] hover:bg-white/[0.06]'
+                                ? {
+                                    borderColor: accent,
+                                    backgroundColor: hexToRgba(accent, 0.16),
+                                    boxShadow: `0 10px 26px -14px ${hexToRgba(
+                                      accent,
+                                      0.65,
+                                    )}`,
+                                  }
+                                : undefined
+                            }
+                            className={`group relative flex min-h-[54px] sm:min-h-[132px] sm:flex-col items-center sm:items-start justify-between gap-3 rounded-2xl border px-4 py-3.5 sm:p-5 text-left transition-colors cursor-pointer touch-manipulation select-none ${
+                              selected
+                                ? 'text-[#f7f8f8]'
+                                : 'border-white/[0.1] bg-white/[0.025] text-[#e2e8f0] hover:border-white/[0.24] hover:bg-white/[0.06] active:bg-white/[0.09]'
                             }`}
                           >
-                            <span
-                              className={`font-mono-tabular text-sm font-semibold ${
-                                selected ? 'text-[#08090a]' : 'text-[#8a8f98]'
-                              }`}
-                            >
-                              {opt.value}
-                            </span>
-                            <span className="text-sm font-medium leading-snug">
+                            <div className="flex w-auto sm:w-full items-center justify-between gap-2">
+                              <span
+                                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg font-mono-tabular text-xs font-bold transition-colors"
+                                style={{
+                                  backgroundColor: selected
+                                    ? accent
+                                    : hexToRgba(accent, 0.14),
+                                  color: selected ? '#040406' : accent,
+                                }}
+                              >
+                                {opt.value}
+                              </span>
+
+                              <span
+                                className={`hidden sm:inline-flex h-5 w-5 items-center justify-center rounded-full border transition-all ${
+                                  selected
+                                    ? 'scale-100 opacity-100'
+                                    : 'scale-75 border-white/[0.14] opacity-0 group-hover:opacity-60'
+                                }`}
+                                style={
+                                  selected
+                                    ? {
+                                        borderColor: accent,
+                                        backgroundColor: hexToRgba(accent, 0.2),
+                                        color: accent,
+                                      }
+                                    : undefined
+                                }
+                              >
+                                <Check className="h-3 w-3" aria-hidden="true" />
+                              </span>
+                            </div>
+
+                            <span className="flex-1 sm:flex-initial text-sm font-medium leading-snug">
                               <EditableText
                                 value={opt.label}
                                 onCommit={(val) =>
@@ -850,26 +1129,69 @@ export function SelfTestSection({
                                 }
                               />
                             </span>
-                          </button>
+
+                            <span
+                              className={`inline-flex sm:hidden h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-all ${
+                                selected
+                                  ? 'scale-100 opacity-100'
+                                  : 'border-white/[0.14] opacity-40'
+                              }`}
+                              style={
+                                selected
+                                  ? {
+                                      borderColor: accent,
+                                      backgroundColor: accent,
+                                      color: '#040406',
+                                    }
+                                  : undefined
+                              }
+                            >
+                              {selected && (
+                                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                              )}
+                            </span>
+                          </motion.button>
                         );
                       })}
                     </div>
 
-                    <div className="mt-8 flex items-center justify-between border-t border-white/[0.08] pt-5">
-                      <button
+                    <div className="mt-7 flex items-center justify-between gap-3 border-t border-white/[0.08] pt-5">
+                      <motion.button
                         type="button"
+                        whileTap={step > 0 ? { scale: 0.96 } : undefined}
                         onClick={handlePrev}
                         disabled={step === 0}
                         data-testid="quiz-prev-btn"
-                        className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.03] px-4 py-2 text-sm font-medium text-[#e2e8f0] hover:bg-white/[0.08] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                        className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.03] px-4 py-2 text-sm font-medium text-[#e2e8f0] hover:bg-white/[0.08] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-colors touch-manipulation"
                       >
                         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                         <span>Zurück</span>
-                      </button>
+                      </motion.button>
 
-                      <span className="text-sm text-[#8a8f98]">
-                        Auswahl führt automatisch weiter
+                      <span className="text-center text-xs sm:text-sm text-[#8a8f98]">
+                        <span className="sm:hidden">Tippen oder wischen</span>
+                        <span className="hidden sm:inline">
+                          Auswahl geht automatisch weiter
+                        </span>
                       </span>
+
+                      {currentAnswer !== undefined || canInlineEdit ? (
+                        <motion.button
+                          type="button"
+                          whileTap={{ scale: 0.96 }}
+                          onClick={handleNext}
+                          data-testid="quiz-next-btn"
+                          style={{ backgroundColor: PASTEL_MINT }}
+                          className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-[#040406] hover:brightness-105 cursor-pointer transition-all touch-manipulation"
+                        >
+                          <span>
+                            {step === totalQuestions - 1 ? 'Auswertung' : 'Weiter'}
+                          </span>
+                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        </motion.button>
+                      ) : (
+                        <div className="w-[88px] sm:w-[96px]" aria-hidden="true" />
+                      )}
                     </div>
                   </motion.div>
                 ) : (
@@ -922,29 +1244,32 @@ export function SelfTestSection({
                       )}
 
                       {/* User 3D coordinates summary */}
-                      <div className="grid grid-cols-3 gap-3 rounded-2xl border border-white/[0.09] bg-white/[0.025] p-5 text-center">
+                      <div className="grid grid-cols-3 gap-2 sm:gap-3 rounded-2xl border border-white/[0.09] bg-white/[0.025] p-3.5 sm:p-5 text-center">
                         <div>
-                          <div className="text-sm font-medium text-[#9ea4b0]">
-                            X · Werte &amp; Einstellung
+                          <div className="text-xs sm:text-sm font-medium text-[#9ea4b0]">
+                            <span className="sm:hidden">X · Werte</span>
+                            <span className="hidden sm:inline">X · Werte &amp; Einstellung</span>
                           </div>
-                          <div className="mt-1 tabular-nums text-xl sm:text-2xl font-semibold text-[#f7f8f8]">
+                          <div className="mt-1 tabular-nums whitespace-nowrap text-lg sm:text-2xl font-semibold text-[#f7f8f8]">
                             {result.uXRounded} / 100
                           </div>
                         </div>
-                        <div className="border-x border-white/[0.08]">
-                          <div className="text-sm font-medium text-[#9ea4b0]">
-                            Y · Geld &amp; Bildung
+                        <div className="border-x border-white/[0.08] px-1">
+                          <div className="text-xs sm:text-sm font-medium text-[#9ea4b0]">
+                            <span className="sm:hidden">Y · Geld</span>
+                            <span className="hidden sm:inline">Y · Geld &amp; Bildung</span>
                           </div>
-                          <div className="mt-1 tabular-nums text-xl sm:text-2xl font-semibold text-[#f7f8f8]">
+                          <div className="mt-1 tabular-nums whitespace-nowrap text-lg sm:text-2xl font-semibold text-[#f7f8f8]">
                             {result.uYRounded} / 100
                           </div>
                         </div>
                         <div>
-                          <div className="text-sm font-medium text-[#9ea4b0]">
-                            Z · Krisenresilienz 2035
+                          <div className="text-xs sm:text-sm font-medium text-[#9ea4b0]">
+                            <span className="sm:hidden">Z · Krise 2035</span>
+                            <span className="hidden sm:inline">Z · Krisenresilienz 2035</span>
                           </div>
                           <div
-                            className="mt-1 tabular-nums text-xl sm:text-2xl font-semibold"
+                            className="mt-1 tabular-nums whitespace-nowrap text-lg sm:text-2xl font-semibold"
                             style={{ color: PASTEL_MINT }}
                           >
                             {result.uZRounded} / 100
@@ -996,7 +1321,7 @@ export function SelfTestSection({
                             </span>
                           </div>
                           <span
-                            className="tabular-nums text-2xl sm:text-[28px] font-semibold"
+                            className="tabular-nums whitespace-nowrap text-2xl sm:text-[28px] font-semibold"
                             style={{
                               color: toPastelHex(result.topMatch.milieu.colorHex),
                             }}
@@ -1058,7 +1383,7 @@ export function SelfTestSection({
                                     />
                                     <span>{src.shortName}</span>
                                     <span
-                                      className="tabular-nums font-semibold"
+                                      className="tabular-nums whitespace-nowrap shrink-0 font-semibold"
                                       style={{ color: srcColor }}
                                     >
                                       {src.pctOfTarget} %
@@ -1101,35 +1426,58 @@ export function SelfTestSection({
                         )}
                       </div>
 
-                      {/* Sorted 6-Milieu Distance Distribution (Fatter Bars) */}
+                      {/* Sorted 6-Milieu Distance Distribution (Clickable 3D jump bars) */}
                       <div className="mt-8">
-                        <h4 className="text-sm sm:text-base font-semibold text-[#cbd5e1]">
-                          So nah bist du an allen 6 Gruppen (Summe: 100 %)
-                        </h4>
-                        <div className="mt-4 space-y-4">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                          <h4 className="text-sm sm:text-base font-semibold text-[#cbd5e1]">
+                            So nah bist du an allen 6 Gruppen (Summe: 100 %)
+                          </h4>
+                          <span className="text-xs text-[#8a8f98]">
+                            Balken antippen → direkt im 3D-Modell öffnen
+                          </span>
+                        </div>
+                        <div className="mt-4 space-y-2.5">
                           {result.ranked.map((entry, idx) => {
                             const EntryIcon = getMilieuIcon(entry.milieu.id);
                             const pastel = toPastelHex(entry.milieu.colorHex);
                             return (
-                              <div key={entry.milieu.id} className="space-y-2">
-                                <div className="flex items-center justify-between text-[15px]">
-                                  <span className="flex items-center gap-2.5 font-medium text-[#e2e8f0]">
+                              <motion.button
+                                key={entry.milieu.id}
+                                type="button"
+                                whileTap={{ scale: 0.985 }}
+                                onClick={() =>
+                                  onViewResultIn3D(entry.milieu.id, {
+                                    uX: result.uX,
+                                    uY: result.uY,
+                                    uZ: result.uZ,
+                                  })
+                                }
+                                className="group block w-full rounded-2xl border border-transparent p-2 -mx-2 text-left hover:border-white/[0.12] hover:bg-white/[0.03] active:bg-white/[0.05] cursor-pointer transition-colors touch-manipulation"
+                              >
+                                <div className="flex items-center justify-between gap-2 text-[15px]">
+                                  <span className="flex min-w-0 items-center gap-2.5 font-medium text-[#e2e8f0] group-hover:text-white transition-colors">
                                     <EntryIcon
                                       className="h-4.5 w-4.5 shrink-0"
                                       style={{ color: pastel }}
                                       aria-hidden="true"
                                     />
-                                    <span>{entry.milieu.name}</span>
+                                    <span className="leading-snug">{entry.milieu.name}</span>
                                   </span>
-                                  <span
-                                    className="tabular-nums font-semibold"
-                                    style={{ color: pastel }}
-                                  >
-                                    {entry.percent} %
+                                  <span className="flex shrink-0 items-center gap-2">
+                                    <span className="hidden sm:inline-flex items-center gap-0.5 text-xs font-medium text-[#9ea4b0] opacity-0 group-hover:opacity-100 transition-opacity">
+                                      <span>3D</span>
+                                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                                    </span>
+                                    <span
+                                      className="tabular-nums whitespace-nowrap font-semibold"
+                                      style={{ color: pastel }}
+                                    >
+                                      {entry.percent} %
+                                    </span>
                                   </span>
                                 </div>
                                 <div
-                                  className="h-5 sm:h-6 w-full overflow-hidden rounded-xl border"
+                                  className="mt-2 h-5 sm:h-6 w-full overflow-hidden rounded-xl border"
                                   style={{
                                     borderColor: hexToRgba(pastel, 0.2),
                                     backgroundColor: hexToRgba(pastel, 0.1),
@@ -1149,7 +1497,7 @@ export function SelfTestSection({
                                     }}
                                   />
                                 </div>
-                              </div>
+                              </motion.button>
                             );
                           })}
                         </div>
@@ -1159,31 +1507,34 @@ export function SelfTestSection({
                       <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-6">
                         <div className="flex flex-wrap items-center gap-2">
                           {surveyMode === 'solo' ? (
-                            <button
+                            <motion.button
                               type="button"
+                              whileTap={{ scale: 0.96 }}
                               onClick={handleReset}
                               data-testid="quiz-retake-btn"
-                              className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-[#e2e8f0] hover:bg-white/[0.09] cursor-pointer transition-colors"
+                              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-[#e2e8f0] hover:bg-white/[0.09] cursor-pointer transition-colors touch-manipulation"
                             >
                               <RotateCcw className="h-4 w-4" aria-hidden="true" />
                               <span>Test wiederholen</span>
-                            </button>
+                            </motion.button>
                           ) : (
-                            <button
+                            <motion.button
                               type="button"
+                              whileTap={{ scale: 0.96 }}
                               onClick={handleLeaveParticipantMode}
-                              className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-[#e2e8f0] hover:bg-white/[0.09] cursor-pointer transition-colors"
+                              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-[#e2e8f0] hover:bg-white/[0.09] cursor-pointer transition-colors touch-manipulation"
                             >
                               <RotateCcw className="h-4 w-4" aria-hidden="true" />
                               <span>Neuer Solo-Test</span>
-                            </button>
+                            </motion.button>
                           )}
 
-                          <button
+                          <motion.button
                             type="button"
+                            whileTap={{ scale: 0.96 }}
                             onClick={handleCopyResult}
                             data-testid="copy-result-btn"
-                            className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-[#e2e8f0] hover:bg-white/[0.09] cursor-pointer transition-colors"
+                            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-[#e2e8f0] hover:bg-white/[0.09] cursor-pointer transition-colors touch-manipulation"
                           >
                             {copiedResult ? (
                               <Check className="h-4 w-4 text-emerald-400" aria-hidden="true" />
@@ -1191,21 +1542,23 @@ export function SelfTestSection({
                               <Copy className="h-4 w-4" aria-hidden="true" />
                             )}
                             <span>{copiedResult ? 'Kopiert!' : 'Ergebnis kopieren'}</span>
-                          </button>
+                          </motion.button>
 
-                          <button
+                          <motion.button
                             type="button"
+                            whileTap={{ scale: 0.96 }}
                             onClick={handleDownloadResultCard}
                             data-testid="download-result-card-btn"
-                            className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-[#e2e8f0] hover:bg-white/[0.09] cursor-pointer transition-colors"
+                            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-[#e2e8f0] hover:bg-white/[0.09] cursor-pointer transition-colors touch-manipulation"
                           >
                             <Download className="h-4 w-4" aria-hidden="true" />
                             <span>Ergebniskarte (PNG)</span>
-                          </button>
+                          </motion.button>
                         </div>
 
-                        <button
+                        <motion.button
                           type="button"
+                          whileTap={{ scale: 0.97 }}
                           onClick={() =>
                             onViewResultIn3D(result.topMatch.milieu.id, {
                               uX: result.uX,
@@ -1214,7 +1567,7 @@ export function SelfTestSection({
                             })
                           }
                           data-testid="quiz-view-3d-btn"
-                          className="inline-flex items-center gap-2 rounded-full bg-[#f7f8f8] px-6 py-2.5 text-sm font-semibold text-[#08090a] hover:bg-white cursor-pointer transition-colors shadow-sm"
+                          className="inline-flex min-h-[46px] w-full sm:w-auto justify-center items-center gap-2 rounded-full bg-[#f7f8f8] px-6 py-2.5 text-sm font-semibold text-[#08090a] hover:bg-white cursor-pointer transition-colors shadow-sm touch-manipulation"
                         >
                           <Compass className="h-4 w-4" aria-hidden="true" />
                           <span>Mein Ergebnis im 3D-Modell ansehen</span>
@@ -1222,7 +1575,7 @@ export function SelfTestSection({
                             className="h-4 w-4 text-emerald-600"
                             aria-hidden="true"
                           />
-                        </button>
+                        </motion.button>
                       </div>
                     </motion.div>
                   )

@@ -184,6 +184,7 @@ export function MilieuFlowDiagram({
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [orientation, setOrientation] = useState<DiagramOrientation>('vertical');
   const [pinnedNode, setPinnedNode] = useState<SelectedNode>(null);
+  const [flowAnimNonce, setFlowAnimNonce] = useState(0);
   const [hoveredNode, setHoveredNode] = useState<SelectedNode>(null);
   const [hoveredLinkId, setHoveredLinkId] = useState<string | null>(null);
   const [filterMode, setFilterMode] = useState<FilterMode>('all');
@@ -210,6 +211,7 @@ export function MilieuFlowDiagram({
       setMobileDirection('2035_from_2026');
       setMobile2035Id(id);
     }
+    setFlowAnimNonce((n) => n + 1);
   }, [externalPinRequest]);
 
   const layoutH = useMemo(
@@ -418,9 +420,13 @@ export function MilieuFlowDiagram({
   }, [mobileDirection, mobile2026Id, mobile2035Id, layout.links]);
 
   const handleTogglePin = (node: Exclude<SelectedNode, null>) => {
-    setPinnedNode((prev) =>
-      prev && prev.side === node.side && prev.id === node.id ? null : node,
-    );
+    setPinnedNode((prev) => {
+      if (prev && prev.side === node.side && prev.id === node.id) {
+        return null;
+      }
+      setFlowAnimNonce((n) => n + 1);
+      return node;
+    });
   };
 
   const handleExportSvg = () => {
@@ -735,9 +741,11 @@ export function MilieuFlowDiagram({
                 const opacity =
                   hasSpecificHighlight || filterMode !== 'all'
                     ? active
-                      ? hasSpecificHighlight
-                        ? 0.82
-                        : 0.58
+                      ? pinnedNode
+                        ? 0.22
+                        : hasSpecificHighlight
+                          ? 0.82
+                          : 0.58
                       : 0.06
                     : 0.36;
                 return (
@@ -756,20 +764,69 @@ export function MilieuFlowDiagram({
                 );
               })}
 
-              {/* Non-interactive Active Center Guides */}
+              {/* Pouring Distribution Animation Overlay on Click */}
+              {pinnedNode && (
+                <g
+                  key={`vpour-${flowAnimNonce}`}
+                  className="flow-reveal-v"
+                  pointerEvents="none"
+                  data-testid="flow-pour-overlay"
+                >
+                  {layoutV.links.map((link) => {
+                    if (!isLinkActive(link)) return null;
+                    const gradId = `vgrad-${link.sourceId}-${link.targetId}`;
+                    return (
+                      <path
+                        key={`vpour-path-${link.id}`}
+                        d={buildVerticalRibbonPath(link)}
+                        fill={`url(#${gradId})`}
+                        fillOpacity={0.86}
+                      />
+                    );
+                  })}
+                </g>
+              )}
+
+              {/* Non-interactive Active Center Streams & Flowing Particles */}
               {hasSpecificHighlight &&
                 layoutV.links.map((link) => {
                   if (!isLinkActive(link)) return null;
+                  const centerPath = buildVerticalCenterPath(link);
+                  const particleCount = link.points >= 8 ? 4 : link.points >= 4 ? 3 : 2;
+                  const dur = Math.max(1.35, 2.35 - link.points * 0.06);
+                  const accent = toPastelHex(link.targetColorHex);
                   return (
-                    <path
-                      key={`vguide-${link.id}`}
-                      d={buildVerticalCenterPath(link)}
-                      fill="none"
-                      stroke="#ffffff"
-                      strokeOpacity={0.32}
-                      strokeWidth={1.35}
-                      pointerEvents="none"
-                    />
+                    <g key={`vstream-${link.id}`} pointerEvents="none">
+                      <path
+                        d={centerPath}
+                        fill="none"
+                        stroke="#ffffff"
+                        strokeOpacity={0.55}
+                        strokeWidth={Math.min(2.5, 1.15 + link.points * 0.13)}
+                        strokeLinecap="round"
+                        className="flow-dash-stream"
+                      />
+                      {Array.from({ length: particleCount }).map((_, pIdx) => {
+                        const beginOffset = -((pIdx * dur) / particleCount);
+                        return (
+                          <circle
+                            key={`vpt-${link.id}-${pIdx}`}
+                            r={Math.min(4.2, 2.3 + link.points * 0.14)}
+                            fill="#ffffff"
+                            fillOpacity={0.94}
+                            stroke={accent}
+                            strokeWidth={1.6}
+                          >
+                            <animateMotion
+                              dur={`${dur.toFixed(2)}s`}
+                              begin={`${beginOffset.toFixed(2)}s`}
+                              repeatCount="indefinite"
+                              path={centerPath}
+                            />
+                          </circle>
+                        );
+                      })}
+                    </g>
                   );
                 })}
 
@@ -1086,9 +1143,11 @@ export function MilieuFlowDiagram({
               const opacity =
                 hasSpecificHighlight || filterMode !== 'all'
                   ? active
-                    ? hasSpecificHighlight
-                      ? 0.8
-                      : 0.56
+                    ? pinnedNode
+                      ? 0.22
+                      : hasSpecificHighlight
+                        ? 0.8
+                        : 0.56
                     : 0.06
                   : 0.35;
               return (
@@ -1107,19 +1166,68 @@ export function MilieuFlowDiagram({
               );
             })}
 
+            {/* Pouring Distribution Animation Overlay on Click */}
+            {pinnedNode && (
+              <g
+                key={`hpour-${flowAnimNonce}`}
+                className="flow-reveal-h"
+                pointerEvents="none"
+                data-testid="flow-pour-overlay"
+              >
+                {layoutH.links.map((link) => {
+                  if (!isLinkActive(link)) return null;
+                  const gradId = `hgrad-${link.sourceId}-${link.targetId}`;
+                  return (
+                    <path
+                      key={`hpour-path-${link.id}`}
+                      d={buildHorizontalRibbonPath(link)}
+                      fill={`url(#${gradId})`}
+                      fillOpacity={0.84}
+                    />
+                  );
+                })}
+              </g>
+            )}
+
             {hasSpecificHighlight &&
               layoutH.links.map((link) => {
                 if (!isLinkActive(link)) return null;
+                const centerPath = buildHorizontalCenterPath(link);
+                const particleCount = link.points >= 8 ? 4 : link.points >= 4 ? 3 : 2;
+                const dur = Math.max(1.35, 2.35 - link.points * 0.06);
+                const accent = toPastelHex(link.targetColorHex);
                 return (
-                  <path
-                    key={`hguide-${link.id}`}
-                    d={buildHorizontalCenterPath(link)}
-                    fill="none"
-                    stroke="#ffffff"
-                    strokeOpacity={0.32}
-                    strokeWidth={1.35}
-                    pointerEvents="none"
-                  />
+                  <g key={`hstream-${link.id}`} pointerEvents="none">
+                    <path
+                      d={centerPath}
+                      fill="none"
+                      stroke="#ffffff"
+                      strokeOpacity={0.55}
+                      strokeWidth={Math.min(2.5, 1.15 + link.points * 0.13)}
+                      strokeLinecap="round"
+                      className="flow-dash-stream"
+                    />
+                    {Array.from({ length: particleCount }).map((_, pIdx) => {
+                      const beginOffset = -((pIdx * dur) / particleCount);
+                      return (
+                        <circle
+                          key={`hpt-${link.id}-${pIdx}`}
+                          r={Math.min(4.2, 2.3 + link.points * 0.14)}
+                          fill="#ffffff"
+                          fillOpacity={0.94}
+                          stroke={accent}
+                          strokeWidth={1.6}
+                        >
+                          <animateMotion
+                            dur={`${dur.toFixed(2)}s`}
+                            begin={`${beginOffset.toFixed(2)}s`}
+                            repeatCount="indefinite"
+                            path={centerPath}
+                          />
+                        </circle>
+                      );
+                    })}
+                  </g>
                 );
               })}
 
@@ -1398,8 +1506,12 @@ export function MilieuFlowDiagram({
             node2035Map={node2035Map}
             isPreview={!activeNode}
             isPinned={Boolean(pinnedNode)}
+            animNonce={flowAnimNonce}
             canInlineEdit={canInlineEdit}
-            onSelectNode={(n) => setPinnedNode(n)}
+            onSelectNode={(n) => {
+              setPinnedNode(n);
+              setFlowAnimNonce((prev) => prev + 1);
+            }}
             onUnpin={() => setPinnedNode(null)}
             onFocusIn3D={onFocusIn3D}
             onUpdateNode2026Name={(id, name) => updateMilieu2026Field(id, { name })}
@@ -1770,6 +1882,7 @@ interface DesktopInspectorProps {
   node2035Map: Map<MilieuId, ReturnType<typeof computeSankeyLayout>['nodes2035'][number]>;
   isPreview: boolean;
   isPinned: boolean;
+  animNonce: number;
   canInlineEdit: boolean;
   onSelectNode: (node: Exclude<SelectedNode, null>) => void;
   onUnpin: () => void;
@@ -1795,6 +1908,7 @@ function DesktopInspector({
   node2035Map,
   isPreview,
   isPinned,
+  animNonce,
   canInlineEdit,
   onSelectNode,
   onUnpin,
@@ -1931,7 +2045,10 @@ function DesktopInspector({
         </p>
       )}
 
-      <div className="mt-4 flex h-3.5 w-full overflow-hidden rounded-full bg-white/[0.06] gap-0.5">
+      <div
+        key={`dist-bar-${inspectedNode.side}-${inspectedNode.id}-${animNonce}`}
+        className="mt-4 flex h-3.5 w-full overflow-hidden rounded-full bg-white/[0.06] gap-0.5 flow-bar-distribute"
+      >
         {links.map((link) => {
           const segColor = toPastelHex(
             isFrom2026 ? link.targetColorHex : link.sourceColorHex,

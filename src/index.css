@@ -107,3 +107,68 @@
   background: rgba(255, 255, 255, 0.34);
 }
 
+/* Sankey distribution & stream flow animations */
+@keyframes flowRevealVertical {
+  0% {
+    clip-path: inset(0 0 100% 0);
+  }
+  100% {
+    clip-path: inset(0 0 0% 0);
+  }
+}
+
+@keyframes flowRevealHorizontal {
+  0% {
+    clip-path: inset(0 100% 0 0);
+  }
+  100% {
+    clip-path: inset(0 0% 0 0);
+  }
+}
+
+@keyframes flowDashStream {
+  0% {
+    stroke-dashoffset: 44;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes flowBarDistribute {
+  0% {
+    transform: scaleX(0);
+    opacity: 0.35;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+.flow-reveal-v {
+  animation: flowRevealVertical 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.flow-reveal-h {
+  animation: flowRevealHorizontal 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.flow-dash-stream {
+  stroke-dasharray: 8 14;
+  animation: flowDashStream 1.05s linear infinite;
+}
+
+.flow-bar-distribute {
+  transform-origin: left center;
+  animation: flowBarDistribute 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-reveal-v,
+  .flow-reveal-h,
+  .flow-dash-stream,
+  .flow-bar-distribute {
+    animation: none;
+  }
+}

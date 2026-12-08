@@ -298,3 +298,59 @@ export function calculateSelfTestResult(
     ),
   };
 }
+
+export interface LiveDimensionSummary {
+  dimension: SelfTestDimension;
+  answeredCount: number;
+  totalCount: number;
+  scorePercent: number | null;
+}
+
+export function computeLiveDimensionScores(
+  answers: Record<number, number>,
+  questions: SelfTestQuestion[] = SELF_TEST_QUESTIONS,
+): Record<SelfTestDimension, LiveDimensionSummary> {
+  const acc: Record<
+    SelfTestDimension,
+    { sum: number; answeredCount: number; totalCount: number }
+  > = {
+    X: { sum: 0, answeredCount: 0, totalCount: 0 },
+    Y: { sum: 0, answeredCount: 0, totalCount: 0 },
+    Z: { sum: 0, answeredCount: 0, totalCount: 0 },
+  };
+
+  for (const q of questions) {
+    acc[q.dimension].totalCount += 1;
+    const raw = answers[q.id];
+    if (typeof raw === 'number' && raw >= 1 && raw <= 5) {
+      const clamped = Math.min(5, Math.max(1, Math.round(raw)));
+      const score = q.inverted ? 6 - clamped : clamped;
+      acc[q.dimension].sum += score;
+      acc[q.dimension].answeredCount += 1;
+    }
+  }
+
+  const toSummary = (dim: SelfTestDimension): LiveDimensionSummary => {
+    const entry = acc[dim];
+    const scorePercent =
+      entry.answeredCount > 0
+        ? Math.round(
+            ((entry.sum - entry.answeredCount) / (entry.answeredCount * 4)) *
+              100,
+          )
+        : null;
+    return {
+      dimension: dim,
+      answeredCount: entry.answeredCount,
+      totalCount: entry.totalCount,
+      scorePercent,
+    };
+  };
+
+  return {
+    X: toSummary('X'),
+    Y: toSummary('Y'),
+    Z: toSummary('Z'),
+  };
+}
+

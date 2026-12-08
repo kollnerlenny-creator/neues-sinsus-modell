@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   calculateSelfTestResult,
+  computeLiveDimensionScores,
   SELF_TEST_QUESTIONS,
 } from './selfTest.ts';
 
@@ -97,3 +98,19 @@ test('Largest-Remainder rounding guarantees exact 100% sum across arbitrary comb
     }
   }
 });
+
+test('computeLiveDimensionScores tracks partial answers and inverted items', () => {
+  const empty = computeLiveDimensionScores({});
+  assert.equal(empty.X.answeredCount, 0);
+  assert.equal(empty.X.scorePercent, null);
+  assert.equal(empty.Z.totalCount, 4);
+
+  const partial = computeLiveDimensionScores({ 1: 5, 2: 1, 6: 5 });
+  assert.equal(partial.X.answeredCount, 2);
+  assert.equal(partial.X.scorePercent, 100);
+  assert.equal(partial.Y.answeredCount, 1);
+  assert.equal(partial.Y.scorePercent, 0);
+  assert.equal(partial.Z.answeredCount, 0);
+  assert.equal(partial.Z.scorePercent, null);
+});
+
