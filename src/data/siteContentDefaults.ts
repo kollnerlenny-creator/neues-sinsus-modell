@@ -384,10 +384,10 @@ const DEFAULT_DISTRIBUTION: DistributionSectionData = {
       trend: 'up',
       accentColor: '#C4B0FC',
       baseline2026:
-        '9 % Traditionelle + 8 % ältere Nostalgisch-Bürgerliche = 17 % Basis.',
-      developmentLabel: 'Zuwachs bis 2035 (+4 % + 3 % = 24 %)',
+        '2026 bilden Menschen aus dem Traditionellen Milieu und ältere Nostalgisch-Bürgerliche den Kern der Ruheständler, während die geburtenstarken Jahrgänge noch überwiegend im Beruf stehen.',
+      developmentLabel: 'Warum sie bis 2035 zur größten Gruppe werden',
       development2035:
-        'Alle Babyboomer (1955–1969) gehen bis 2035 in Rente. Laut Destatis (2025) ist dann fast jede vierte Person (~25 %) 67 oder älter. Aus der Mitte (+4 %) und von älteren Postmateriellen (+3 %) wechseln viele in ruhigere Lebenswelten → 24 %.',
+        'Bis 2035 gehen alle Babyboomer (1955–1969) in Rente, sodass laut Destatis fast jede vierte Person 67 Jahre oder älter ist. Mit dem Ende des Berufslebens sinkt bei vielen das laufende Einkommen, und sichere Renten sowie bezahlbare Pflege werden wichtiger als Karriere oder Experimente. Deshalb rücken auch ältere Teile der Mitte und der Postmateriellen in diese ruhigere Mehrheit nach.',
     },
     {
       number: '02',
@@ -398,10 +398,10 @@ const DEFAULT_DISTRIBUTION: DistributionSectionData = {
       trend: 'down',
       accentColor: '#F8D07A',
       baseline2026:
-        '12 % Mitte + je 3 % aus vier Nachbargruppen (u. a. Nostalgisch-Bürgerliche) = 24 % Start-Pool.',
-      developmentLabel: 'Abgänge in drei Richtungen (−4 % − 3 % − 2 % = 15 %)',
+        '2026 teilen sich die breite Mitte sowie Teile der Nostalgisch-Bürgerlichen und benachbarter Gruppen noch einen stabilen mittleren Lebensstandard.',
+      developmentLabel: 'Warum sich die frühere Mitte aufteilt',
       development2035:
-        'Laut IAB (2024) lassen sich bei 38 % der Jobs über 70 % der Aufgaben automatisieren – besonders im Büro. Von der 12-%-Mitte gehen 4 % in Rente, 3 % steigen mit KI auf und 2 % rutschen wegen hoher Preise ab. Mit je 3 % aus vier Nachbargruppen bleiben 15 %.',
+        'Die frühere Mitte wird gleich von zwei Seiten auseinandergezogen: Viele ältere Beschäftigte wechseln in Rente, während KI-Programme laut IAB immer mehr einfache Büro- und Sachbearbeiterjobs übernehmen. Wer sich rechtzeitig auf KI und Technik spezialisiert, steigt beruflich auf – wer dagegen bei hohen Mieten und Alltagspreisen den Anschluss verliert, rutscht ab. Übrig bleibt eine deutlich kleinere, verunsicherte Rest-Mitte.',
     },
     {
       number: '03',
@@ -412,10 +412,10 @@ const DEFAULT_DISTRIBUTION: DistributionSectionData = {
       trend: 'up',
       accentColor: '#F99CA8',
       baseline2026:
-        '9 % Prekäre + 5 % Konsum-Hedonistische ohne Erspartes = 14 % Basis.',
-      developmentLabel: 'Hohe Kosten ziehen +2 % nach unten (→ 16 %)',
+        '2026 gehören hierzu vor allem Menschen aus dem Prekären Milieu sowie Teile der Konsum-Hedonistischen ohne finanzielle Rücklagen.',
+      developmentLabel: 'Warum immer mehr Menschen abrutschen',
       development2035:
-        'Laut Destatis (2026) sind 16,1 % armutsgefährdet; laut DIW (2024) zahlen einkommensschwache Mieter im Schnitt 36 % ihres Geldes für die Wohnung. Steigende CO₂-Preise ab 2027 (EU-ETS2) treffen alte Mietwohnungen hart – 2 % aus der unteren Mitte rutschen ab → 16 %.',
+        'Bei niedrigen Löhnen in Schicht- oder Servicejobs reicht das Geld schon heute kaum bis zum Monatsende, sodass für Notfälle kein Polster entsteht. Steigende Mieten, hohe Strompreise und der neue CO₂-Preis ab 2027 treffen vor allem Bewohner älterer, schlecht gedämmter Mietwohnungen ungebremst. Wer ohne Rücklagen den Job verliert oder diese Fixkosten nicht mehr zahlen kann, rutscht aus der unteren Mitte hierher ab.',
     },
     {
       number: '04',
@@ -432,21 +432,21 @@ const DEFAULT_DISTRIBUTION: DistributionSectionData = {
           name: 'Tech-Ökologische Avantgarde',
           share: '16 %',
           color: '#7BE0B8',
-          text: '9 % Postmaterielle + 5 % Neo-Öko + 2 % Expeditive = 16 % (−3 % Rente). Laut Destatis haben rund 57–60 % der Jüngeren hohe Abschlüsse; gute Bildung plus Eigentum schützen vor Krisen.',
+          text: 'Diese Gruppe verbindet hohe Bildungsabschlüsse mit Zukunftsfeldern wie KI und Klimaschutz, was laut Destatis auch bei Krisen für sehr stabile Gehälter sorgt. Zwar gehen ältere Jahrgänge bis 2035 in Rente, doch gleichzeitig rücken gut ausgebildete Fachkräfte und Gründer aus dem Technik- und Umweltbereich nach. Weil viele in eigenen, modern sanierten Wohnungen leben, treffen sie hohe Mieten und Energiepreise kaum.',
         },
         {
           milieuId: 'digital_adaptiv',
           name: 'Digital-Adaptives Leistungs-Milieu',
           share: '15 %',
           color: '#7CE2F2',
-          text: '7 % Performer + 5 % Expeditive + 3 % Aufsteiger = 15 % (+3 Pkt.). Laut IAB bringt sicherer Umgang mit KI im Beruf höhere Gehälter und gute Aufstiegschancen.',
+          text: 'Betriebe suchen laut IAB dringend Beschäftigte, die KI-Tools, Software oder moderne Klimatechnik im Alltag sicher anwenden können. Wer aus der klassischen Mitte konsequent dazulernt und sich weiterbildet, wird deutlich besser bezahlt und steigt beruflich auf. Genau dieser stetige Zuzug qualifizierter Aufsteiger lässt die Gruppe bis 2035 spürbar wachsen.',
         },
         {
           milieuId: 'konservativ',
           name: 'Konservativ-Etablierte Besitzstandswahrer',
           share: '14 %',
           color: '#93C0FC',
-          text: '11 % Konservativ-Gehobene + 3 % vermögende Performer = 14 %. Laut Bundesbank (2025) besitzen die reichsten 10 % über 54 % des gesamten Vermögens – Eigentum fängt Krisen ab.',
+          text: 'Hohe Ersparnisse, Firmenanteile und eigene Immobilien wirken laut Bundesbank wie ein starker Schutzschild gegen Inflation und Wirtschaftskrisen. Wohlhabende Familien sichern ihren Besitzstand über Generationen ab, sodass die Gruppe kaum schrumpft. Gleichzeitig bleibt sie durch hohe Einstiegshürden beim Vermögen fast unverändert bei ihrem Anteil.',
         },
       ],
     },

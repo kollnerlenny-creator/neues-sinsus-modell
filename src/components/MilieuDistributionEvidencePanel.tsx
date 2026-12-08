@@ -352,7 +352,11 @@ export function MilieuDistributionEvidencePanel({ milieuId }: { milieuId: Milieu
               className="font-display text-base sm:text-lg font-semibold"
               style={{ color: pastel }}
             >
-              Warum hält sich diese obere Gruppe bei {milieu.share2035} %?
+              {milieu.id === 'digital_adaptiv'
+                ? `Warum wächst diese Gruppe auf ${milieu.share2035} %?`
+                : milieu.id === 'avantgarde'
+                  ? `Warum bleibt diese Gruppe trotz Rentenabgang bei ${milieu.share2035} %?`
+                  : `Warum bleibt diese Gruppe stabil bei ${milieu.share2035} %?`}
             </h5>
             <p className="text-[15px] leading-relaxed text-[#d1d5db]">
               <EditableText

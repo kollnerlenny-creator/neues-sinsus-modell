@@ -1389,67 +1389,8 @@ export function MilieuFlowDiagram({
           </svg>
         )}
 
-        {/* Quick Preset Exploration Strip + Live Inspector Bar */}
+        {/* Live Inspector Bar */}
         <div className="mt-5 border-t border-white/[0.08] pt-5">
-          <div className="flex flex-wrap items-center justify-between gap-2.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm font-medium text-[#9ea4b0]">
-                Direkt prüfen:
-              </span>
-              {(
-                [
-                  {
-                    label: `${node2026Map.get('c2026_adaptiv_pragmatisch')?.shortName ?? 'Adaptiv-Pragmatisch'} (4-fach)`,
-                    node: { side: '2026', id: 'c2026_adaptiv_pragmatisch' } as const,
-                  },
-                  {
-                    label: `${node2026Map.get('c2026_expeditiv')?.shortName ?? 'Expeditiv'} (3-fach)`,
-                    node: { side: '2026', id: 'c2026_expeditiv' } as const,
-                  },
-                  {
-                    label: `${node2035Map.get('avantgarde')?.shortName ?? 'Tech-Öko Avantgarde'} (Zusammenschluss)`,
-                    node: { side: '2035', id: 'avantgarde' } as const,
-                  },
-                  {
-                    label: `${node2035Map.get('senioren')?.shortName ?? 'Traditionelle Senioren'} (${node2035Map.get('senioren')?.share2035 ?? 24} %)`,
-                    node: { side: '2035', id: 'senioren' } as const,
-                  },
-                ] as const
-              ).map((preset, presetIdx) => {
-                const isSelected =
-                  pinnedNode?.side === preset.node.side &&
-                  pinnedNode?.id === preset.node.id;
-                const accent =
-                  preset.node.side === '2026'
-                    ? toPastelHex(node2026Map.get(preset.node.id)?.colorHex ?? '#F8D07A')
-                    : toPastelHex(node2035Map.get(preset.node.id)?.colorHex ?? '#7BE0B8');
-                return (
-                  <button
-                    key={`preset-${presetIdx}`}
-                    type="button"
-                    onClick={() => setPinnedNode(preset.node)}
-                    style={
-                      isSelected
-                        ? {
-                            borderColor: hexToRgba(accent, 0.55),
-                            backgroundColor: hexToRgba(accent, 0.14),
-                            color: '#f7f8f8',
-                          }
-                        : undefined
-                    }
-                    className={`min-h-[38px] rounded-xl border px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
-                      isSelected
-                        ? ''
-                        : 'border-white/[0.09] bg-white/[0.03] text-[#cbd5e1] hover:bg-white/[0.07] hover:text-white'
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
           <DesktopInspector
             inspectedNode={inspectedDesktopNode}
             links={inspectedDesktopLinks}

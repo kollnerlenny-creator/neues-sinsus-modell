@@ -2080,6 +2080,8 @@ export function upgradeLegacySiteContentDefaults(
       (next.distribution.causalShifts[0].development2035 ?? '').includes('rund 27 % der Bevölkerung sind dann 65 Jahre oder älter') ||
       (next.distribution.causalShifts[0].development2035 ?? '').includes('Übertragen auf das SINUS-Modell wechseln 4 %') ||
       (next.distribution.causalShifts[0].development2035 ?? '').startsWith('Der Hauptgrund ist der große Generationenwechsel:') ||
+      (next.distribution.causalShifts[0].baseline2026 ?? '').includes('= 17 % Basis.') ||
+      (next.distribution.causalShifts[3]?.subGroups?.[0]?.text ?? '').startsWith('9 % Postmaterielle +') ||
       next.distribution.causalShifts[0].tag === 'Demografie · Destatis (2025)')
   ) {
     next.distribution.causalShifts = defaults.distribution.causalShifts.map((defShift, idx) => {
