@@ -204,9 +204,21 @@ export function IntroTimelineSplash({ onComplete }: IntroTimelineSplashProps) {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-            className="text-xs sm:text-sm font-medium tracking-wide text-[#8a8f98]"
+            className="text-xs sm:text-sm font-medium tracking-wide text-[#9ea4b0]"
           >
             Sozialstruktur Deutschland · Blick in die Zukunft
+          </motion.p>
+          <motion.p
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+            data-testid="intro-presenters"
+            className="mt-2 text-sm sm:text-base font-medium text-[#cbd5e1]"
+          >
+            Präsentation von{' '}
+            <span className="font-semibold text-[#f7f8f8]">
+              Marie, Julia &amp; Lenny
+            </span>
           </motion.p>
 
           {/* Giant Cinematic Year Readout with Light Flare */}

@@ -71,7 +71,17 @@ export function HeroHookSection({ onNavigateHref }: HeroHookSectionProps) {
             />
           </p>
 
-          <div className="mt-6 sm:mt-7 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+          <p
+            data-testid="hero-presenters"
+            className="mt-3 text-sm sm:text-[15px] font-medium text-[#cbd5e1]"
+          >
+            Präsentation von{' '}
+            <span className="font-semibold text-[#f7f8f8]">
+              Marie, Julia &amp; Lenny
+            </span>
+          </p>
+
+          <div className="mt-5 sm:mt-6 flex flex-col sm:flex-row items-center justify-center gap-3.5">
             <button
               type="button"
               onClick={() => onNavigateHref('#modell-3d')}

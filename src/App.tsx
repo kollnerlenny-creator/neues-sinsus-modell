@@ -569,17 +569,28 @@ export default function App() {
                   }
                 />
               </span>
-              <span>
-                <EditableText
-                  value={content.meta.footerRight}
-                  onCommit={(val) =>
-                    updateSectionDraft('meta', (p) => ({
-                      ...p,
-                      footerRight: val,
-                    }))
-                  }
-                />
-              </span>
+              <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-2.5 gap-y-1">
+                <span>
+                  <EditableText
+                    value={content.meta.footerRight}
+                    onCommit={(val) =>
+                      updateSectionDraft('meta', (p) => ({
+                        ...p,
+                        footerRight: val,
+                      }))
+                    }
+                  />
+                </span>
+                <span aria-hidden="true" className="text-[#62666d]">
+                  ·
+                </span>
+                <span
+                  data-testid="footer-presenters"
+                  className="font-medium text-[#e2e8f0]"
+                >
+                  Marie, Julia &amp; Lenny
+                </span>
+              </div>
             </div>
           </footer>
         </div>
