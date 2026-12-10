@@ -1,5 +1,6 @@
 import {
   ArrowLeft,
+  BarChart3,
   Check,
   Copy,
   Lock,
@@ -443,11 +444,15 @@ export function AdminAuthGate({ onExitAdmin }: AdminAuthGateProps) {
 }
 
 interface AdminOverlayBarProps {
+  liveVisitorCount?: number;
+  onOpenAnalytics: () => void;
   onOpenDataDrawer: () => void;
   onExitAdmin: () => void;
 }
 
 export function AdminOverlayBar({
+  liveVisitorCount = 0,
+  onOpenAnalytics,
   onOpenDataDrawer,
   onExitAdmin,
 }: AdminOverlayBarProps) {
@@ -538,6 +543,28 @@ export function AdminOverlayBar({
               <span>Testen</span>
             </button>
           </div>
+
+          <button
+            type="button"
+            onClick={onOpenAnalytics}
+            data-testid="open-admin-analytics-btn"
+            className="inline-flex items-center gap-2 rounded-full border border-white/[0.14] bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#e2e8f0] hover:bg-white/[0.1] cursor-pointer transition-colors"
+          >
+            <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+              {liveVisitorCount > 0 && (
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#7BE0B8] opacity-75" />
+              )}
+              <span
+                className={`relative inline-flex h-2 w-2 rounded-full ${
+                  liveVisitorCount > 0 ? 'bg-[#7BE0B8]' : 'bg-[#62666d]'
+                }`}
+              />
+            </span>
+            <BarChart3 className="h-3.5 w-3.5 text-[#7BE0B8]" aria-hidden="true" />
+            <span className="tabular-nums">
+              {liveVisitorCount} Live · Statistik
+            </span>
+          </button>
 
           <button
             type="button"

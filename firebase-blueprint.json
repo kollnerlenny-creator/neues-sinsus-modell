@@ -309,6 +309,150 @@
         "updatedAt",
         "updatedBy"
       ]
+    },
+    "AnalyticsPresence": {
+      "title": "Anonymous Live Visitor Presence",
+      "description": "Privacy-safe active browser session heartbeat for real-time admin visitor monitoring.",
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Random anonymous per-tab session identifier."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the visitor tab is currently open."
+        },
+        "deviceType": {
+          "type": "string",
+          "enum": ["desktop", "mobile", "tablet"],
+          "description": "Coarse device form factor."
+        },
+        "os": {
+          "type": "string",
+          "enum": ["Windows", "macOS", "iOS", "Android", "Linux", "Sonstige"],
+          "description": "Coarse operating system category."
+        },
+        "browser": {
+          "type": "string",
+          "enum": ["Chrome", "Safari", "Firefox", "Edge", "Sonstige"],
+          "description": "Coarse browser family."
+        },
+        "currentSection": {
+          "type": "string",
+          "enum": [
+            "einstieg",
+            "aufspaltung",
+            "modell-3d",
+            "transformation",
+            "selbsttest"
+          ],
+          "description": "Active landing-page section currently viewed."
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when the session started."
+        },
+        "lastSeenAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest active heartbeat."
+        }
+      },
+      "required": [
+        "sessionId",
+        "active",
+        "deviceType",
+        "os",
+        "browser",
+        "currentSection",
+        "startedAt",
+        "lastSeenAt"
+      ]
+    },
+    "AnalyticsDaily": {
+      "title": "Daily Aggregated Traffic & Device Stats",
+      "description": "Aggregated daily page views, unique sessions, and device/OS/browser counters.",
+      "type": "object",
+      "properties": {
+        "dayKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Calendar day key (YYYY-MM-DD in Europe/Berlin)."
+        },
+        "views": { "type": "integer", "description": "Total page views on this day." },
+        "uniqueSessions": { "type": "integer", "description": "Unique browser sessions on this day." },
+        "desktop": { "type": "integer", "description": "Desktop/laptop views." },
+        "mobile": { "type": "integer", "description": "Smartphone views." },
+        "tablet": { "type": "integer", "description": "Tablet views." },
+        "osWindows": { "type": "integer", "description": "Windows views." },
+        "osMac": { "type": "integer", "description": "macOS views." },
+        "osIos": { "type": "integer", "description": "iOS views." },
+        "osAndroid": { "type": "integer", "description": "Android views." },
+        "osLinux": { "type": "integer", "description": "Linux views." },
+        "osOther": { "type": "integer", "description": "Other OS views." },
+        "browserChrome": { "type": "integer", "description": "Chrome views." },
+        "browserSafari": { "type": "integer", "description": "Safari views." },
+        "browserFirefox": { "type": "integer", "description": "Firefox views." },
+        "browserEdge": { "type": "integer", "description": "Edge views." },
+        "browserOther": { "type": "integer", "description": "Other browser views." },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "dayKey",
+        "views",
+        "uniqueSessions",
+        "desktop",
+        "mobile",
+        "tablet",
+        "osWindows",
+        "osMac",
+        "osIos",
+        "osAndroid",
+        "osLinux",
+        "osOther",
+        "browserChrome",
+        "browserSafari",
+        "browserFirefox",
+        "browserEdge",
+        "browserOther",
+        "updatedAt"
+      ]
+    },
+    "AnalyticsHourly": {
+      "title": "Hourly Aggregated Traffic Stats",
+      "description": "Aggregated UTC hourly page views, unique sessions, and device-type counters.",
+      "type": "object",
+      "properties": {
+        "hourKey": {
+          "type": "string",
+          "minLength": 13,
+          "maxLength": 13,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}-\\d{2}$",
+          "description": "UTC hour bucket key (YYYY-MM-DD-HH)."
+        },
+        "views": { "type": "integer", "description": "Total page views in this hour." },
+        "uniqueSessions": { "type": "integer", "description": "Unique browser sessions in this hour." },
+        "desktop": { "type": "integer", "description": "Desktop/laptop views." },
+        "mobile": { "type": "integer", "description": "Smartphone views." },
+        "tablet": { "type": "integer", "description": "Tablet views." },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "hourKey",
+        "views",
+        "uniqueSessions",
+        "desktop",
+        "mobile",
+        "tablet",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -327,6 +471,18 @@
     "/siteContent/{sectionId}": {
       "schema": { "$ref": "#/entities/SiteContentMeta" },
       "description": "Modular CMS content sections (meta, milieus_2035, milieus_2026, axes_rifts, transformation, distribution, self_test)."
+    },
+    "/siteAnalyticsPresence/{sessionId}": {
+      "schema": { "$ref": "#/entities/AnalyticsPresence" },
+      "description": "Anonymous real-time visitor session presence (admin read-only)."
+    },
+    "/siteAnalyticsDaily/{dayKey}": {
+      "schema": { "$ref": "#/entities/AnalyticsDaily" },
+      "description": "Aggregated daily page-view and device/OS/browser counters (admin read-only)."
+    },
+    "/siteAnalyticsHourly/{hourKey}": {
+      "schema": { "$ref": "#/entities/AnalyticsHourly" },
+      "description": "Aggregated hourly page-view and device-type counters (admin read-only)."
     }
   }
 }

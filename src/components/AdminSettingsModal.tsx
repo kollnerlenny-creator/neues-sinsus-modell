@@ -1,5 +1,6 @@
 import {
   AlertTriangle,
+  BarChart3,
   Check,
   Globe,
   Layers,
@@ -14,19 +15,25 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSiteContent } from '../context/ContentContext';
 import type { MilieuId } from '../data/milieus';
 import type { ContentSectionId } from '../data/siteContentDefaults';
+import type { AdminAnalyticsSnapshot } from '../services/siteAnalytics';
 import { hexToRgba, toPastelHex } from '../utils/pastelColor';
+import { partitionPresenceSessions } from '../utils/siteAnalyticsMath';
 import {
   countGlobalTextMatches,
   repairCorruptedSiteContent,
   replaceTextGlobally,
 } from '../utils/siteGlobalSync';
+import { AdminAnalyticsDashboard } from './AdminAnalyticsDashboard';
+
+export type SettingsTab = 'analytics' | 'milieus' | 'general' | 'replace_reset';
 
 interface AdminSettingsModalProps {
   open: boolean;
+  initialTab?: SettingsTab;
+  analytics: AdminAnalyticsSnapshot;
   onClose: () => void;
 }
 
-type SettingsTab = 'milieus' | 'general' | 'replace_reset';
 type MilieuGroupTab = '2035' | '2026';
 
 const SECTION_LABELS: Record<ContentSectionId, string> = {
@@ -99,7 +106,12 @@ function CommittedTextInput({
   );
 }
 
-export function AdminSettingsModal({ open, onClose }: AdminSettingsModalProps) {
+export function AdminSettingsModal({
+  open,
+  initialTab = 'milieus',
+  analytics,
+  onClose,
+}: AdminSettingsModalProps) {
   const {
     draft,
     dirtyMap,
@@ -118,8 +130,9 @@ export function AdminSettingsModal({ open, onClose }: AdminSettingsModalProps) {
     refreshRulesStatus,
   } = useSiteContent();
 
-  const [activeTab, setActiveTab] = useState<SettingsTab>('milieus');
+  const [activeTab, setActiveTab] = useState<SettingsTab>(initialTab);
   const [milieuGroup, setMilieuGroup] = useState<MilieuGroupTab>('2035');
+  const [tabClockMs, setTabClockMs] = useState<number>(() => Date.now());
 
   // Global search & replace state
   const [searchTerm, setSearchTerm] = useState('');
@@ -136,13 +149,31 @@ export function AdminSettingsModal({ open, onClose }: AdminSettingsModalProps) {
   const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (open && initialTab) {
+      setActiveTab(initialTab);
+    }
+  }, [open, initialTab]);
+
+  useEffect(() => {
     if (!open) return;
+    setTabClockMs(Date.now());
+    const timerId = window.setInterval(() => setTabClockMs(Date.now()), 15_000);
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.clearInterval(timerId);
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [open, onClose]);
+
+  const liveVisitorCount = useMemo(
+    () =>
+      partitionPresenceSessions(analytics.presenceSessions, tabClockMs)
+        .liveSessions.length,
+    [analytics.presenceSessions, tabClockMs],
+  );
 
   const matchStats = useMemo(
     () => countGlobalTextMatches(draft, searchTerm, caseSensitive),
@@ -255,22 +286,30 @@ export function AdminSettingsModal({ open, onClose }: AdminSettingsModalProps) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex max-h-[90vh] w-full max-w-[1060px] flex-col overflow-hidden rounded-3xl border border-white/[0.12] bg-[#0b0e14] shadow-[0_32px_96px_rgba(0,0,0,0.9)]">
+      <div className="flex max-h-[90vh] w-full max-w-[1120px] flex-col overflow-hidden rounded-3xl border border-white/[0.12] bg-[#0b0e14] shadow-[0_32px_96px_rgba(0,0,0,0.9)]">
         {/* Top Modal Header */}
         <div className="flex items-center justify-between gap-4 border-b border-white/[0.08] px-5 py-4 sm:px-7">
           <div className="flex items-center gap-3 min-w-0">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#7BE0B8]/35 bg-[#7BE0B8]/12 text-[#7BE0B8]">
-              <Settings className="h-5 w-5" aria-hidden="true" />
+              {activeTab === 'analytics' ? (
+                <BarChart3 className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <Settings className="h-5 w-5" aria-hidden="true" />
+              )}
             </div>
             <div className="min-w-0">
               <h2
                 id="admin-settings-title"
                 className="font-display text-lg sm:text-xl font-semibold text-[#f7f8f8] truncate"
               >
-                Allgemeine Einstellungen
+                {activeTab === 'analytics'
+                  ? 'Live-Status & Besucherstatistik'
+                  : 'Allgemeine Einstellungen'}
               </h2>
               <p className="text-xs sm:text-sm text-[#9ea4b0] truncate">
-                Globale Änderungen wirken sofort auf die gesamte Website
+                {activeTab === 'analytics'
+                  ? 'Echtzeit-Präsenz, Seitenaufrufe über die Zeit sowie genutzte Geräte & Browser'
+                  : 'Globale Änderungen wirken sofort auf die gesamte Website'}
               </p>
             </div>
           </div>
@@ -293,6 +332,41 @@ export function AdminSettingsModal({ open, onClose }: AdminSettingsModalProps) {
             aria-label="Einstellungsbereiche"
             className="flex flex-wrap items-center gap-2"
           >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'analytics'}
+              data-testid="settings-tab-analytics"
+              onClick={() => setActiveTab('analytics')}
+              className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                activeTab === 'analytics'
+                  ? 'bg-[#f7f8f8] text-[#08090a] font-semibold'
+                  : 'text-[#cbd5e1] hover:bg-white/[0.06] hover:text-white'
+              }`}
+            >
+              <BarChart3 className="h-4 w-4" aria-hidden="true" />
+              <span>Live &amp; Statistik</span>
+              <span className="inline-flex items-center gap-1.5 pl-0.5 tabular-nums text-xs">
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    liveVisitorCount > 0 ? 'bg-[#7BE0B8]' : 'bg-[#62666d]'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span
+                  className={
+                    activeTab === 'analytics'
+                      ? 'text-[#08090a] font-semibold'
+                      : liveVisitorCount > 0
+                        ? 'text-[#7BE0B8] font-semibold'
+                        : 'text-[#8a8f98]'
+                  }
+                >
+                  {liveVisitorCount}
+                </span>
+              </span>
+            </button>
+
             <button
               type="button"
               role="tab"
@@ -368,6 +442,11 @@ export function AdminSettingsModal({ open, onClose }: AdminSettingsModalProps) {
             <div className="mb-6 rounded-2xl border border-rose-500/35 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
               {actionError}
             </div>
+          )}
+
+          {/* TAB 0: LIVE & STATISTIK */}
+          {activeTab === 'analytics' && (
+            <AdminAnalyticsDashboard analytics={analytics} />
           )}
 
           {/* TAB 1: GLOBAL MILIEUS */}

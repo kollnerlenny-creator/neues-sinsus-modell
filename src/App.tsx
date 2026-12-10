@@ -1,7 +1,10 @@
 import { MotionConfig } from 'motion/react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AdminAuthGate, AdminOverlayBar } from './components/AdminOverlayBar';
-import { AdminSettingsModal } from './components/AdminSettingsModal';
+import {
+  AdminSettingsModal,
+  type SettingsTab,
+} from './components/AdminSettingsModal';
 import { EditableText } from './components/EditableText';
 import { Hero3DStage } from './components/Hero3DStage';
 import { HeroHookSection } from './components/HeroHookSection';
@@ -14,11 +17,18 @@ import { TransformationSection } from './components/TransformationSection';
 import { useSiteContent } from './context/ContentContext';
 import type { MilieuId, ModelMode } from './data/milieus';
 import {
+  recordPageViewAndStartPresence,
+  subscribeToAdminAnalytics,
+  updateVisitorPresenceHeartbeat,
+  type AdminAnalyticsSnapshot,
+} from './services/siteAnalytics';
+import {
   SinusSceneManager,
   type ProjectedLabelPosition,
   type SelectionPayload,
   type SurveyCrowdPoint,
 } from './three/SinusSceneManager';
+import { partitionPresenceSessions } from './utils/siteAnalyticsMath';
 
 const SCROLL_SECTION_IDS = [
   'aufspaltung',
@@ -76,6 +86,15 @@ export default function App() {
   );
   const [isAdminRoute, setIsAdminRoute] = useState<boolean>(() => isAdminPath());
   const [dataDrawerOpen, setDataDrawerOpen] = useState(false);
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>('milieus');
+  const [adminAnalytics, setAdminAnalytics] = useState<AdminAnalyticsSnapshot>({
+    presenceSessions: [],
+    dailyRecords: [],
+    hourlyRecords: [],
+    loaded: false,
+    error: null,
+  });
+  const [analyticsClockMs, setAnalyticsClockMs] = useState<number>(() => Date.now());
   const [showIntro, setShowIntro] = useState<boolean>(() => !shouldSkipIntroOnLoad());
   const [mode, setMode] = useState<ModelMode>('2035');
   const [timelineProgress, setTimelineProgress] = useState<number>(1);
@@ -93,6 +112,18 @@ export default function App() {
   } | null>(null);
 
   const smoothedUserRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const activeHrefRef = useRef<string>(activeHref);
+  activeHrefRef.current = activeHref;
+  const initialAnalyticsTrackedRef = useRef(false);
+  const lastTrackedSectionRef = useRef<string>('einstieg');
+  const lastHeartbeatWriteMsRef = useRef<number>(0);
+
+  const resolveAnalyticsSection = useCallback((href: string): string => {
+    if (typeof window !== 'undefined' && window.scrollY < 160) {
+      return 'einstieg';
+    }
+    return href.replace(/^#/, '') || 'einstieg';
+  }, []);
 
   const scrollToHref = useCallback((href: string) => {
     if (typeof window === 'undefined') return;
@@ -185,6 +216,112 @@ export default function App() {
       setDataDrawerOpen(false);
     }
   }, [isAdminRoute, setAdminModeActive]);
+
+  // Public site visitor analytics: count visit + maintain 45s presence heartbeat
+  useEffect(() => {
+    if (isAdminRoute) return;
+
+    const initialSection = resolveAnalyticsSection(activeHrefRef.current);
+    lastTrackedSectionRef.current = initialSection;
+
+    if (!initialAnalyticsTrackedRef.current) {
+      initialAnalyticsTrackedRef.current = true;
+      lastHeartbeatWriteMsRef.current = Date.now();
+      void recordPageViewAndStartPresence(initialSection).catch(() => {
+        // Never disrupt public browsing if network/browser blocks Firestore writes
+      });
+    } else {
+      lastHeartbeatWriteMsRef.current = Date.now();
+      void updateVisitorPresenceHeartbeat(true, initialSection).catch(() => {});
+    }
+
+    const heartbeatId = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      const section = resolveAnalyticsSection(activeHrefRef.current);
+      lastTrackedSectionRef.current = section;
+      lastHeartbeatWriteMsRef.current = Date.now();
+      void updateVisitorPresenceHeartbeat(true, section).catch(() => {});
+    }, 45_000);
+
+    const handleVisibilityChange = () => {
+      const section = resolveAnalyticsSection(activeHrefRef.current);
+      lastTrackedSectionRef.current = section;
+      if (document.visibilityState === 'visible') {
+        const now = Date.now();
+        if (now - lastHeartbeatWriteMsRef.current >= 10_000) {
+          lastHeartbeatWriteMsRef.current = now;
+          void updateVisitorPresenceHeartbeat(true, section).catch(() => {});
+        }
+      } else {
+        lastHeartbeatWriteMsRef.current = Date.now();
+        void updateVisitorPresenceHeartbeat(false, section).catch(() => {});
+      }
+    };
+
+    const handlePageHide = () => {
+      const section = lastTrackedSectionRef.current;
+      void updateVisitorPresenceHeartbeat(false, section).catch(() => {});
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('pagehide', handlePageHide);
+
+    return () => {
+      window.clearInterval(heartbeatId);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('pagehide', handlePageHide);
+    };
+  }, [isAdminRoute, resolveAnalyticsSection]);
+
+  // Debounced section update when public visitor scrolls between main chapters
+  useEffect(() => {
+    if (isAdminRoute || showIntro) return;
+    const nextSection = resolveAnalyticsSection(activeHref);
+    if (nextSection === lastTrackedSectionRef.current) return;
+
+    const timerId = window.setTimeout(() => {
+      if (document.visibilityState !== 'visible') return;
+      const now = Date.now();
+      if (now - lastHeartbeatWriteMsRef.current < 4_000) return;
+      lastTrackedSectionRef.current = nextSection;
+      lastHeartbeatWriteMsRef.current = now;
+      void updateVisitorPresenceHeartbeat(true, nextSection).catch(() => {});
+    }, 1800);
+
+    return () => window.clearTimeout(timerId);
+  }, [activeHref, isAdminRoute, showIntro, resolveAnalyticsSection]);
+
+  // Admin real-time analytics subscription
+  useEffect(() => {
+    if (!isAdminRoute || !isAdmin) {
+      setAdminAnalytics({
+        presenceSessions: [],
+        dailyRecords: [],
+        hourlyRecords: [],
+        loaded: false,
+        error: null,
+      });
+      return;
+    }
+
+    const unsubscribe = subscribeToAdminAnalytics((snapshot) => {
+      setAdminAnalytics(snapshot);
+      setAnalyticsClockMs(Date.now());
+    });
+    const clockId = window.setInterval(() => setAnalyticsClockMs(Date.now()), 15_000);
+
+    return () => {
+      unsubscribe();
+      window.clearInterval(clockId);
+    };
+  }, [isAdminRoute, isAdmin]);
+
+  const liveVisitorCount = useMemo(
+    () =>
+      partitionPresenceSessions(adminAnalytics.presenceSessions, analyticsClockMs)
+        .liveSessions.length,
+    [adminAnalytics.presenceSessions, analyticsClockMs],
+  );
 
   // Highlight active section naturally while scrolling
   useEffect(() => {
@@ -485,7 +622,15 @@ export default function App() {
       <div className="relative min-h-screen bg-[#040406] text-[#f7f8f8]">
         {isAdminRoute && isAdmin && (
           <AdminOverlayBar
-            onOpenDataDrawer={() => setDataDrawerOpen(true)}
+            liveVisitorCount={liveVisitorCount}
+            onOpenAnalytics={() => {
+              setSettingsTab('analytics');
+              setDataDrawerOpen(true);
+            }}
+            onOpenDataDrawer={() => {
+              setSettingsTab('milieus');
+              setDataDrawerOpen(true);
+            }}
             onExitAdmin={handleExitAdmin}
           />
         )}
@@ -605,6 +750,8 @@ export default function App() {
         {isAdminRoute && isAdmin && (
           <AdminSettingsModal
             open={dataDrawerOpen}
+            initialTab={settingsTab}
+            analytics={adminAnalytics}
             onClose={() => setDataDrawerOpen(false)}
           />
         )}

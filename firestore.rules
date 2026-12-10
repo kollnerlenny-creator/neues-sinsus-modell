@@ -387,5 +387,191 @@ service cloud.firestore {
         );
       allow delete: if isValidContentSectionId(sectionId) && isAdmin();
     }
+
+    // -----------------------------------------------------------------------
+    // Privacy-Safe Visitor Analytics (Admin read-only, bounded public write)
+    // -----------------------------------------------------------------------
+    function isValidDayKey(dayKey) {
+      return dayKey is string
+        && dayKey.size() == 10
+        && dayKey.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidHourKey(hourKey) {
+      return hourKey is string
+        && hourKey.size() == 13
+        && hourKey.matches('^\\d{4}-\\d{2}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidAnalyticsPresence(data, sessionId) {
+      return data.keys().hasAll([
+          'sessionId', 'active', 'deviceType', 'os', 'browser',
+          'currentSection', 'startedAt', 'lastSeenAt'
+        ])
+        && data.keys().hasOnly([
+          'sessionId', 'active', 'deviceType', 'os', 'browser',
+          'currentSection', 'startedAt', 'lastSeenAt'
+        ])
+        && data.sessionId is string
+        && data.sessionId == sessionId
+        && isValidClientId(data.sessionId)
+        && data.active is bool
+        && data.deviceType is string
+        && data.deviceType in ['desktop', 'mobile', 'tablet']
+        && data.os is string
+        && data.os in ['Windows', 'macOS', 'iOS', 'Android', 'Linux', 'Sonstige']
+        && data.browser is string
+        && data.browser in ['Chrome', 'Safari', 'Firefox', 'Edge', 'Sonstige']
+        && data.currentSection is string
+        && data.currentSection in ['einstieg', 'aufspaltung', 'modell-3d', 'transformation', 'selbsttest']
+        && data.startedAt is timestamp
+        && data.lastSeenAt == request.time;
+    }
+
+    match /siteAnalyticsPresence/{sessionId} {
+      allow get: if isAdmin() && isValidClientId(sessionId);
+      allow list: if isAdmin() && existing().lastSeenAt >= timestamp.date(2020, 1, 1);
+      allow create: if isValidClientId(sessionId)
+        && isValidAnalyticsPresence(incoming(), sessionId)
+        && incoming().startedAt == request.time;
+      allow update: if isValidClientId(sessionId)
+        && isValidAnalyticsPresence(incoming(), sessionId)
+        && incoming().sessionId == existing().sessionId
+        && incoming().startedAt == existing().startedAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'active', 'currentSection', 'deviceType', 'os', 'browser', 'lastSeenAt'
+        ]);
+      allow delete: if isAdmin() && isValidClientId(sessionId);
+    }
+
+    function isValidAnalyticsDaily(data, dayKey) {
+      return data.keys().hasAll([
+          'dayKey', 'views', 'uniqueSessions',
+          'desktop', 'mobile', 'tablet',
+          'osWindows', 'osMac', 'osIos', 'osAndroid', 'osLinux', 'osOther',
+          'browserChrome', 'browserSafari', 'browserFirefox', 'browserEdge', 'browserOther',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'dayKey', 'views', 'uniqueSessions',
+          'desktop', 'mobile', 'tablet',
+          'osWindows', 'osMac', 'osIos', 'osAndroid', 'osLinux', 'osOther',
+          'browserChrome', 'browserSafari', 'browserFirefox', 'browserEdge', 'browserOther',
+          'updatedAt'
+        ])
+        && data.dayKey is string
+        && data.dayKey == dayKey
+        && isValidDayKey(data.dayKey)
+        && data.views is int && data.views >= 0
+        && data.uniqueSessions is int && data.uniqueSessions >= 0
+        && data.desktop is int && data.desktop >= 0
+        && data.mobile is int && data.mobile >= 0
+        && data.tablet is int && data.tablet >= 0
+        && data.osWindows is int && data.osWindows >= 0
+        && data.osMac is int && data.osMac >= 0
+        && data.osIos is int && data.osIos >= 0
+        && data.osAndroid is int && data.osAndroid >= 0
+        && data.osLinux is int && data.osLinux >= 0
+        && data.osOther is int && data.osOther >= 0
+        && data.browserChrome is int && data.browserChrome >= 0
+        && data.browserSafari is int && data.browserSafari >= 0
+        && data.browserFirefox is int && data.browserFirefox >= 0
+        && data.browserEdge is int && data.browserEdge >= 0
+        && data.browserOther is int && data.browserOther >= 0
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAnalyticsDailyUpdateBounds(inc, ex) {
+      return inc.views == ex.views + 1
+        && inc.uniqueSessions >= ex.uniqueSessions && inc.uniqueSessions <= ex.uniqueSessions + 1
+        && inc.desktop >= ex.desktop && inc.desktop <= ex.desktop + 1
+        && inc.mobile >= ex.mobile && inc.mobile <= ex.mobile + 1
+        && inc.tablet >= ex.tablet && inc.tablet <= ex.tablet + 1
+        && (inc.desktop + inc.mobile + inc.tablet) == (ex.desktop + ex.mobile + ex.tablet + 1)
+        && inc.osWindows >= ex.osWindows && inc.osWindows <= ex.osWindows + 1
+        && inc.osMac >= ex.osMac && inc.osMac <= ex.osMac + 1
+        && inc.osIos >= ex.osIos && inc.osIos <= ex.osIos + 1
+        && inc.osAndroid >= ex.osAndroid && inc.osAndroid <= ex.osAndroid + 1
+        && inc.osLinux >= ex.osLinux && inc.osLinux <= ex.osLinux + 1
+        && inc.osOther >= ex.osOther && inc.osOther <= ex.osOther + 1
+        && (inc.osWindows + inc.osMac + inc.osIos + inc.osAndroid + inc.osLinux + inc.osOther)
+           == (ex.osWindows + ex.osMac + ex.osIos + ex.osAndroid + ex.osLinux + ex.osOther + 1)
+        && inc.browserChrome >= ex.browserChrome && inc.browserChrome <= ex.browserChrome + 1
+        && inc.browserSafari >= ex.browserSafari && inc.browserSafari <= ex.browserSafari + 1
+        && inc.browserFirefox >= ex.browserFirefox && inc.browserFirefox <= ex.browserFirefox + 1
+        && inc.browserEdge >= ex.browserEdge && inc.browserEdge <= ex.browserEdge + 1
+        && inc.browserOther >= ex.browserOther && inc.browserOther <= ex.browserOther + 1
+        && (inc.browserChrome + inc.browserSafari + inc.browserFirefox + inc.browserEdge + inc.browserOther)
+           == (ex.browserChrome + ex.browserSafari + ex.browserFirefox + ex.browserEdge + ex.browserOther + 1);
+    }
+
+    match /siteAnalyticsDaily/{dayKey} {
+      allow get: if isAdmin() && isValidDayKey(dayKey);
+      allow list: if isAdmin() && existing().dayKey >= '2020-01-01';
+      allow create: if isValidDayKey(dayKey)
+        && isValidAnalyticsDaily(incoming(), dayKey)
+        && incoming().views == 1
+        && incoming().uniqueSessions <= 1
+        && (incoming().desktop + incoming().mobile + incoming().tablet) == 1
+        && (incoming().osWindows + incoming().osMac + incoming().osIos
+            + incoming().osAndroid + incoming().osLinux + incoming().osOther) == 1
+        && (incoming().browserChrome + incoming().browserSafari + incoming().browserFirefox
+            + incoming().browserEdge + incoming().browserOther) == 1;
+      allow update: if isValidDayKey(dayKey)
+        && isValidAnalyticsDaily(incoming(), dayKey)
+        && incoming().dayKey == existing().dayKey
+        && isValidAnalyticsDailyUpdateBounds(incoming(), existing())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'views', 'uniqueSessions',
+          'desktop', 'mobile', 'tablet',
+          'osWindows', 'osMac', 'osIos', 'osAndroid', 'osLinux', 'osOther',
+          'browserChrome', 'browserSafari', 'browserFirefox', 'browserEdge', 'browserOther',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    function isValidAnalyticsHourly(data, hourKey) {
+      return data.keys().hasAll([
+          'hourKey', 'views', 'uniqueSessions', 'desktop', 'mobile', 'tablet', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'hourKey', 'views', 'uniqueSessions', 'desktop', 'mobile', 'tablet', 'updatedAt'
+        ])
+        && data.hourKey is string
+        && data.hourKey == hourKey
+        && isValidHourKey(data.hourKey)
+        && data.views is int && data.views >= 0
+        && data.uniqueSessions is int && data.uniqueSessions >= 0
+        && data.desktop is int && data.desktop >= 0
+        && data.mobile is int && data.mobile >= 0
+        && data.tablet is int && data.tablet >= 0
+        && data.updatedAt == request.time;
+    }
+
+    match /siteAnalyticsHourly/{hourKey} {
+      allow get: if isAdmin() && isValidHourKey(hourKey);
+      allow list: if isAdmin() && existing().hourKey >= '2020-01-01-00';
+      allow create: if isValidHourKey(hourKey)
+        && isValidAnalyticsHourly(incoming(), hourKey)
+        && incoming().views == 1
+        && incoming().uniqueSessions <= 1
+        && (incoming().desktop + incoming().mobile + incoming().tablet) == 1;
+      allow update: if isValidHourKey(hourKey)
+        && isValidAnalyticsHourly(incoming(), hourKey)
+        && incoming().hourKey == existing().hourKey
+        && incoming().views == existing().views + 1
+        && incoming().uniqueSessions >= existing().uniqueSessions
+        && incoming().uniqueSessions <= existing().uniqueSessions + 1
+        && incoming().desktop >= existing().desktop && incoming().desktop <= existing().desktop + 1
+        && incoming().mobile >= existing().mobile && incoming().mobile <= existing().mobile + 1
+        && incoming().tablet >= existing().tablet && incoming().tablet <= existing().tablet + 1
+        && (incoming().desktop + incoming().mobile + incoming().tablet)
+           == (existing().desktop + existing().mobile + existing().tablet + 1)
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'views', 'uniqueSessions', 'desktop', 'mobile', 'tablet', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
   }
 }
